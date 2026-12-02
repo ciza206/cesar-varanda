@@ -27,30 +27,36 @@
     "art-sell": `<div class="pv-sell"><div class="step"><em>01</em>Ouvir</div><div class="step"><em>02</em>Entender a necessidade</div><div class="step"><em>03</em>Propor valor</div><div class="step"><em>04</em>Fechar</div></div>`,
   };
   const DOMAIN = { "art-video": "showreel · césar varanda", "art-home": "antes → depois", "art-web": "cafevaranda.pt (demo)", "art-app": "app da igreja (demo)", "art-ai": "escritório de agentes (demo)", "art-3d": "miradouro residences (demo)", "art-sell": "comunicação · negociação · fecho" };
-  const scenesBox = document.querySelector(".scenes");
-  SKILLS.forEach((s) => {
-    if (!scenesBox) return;
-    const sc = document.createElement("section");
-    sc.className = "scene";
-    sc.innerHTML = `<div class="scene-card${s.dark ? " dark" : ""}" style="--a:${s.a};--b:${s.b}">
-      <div class="sc-copy">
-        <div class="sc-top"><span>${s.n} / 07</span><span class="pill">${s.tag}</span></div>
-        <div>
-          <div class="sc-num" aria-hidden="true">${s.n}</div>
-          <h3 class="sc-title">${s.t} <span class="serif">${s.t2}</span></h3>
-          <p class="sc-desc">${s.d}</p>
-          <a class="sc-enter" href="${s.href}" data-i="${s.n}" data-sfx="enter">Entrar na demonstração <span class="arr">${ARROW}</span></a>
-        </div>
-      </div>
-      <a class="sc-win" href="${s.href}" data-sfx="enter" aria-label="Abrir a demonstração: ${s.t} ${s.t2}" tabindex="-1">
-        <div class="bar"><i></i><i></i><i></i><span>${DOMAIN[s.art]}</span></div>
-        <div class="view">${PREVIEW[s.art]}</div>
-        <span class="hint">Toque para entrar</span>
-      </a>
-      <div class="scene-shade"></div>
-    </div>`;
-    scenesBox.appendChild(sc);
+  // ---------- vitrine (bento): os 7 trabalhos de uma vez, com imagens reais ----------
+  const ICON = { "art-video": "🎬", "art-home": "🏠", "art-web": "🌐", "art-app": "📱", "art-ai": "🤖", "art-3d": "🏢", "art-sell": "🤝" };
+  const SHOT = { "art-web": "assets/work/cafe.webp", "art-3d": "assets/work/tour.webp", "art-ai": "assets/work/hub.webp", "art-sell": "assets/work/vendas.webp", "art-app": "assets/work/app.webp", "art-home": "assets/work/imobiliaria.webp" };
+  const ORDER = ["art-3d", "art-web", "art-video", "art-app", "art-ai", "art-home", "art-sell"]; // o mais impressionante primeiro
+  const LABEL = { "art-video": "Vídeo", "art-home": "Imobiliário", "art-web": "Sites", "art-app": "Apps", "art-ai": "IA", "art-3d": "3D", "art-sell": "Vendas" };
+  const bento = document.querySelector(".bento");
+  const chipsBox = document.querySelector(".menu-chips");
+  ORDER.forEach((art, k) => {
+    const s = SKILLS.find((x) => x.art === art);
+    if (chipsBox) {
+      const c = document.createElement("a");
+      c.className = "mchip"; c.href = s.href; c.style.setProperty("--c", s.a); c.dataset.sfx = "enter";
+      c.innerHTML = `<span>${ICON[art]}</span>${LABEL[art]}`;
+      chipsBox.appendChild(c);
+    }
+    if (!bento) return;
+    const t = document.createElement("a");
+    t.className = `tile t${k + 1}`; t.href = s.href; t.dataset.sfx = "enter";
+    t.style.setProperty("--a", s.a); t.style.setProperty("--b", s.b);
+    const media = art === "art-video"
+      ? `<video class="tm" muted loop playsinline preload="none" poster="video/showreel-poster.webp" data-src="video/showreel.mp4"></video>`
+      : SHOT[art] ? `<img class="tm" src="${SHOT[art]}" alt="" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'tm pv',innerHTML:this.dataset.pv}))" data-pv='${PREVIEW[art].replace(/'/g, "&#39;")}'>`
+      : `<div class="tm pv">${PREVIEW[art]}</div>`;
+    t.innerHTML = `<div class="tm-wrap">${media}</div><span class="t-shade"></span>
+      <span class="t-top"><span class="t-n"></span><span class="t-tag">${ICON[art]} ${s.tag}</span></span>
+      <span class="t-bot"><b class="t-t">${s.t} <span class="serif">${s.t2}</span></b><span class="t-d">${s.d}</span><span class="t-go">Ver demonstração <i>${ARROW}</i></span></span>`;
+    bento.appendChild(t);
   });
+  // o vídeo do showreel só carrega quando o cartão aparece
+  document.querySelectorAll(".tile video[data-src]").forEach((v) => new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; v.src = v.dataset.src; v.play().catch(() => {}); o.disconnect(); }, { rootMargin: "200px" }).observe(v));
 
   // ---------- aviso rápido e copiar e-mail ----------
   const toastEl = document.querySelector(".toast");
@@ -82,10 +88,10 @@
   // voltar do histórico: tira a camada que tinha ficado
   addEventListener("pageshow", (e) => { if (e.persisted) { document.querySelectorAll(".zoom-layer").forEach((x) => x.remove()); lenis?.start(); } });
   document.addEventListener("click", (e) => {
-    const a = e.target.closest(".sc-enter, .sc-win");
+    const a = e.target.closest(".tile, .mchip");
     if (!a || e.metaKey || e.ctrlKey) return;
     e.preventDefault();
-    go(a.getAttribute("href"), a.closest(".scene-card").querySelector(".sc-win"));
+    go(a.getAttribute("href"), a);
   });
 
   if (!hasGsap) { document.body.classList.remove("is-loading"); document.querySelector(".loader")?.remove(); return; }
@@ -257,6 +263,12 @@
   const nav = document.querySelector(".nav");
   ScrollTrigger.create({ start: 80, end: "max", onUpdate: (self) => { nav.classList.toggle("scrolled", self.scroll() > 80); nav.classList.toggle("hide", self.direction === 1 && self.scroll() > 600); } });
 
+  // ---------- vitrine: cartões entram em cascata ----------
+  gsap.from(".tile", { y: 70, opacity: 0, duration: 1.1, stagger: .08, ease: "expo.out", scrollTrigger: { trigger: ".bento", start: "top 85%" } });
+  gsap.from(".mchip", { y: 16, opacity: 0, duration: .7, stagger: .05, ease: "power3.out", delay: reduce ? 0 : 3.2 });
+  // reflexo que segue o rato nos cartões (computador)
+  if (fine) document.querySelectorAll(".tile").forEach((t) => t.addEventListener("pointermove", (e) => { const r = t.getBoundingClientRect(); t.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%"); t.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%"); }));
+
   // ---------- cenas: a seguinte sobe por cima, a anterior afunda e escurece ----------
   const scenes = gsap.utils.toArray(".scene");
   const liveIO = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)), { threshold: 0.15 });
@@ -288,7 +300,7 @@
     addEventListener("pointermove", (e) => { if (!shown) { shown = true; gsap.set(cur, { x: e.clientX, y: e.clientY }); gsap.to(cur, { opacity: 1, duration: .3 }); } xTo(e.clientX); yTo(e.clientY); });
     document.addEventListener("pointerleave", () => { shown = false; gsap.to(cur, { opacity: 0, duration: .2 }); });
     document.addEventListener("pointerover", (e) => {
-      const onCard = e.target.closest(".sc-win");
+      const onCard = e.target.closest(".tile");
       const card = onCard;
       cur.classList.toggle("on-card", !!onCard);
       lbl.textContent = onCard ? "Entrar" : "";
