@@ -39,10 +39,10 @@
           <div class="sc-num" aria-hidden="true">${s.n}</div>
           <h3 class="sc-title">${s.t} <span class="serif">${s.t2}</span></h3>
           <p class="sc-desc">${s.d}</p>
-          <a class="sc-enter" href="${s.href}" data-i="${s.n}">Entrar na demonstração <span class="arr">${ARROW}</span></a>
+          <a class="sc-enter" href="${s.href}" data-i="${s.n}" data-sfx="enter">Entrar na demonstração <span class="arr">${ARROW}</span></a>
         </div>
       </div>
-      <a class="sc-win" href="${s.href}" aria-label="Abrir a demonstração: ${s.t} ${s.t2}" tabindex="-1">
+      <a class="sc-win" href="${s.href}" data-sfx="enter" aria-label="Abrir a demonstração: ${s.t} ${s.t2}" tabindex="-1">
         <div class="bar"><i></i><i></i><i></i><span>${DOMAIN[s.art]}</span></div>
         <div class="view">${PREVIEW[s.art]}</div>
         <span class="hint">Toque para entrar</span>
@@ -157,7 +157,7 @@
       .to(photo, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 1.5, ease: "expo.out" }, "<.05")
       .to(heroReveal, { y: 0, opacity: 1, duration: 1, stagger: .08, ease: "power3.out" }, "<.25")
       .to(".hero-meta", { opacity: 1, duration: .8 }, "<.2")
-      .add(() => loader.remove());
+      .add(() => { loader.remove(); window.SFX?.play("chime"); });
   });
 
   // ---------- hero: parallax ao sair ----------
@@ -229,6 +229,7 @@
     gsap.from(sc.querySelectorAll(".sc-desc, .sc-enter, .sc-top"), { y: 24, opacity: 0, duration: .9, stagger: .08, ease: "power3.out", scrollTrigger: { trigger: sc, start: "top 55%" } });
     gsap.from(sc.querySelector(".sc-win"), { y: 80, rotateX: 18, opacity: 0, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: sc, start: "top 65%" } });
     gsap.from(sc.querySelector(".sc-num"), { xPercent: -30, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: sc, start: "top 60%" } });
+    ScrollTrigger.create({ trigger: sc, start: "top 70%", onEnter: () => window.SFX?.play("whoosh"), onEnterBack: () => window.SFX?.play("whoosh") });
     if (i === scenes.length - 1 || reduce) return;
     // enquanto a próxima sobe, esta encolhe, inclina e escurece
     gsap.to(card, { scale: .9, rotateX: 4, yPercent: -2, ease: "none", scrollTrigger: { trigger: scenes[i + 1], start: "top bottom", end: "top top", scrub: true } });
