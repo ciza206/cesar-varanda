@@ -1,13 +1,13 @@
 /* César Varanda: animações do site principal (GSAP + ScrollTrigger + Lenis). */
 (function () {
   const SKILLS = [
-    { n: "01", tag: "Vídeo", t: "Editor de vídeo", t2: "& videomaker", d: "Edição, ritmo e cor: vídeos que prendem nos primeiros segundos.", href: "video/", art: "art-video" },
-    { n: "02", tag: "Imobiliário", t: "Vídeos automáticos", t2: "para imobiliárias", d: "Fotos de um imóvel transformadas num vídeo com transições, pronto para o anúncio.", href: "imobiliaria-video/", art: "art-home" },
-    { n: "03", tag: "Web", t: "Sites com", t2: "motion", d: "Sites com animação de scroll ao nível de estúdio. Demonstração: Café Varanda, Alfama.", href: "cafe-varanda/", art: "art-web", fg: "#1b120c" },
-    { n: "04", tag: "Apps", t: "Aplicações", t2: "à medida", d: "Protótipo clicável: app de igreja com cultos, presença, oração e ministérios.", href: "app-igreja/", art: "art-app" },
-    { n: "05", tag: "IA", t: "Escritórios de", t2: "agentes de IA", d: "Uma equipa de agentes de IA num escritório virtual. Demonstração segura, só para ver.", href: "hub-agentes/", art: "art-ai" },
-    { n: "06", tag: "3D", t: "Tour virtual", t2: "imobiliário", d: "Escolher o andar e a fração, ver a disponibilidade e passear lá dentro.", href: "tour-3d/", art: "art-3d" },
-    { n: "07", tag: "Vendas", t: "Vendedor", t2: "com empatia", d: "Comunicação, negociação e fecho, com inteligência emocional.", href: "vendas/", art: "art-sell" },
+    { n: "01", tag: "Vídeo", t: "Editor de vídeo", t2: "& videomaker", d: "Edição, ritmo e cor: vídeos que prendem nos primeiros segundos.", href: "video/", art: "art-video", a: "#ff6a3d", b: "#ff2e63" },
+    { n: "02", tag: "Imobiliário", t: "Vídeos automáticos", t2: "para imobiliárias", d: "Fotos de um imóvel transformadas num vídeo com transições, pronto para o anúncio.", href: "imobiliaria-video/", art: "art-home", a: "#ffb21e", b: "#ff5f1f" },
+    { n: "03", tag: "Web", t: "Sites com", t2: "motion", d: "Sites com animação de scroll ao nível de estúdio. Demonstração: Café Varanda, em Alfama.", href: "cafe-varanda/", art: "art-web", a: "#ff3d8b", b: "#8b3dff" },
+    { n: "04", tag: "Apps", t: "Aplicações", t2: "à medida", d: "Protótipo clicável: app de igreja com cultos, presença, pedidos de oração e ministérios.", href: "app-igreja/", art: "art-app", a: "#2f6bff", b: "#22d3ee" },
+    { n: "05", tag: "IA", t: "Escritórios de", t2: "agentes de IA", d: "Uma equipa de agentes de IA num escritório virtual. Demonstração segura: só para ver.", href: "hub-agentes/", art: "art-ai", a: "#3dff9a", b: "#00b894", dark: true },
+    { n: "06", tag: "3D", t: "Tour virtual", t2: "imobiliário", d: "Escolher o andar e a fração, ver a disponibilidade e passear lá dentro.", href: "tour-3d/", art: "art-3d", a: "#9b5cff", b: "#ec4899" },
+    { n: "07", tag: "Vendas", t: "Vendedor", t2: "com empatia", d: "Comunicação, negociação e fecho, com inteligência emocional.", href: "vendas/", art: "art-sell", a: "#ffe03d", b: "#ff8a1f", dark: true },
   ];
   const ARROW = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 
@@ -16,18 +16,25 @@
   const hasGsap = !!window.gsap;
   if (!hasGsap) document.documentElement.classList.add("no-js");
 
-  // ---------- conteúdo: anel e índice ----------
-  const ring = document.querySelector(".ring");
+  // ---------- conteúdo: carrossel e índice ----------
+  const cfTrack = document.querySelector(".cf-track");
   const index = document.querySelector(".skill-index");
-  SKILLS.forEach((s) => {
-    if (ring) {
+  const dotsBox = document.querySelector(".cf-dots");
+  SKILLS.forEach((s, i) => {
+    if (cfTrack) {
       const card = document.createElement("div");
-      card.className = "r-card";
-      card.innerHTML = `<a href="${s.href}" style="${s.fg ? `--fg:${s.fg}` : ""}" draggable="false" tabindex="-1">
+      card.className = "cf-card" + (s.dark ? " dark" : "");
+      card.style.setProperty("--a", s.a); card.style.setProperty("--b", s.b);
+      card.innerHTML = `<a href="${s.href}" draggable="false" tabindex="-1" aria-hidden="true">
         <span class="art ${s.art}"></span><span class="num">${s.n}</span><span class="holo"></span>
         <span class="top"><span>${s.n} / 07</span><span>${s.tag}</span></span>
-        <span class="bot"><h3>${s.t} <span class="serif">${s.t2}</span></h3><p>${s.d}</p><span class="go">Abrir demonstração ${ARROW}</span></span></a>`;
-      ring.appendChild(card);
+        <span class="bot"><h3>${s.t} <span class="serif">${s.t2}</span></h3></span></a>`;
+      cfTrack.appendChild(card);
+    }
+    if (dotsBox) {
+      const d = document.createElement("button");
+      d.type = "button"; d.className = "cf-dot"; d.setAttribute("role", "tab"); d.setAttribute("aria-label", `${s.n}: ${s.t} ${s.t2}`);
+      d.innerHTML = "<i></i>"; dotsBox.appendChild(d);
     }
     if (index) {
       const li = document.createElement("li");
@@ -188,85 +195,118 @@
   const nav = document.querySelector(".nav");
   ScrollTrigger.create({ start: 80, end: "max", onUpdate: (self) => { nav.classList.toggle("scrolled", self.scroll() > 80); nav.classList.toggle("hide", self.direction === 1 && self.scroll() > 600); } });
 
-  // ---------- anel 3D das habilidades ----------
-  const stage = document.querySelector(".ring-stage");
-  const cards = [...document.querySelectorAll(".r-card")];
-  if (stage && cards.length) {
-    const N = cards.length, step = 360 / N;
-    let cw = 0, ch = 0, R = 0;
-    function layout() {
-      const w = stage.clientWidth;
-      cw = Math.round(Math.min(330, Math.max(230, w * (w < 700 ? .66 : .24))));
-      ch = Math.round(cw * 1.32);
-      R = Math.round((cw / 2) / Math.tan(Math.PI / N) * 1.18);
-      stage.style.setProperty("--cw", cw + "px"); stage.style.setProperty("--ch", ch + "px");
-      stage.style.minHeight = Math.round(ch * 1.35) + "px";
-      cards.forEach((c, i) => { c.style.transform = `rotateY(${i * step}deg) translateZ(${R}px)`; });
-    }
-    layout(); addEventListener("resize", layout);
+  // ---------- carrossel das habilidades (coverflow) ----------
+  const scene = document.querySelector(".cf-scene");
+  const cf = document.querySelector(".cf");
+  const cards = [...document.querySelectorAll(".cf-card")];
+  if (scene && cf && cards.length) {
+    const N = cards.length;
+    const titleEl = scene.querySelector(".cf-title"), descEl = scene.querySelector(".cf-desc");
+    const nEl = scene.querySelector(".cf-n"), tagEl = scene.querySelector(".cf-tag");
+    const openBtn = scene.querySelector(".cf-open"), bigNum = scene.querySelector(".cf-bignum");
+    const dots = [...scene.querySelectorAll(".cf-dot")];
+    const AUTOPLAY = 4.2;
+    let pos = 0;          // posição contínua (fração = arrastando)
+    let active = -1;
+    const st = { drag: false, x0: 0, p0: 0, moved: 0 };
+    const wrapIdx = (i) => ((i % N) + N) % N;
+    const rel = (i) => { let d = i - pos; d = ((d % N) + N) % N; if (d > N / 2) d -= N; return d; }; // -N/2..N/2
 
-    const st = { rot: 0, vel: 0, scrollRot: 0, drag: false, lastX: 0, moved: 0 };
-    const tiltX = -7;
-    function render() {
-      const total = st.rot + st.scrollRot;
-      ring.style.transform = `translateZ(${-R}px) rotateX(${tiltX}deg) rotateY(${total}deg)`;
+    function layout() {
+      const narrow = innerWidth < 760;
+      const gap = narrow ? .62 : .78; // distância entre cartões em "larguras de cartão"
       cards.forEach((c, i) => {
-        let a = ((i * step + total) % 360 + 540) % 360 - 180; // -180..180, 0 = de frente
-        const f = Math.max(0, 1 - Math.abs(a) / 110);
-        c.style.opacity = String(.25 + .75 * f);
-        c.style.filter = f > .92 ? "none" : `brightness(${.45 + .55 * f})`;
-        c.style.zIndex = String(Math.round(f * 100));
-        c.querySelector(".holo").style.setProperty("--hp", `${50 + a * .8}%`);
-        c.firstElementChild.tabIndex = -1;
+        const d = rel(i), ad = Math.abs(d);
+        const w = c.offsetWidth;
+        const x = d * w * gap * (1 - Math.min(ad, 3) * .06);
+        const rot = gsap.utils.clamp(-55, 55, -d * 38);
+        const z = -ad * (narrow ? 160 : 220);
+        const sc = 1 - Math.min(ad, 3) * .08;
+        c.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${rot}deg) scale(${sc})`;
+        c.style.opacity = String(ad > 2.6 ? 0 : 1 - Math.max(0, ad - 1) * .45);
+        c.style.zIndex = String(100 - Math.round(ad * 10));
+        c.style.filter = ad < .5 ? "none" : `brightness(${1 - Math.min(ad, 2) * .28}) saturate(${1 - Math.min(ad, 2) * .15})`;
+        c.querySelector(".holo").style.setProperty("--hp", `${30 + d * 40}%`);
+        c.style.pointerEvents = ad > 2.6 ? "none" : "auto";
       });
     }
-    // solto: a inércia acaba e o anel "encaixa" no cartão mais próximo; parado, avança sozinho a cada 3,5 s
-    let idleSince = performance.now(), target = null;
-    gsap.ticker.add(() => {
-      const now = performance.now();
-      if (st.drag) { target = null; idleSince = now; }
-      else if (Math.abs(st.vel) > .08) { st.rot += st.vel; st.vel *= .93; idleSince = now; target = null; }
-      else {
-        st.vel = 0;
-        if (st.scrollRot !== st.lastScroll) { st.lastScroll = st.scrollRot; target = null; idleSince = now; }
-        if (target === null) target = Math.round((st.rot + st.scrollRot) / step) * step - st.scrollRot;
-        if (!reduce && now - idleSince > 3500 && !st.hover) { target -= step; idleSince = now; }
-        st.rot += (target - st.rot) * .08;
-      }
-      render();
-    });
-    stage.addEventListener("pointerenter", () => { st.hover = true; });
-    stage.addEventListener("pointerleave", () => { st.hover = false; });
 
-    // arrastar: escuta na janela (sem "capturar" o ponteiro, para o toque no cartão continuar a abrir)
-    stage.addEventListener("pointerdown", (e) => { st.drag = true; st.lastX = e.clientX; st.moved = 0; st.vel = 0; stage.classList.add("dragging"); });
+    // texto do cartão ativo entra palavra a palavra
+    function setInfo(i) {
+      const s = SKILLS[i];
+      scene.style.setProperty("--c1", s.a); scene.style.setProperty("--c2", s.b);
+      nEl.textContent = s.n; tagEl.textContent = s.tag; bigNum.textContent = s.n;
+      titleEl.innerHTML = `${s.t} <span class="serif">${s.t2}</span>`;
+      descEl.textContent = s.d;
+      openBtn.setAttribute("href", s.href);
+      openBtn.style.color = s.dark ? "#0a0a0b" : "#0a0a0b";
+      dots.forEach((d, k) => { d.setAttribute("aria-selected", String(k === i)); d.classList.toggle("done", k < i); gsap.set(d.querySelector("i"), { scaleX: k < i ? 1 : 0 }); });
+      if (!reduce) {
+        const words = splitWords(titleEl);
+        gsap.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: .9, stagger: .05, ease: "expo.out" });
+        gsap.fromTo(descEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .7, delay: .15, ease: "power3.out" });
+        gsap.fromTo(bigNum, { yPercent: 12, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: "expo.out" });
+      }
+    }
+
+    // passa sozinho; a barrinha do ponto ativo enche
+    let auto = null, inView = false, paused = false, posTw = null;
+    function startAuto() {
+      auto?.kill();
+      if (reduce || !inView || paused) return;
+      const bar = dots[active]?.querySelector("i");
+      auto = gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: AUTOPLAY, ease: "none", onComplete: () => goTo(active + 1) });
+    }
+    function goTo(i, instant) {
+      const target = Math.round(pos + rel(wrapIdx(i))); // caminho mais curto até ao cartão
+      const idx = wrapIdx(i);
+      if (idx !== active) { active = idx; setInfo(idx); }
+      posTw?.kill();
+      const o = { v: pos };
+      posTw = gsap.to(o, { v: target, duration: instant || reduce ? 0 : 1.1, ease: "expo.out", onUpdate: () => { pos = o.v; layout(); } });
+      startAuto();
+    }
+
+    scene.querySelector(".cf-next").addEventListener("click", () => goTo(active + 1));
+    scene.querySelector(".cf-prev").addEventListener("click", () => goTo(active - 1));
+    dots.forEach((d, k) => d.addEventListener("click", () => goTo(k)));
+    openBtn.addEventListener("click", (e) => { e.preventDefault(); go(openBtn.getAttribute("href")); });
+    cf.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") goTo(active + 1); if (e.key === "ArrowLeft") goTo(active - 1); });
+    cf.tabIndex = 0;
+
+    // arrastar / deslizar com o dedo
+    cf.addEventListener("pointerdown", (e) => { st.drag = true; st.x0 = e.clientX; st.p0 = pos; st.moved = 0; cf.classList.add("dragging"); auto?.pause(); posTw?.kill(); });
     addEventListener("pointermove", (e) => {
       if (!st.drag) return;
-      const dx = e.clientX - st.lastX; st.lastX = e.clientX; st.moved += Math.abs(dx);
-      const k = 360 / (Math.PI * R * 1.1);
-      st.rot += dx * k; st.vel = dx * k;
+      const dx = e.clientX - st.x0; st.moved = Math.max(st.moved, Math.abs(dx));
+      pos = st.p0 - dx / (cards[0].offsetWidth * .8); layout();
+      const near = wrapIdx(Math.round(pos)); if (near !== active) { active = near; setInfo(near); }
     });
-    const end = () => { st.drag = false; stage.classList.remove("dragging"); };
-    addEventListener("pointerup", end); addEventListener("pointercancel", end);
-    stage.addEventListener("click", (e) => {
-      const a = e.target.closest(".r-card a");
-      e.preventDefault();
-      if (!a || st.moved > 8) return;
-      go(a.getAttribute("href"));
+    addEventListener("pointerup", () => {
+      if (!st.drag) return; st.drag = false; cf.classList.remove("dragging");
+      const dx = pos - st.p0; // um "empurrão" curto também passa de cartão
+      const goal = Math.abs(dx) > .15 && Math.abs(dx) < .5 ? Math.round(st.p0) + Math.sign(dx) : Math.round(pos);
+      goTo(goal);
+    });
+    // toque num cartão: o do meio abre, os do lado vêm para o meio
+    cf.addEventListener("click", (e) => {
+      const card = e.target.closest(".cf-card"); e.preventDefault();
+      if (!card || st.moved > 8) return;
+      const i = cards.indexOf(card);
+      if (i === active) go(SKILLS[i].href); else goTo(i);
     }, true);
-
-    // computador: a rolagem também gira o anel (secção fixa enquanto gira)
-    mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-      const t = ScrollTrigger.create({ trigger: ".skills-pin", start: "top top", end: "+=" + Math.round(innerHeight * 1.6), pin: true, scrub: true, onUpdate: (self) => { st.scrollRot = -self.progress * 360 * (N - 1) / N; } });
-      return () => t.kill();
-    });
-    // reflexo holográfico que segue o rato
     cards.forEach((c) => c.addEventListener("pointermove", (e) => {
       const r = c.getBoundingClientRect();
       c.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
       c.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
     }));
-    gsap.from(stage, { opacity: 0, y: 80, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: stage, start: "top 85%" } });
+    scene.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { paused = true; auto?.pause(); } });
+    scene.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { paused = false; auto ? auto.resume() : startAuto(); } });
+    ScrollTrigger.create({ trigger: scene, start: "top 70%", end: "bottom 20%", onToggle: (self) => { inView = self.isActive; if (inView) { auto ? auto.resume() : startAuto(); } else auto?.pause(); } });
+    addEventListener("resize", layout);
+    goTo(0, true);
+    // entrada: os cartões abrem em leque
+    if (!reduce) gsap.from(cards, { opacity: 0, y: 120, rotateZ: (i) => (i - 3) * 4, duration: 1.3, stagger: .06, ease: "expo.out", scrollTrigger: { trigger: cf, start: "top 85%" } });
   }
 
   // ---------- cursor e botões magnéticos (só computador) ----------
@@ -280,9 +320,10 @@
     addEventListener("pointermove", (e) => { if (!shown) { shown = true; gsap.set(cur, { x: e.clientX, y: e.clientY }); gsap.to(cur, { opacity: 1, duration: .3 }); } xTo(e.clientX); yTo(e.clientY); });
     document.addEventListener("pointerleave", () => { shown = false; gsap.to(cur, { opacity: 0, duration: .2 }); });
     document.addEventListener("pointerover", (e) => {
-      const card = e.target.closest(".r-card, .ring-stage");
-      cur.classList.toggle("on-card", !!e.target.closest(".r-card"));
-      lbl.textContent = e.target.closest(".r-card") ? "Abrir" : "";
+      const onCard = e.target.closest(".cf-card");
+      const card = onCard || e.target.closest(".cf");
+      cur.classList.toggle("on-card", !!onCard);
+      lbl.textContent = onCard ? (cards.indexOf(onCard) === active ? "Abrir" : "Ver") : "";
       cur.classList.toggle("on-link", !card && !!e.target.closest("a, button"));
     });
     document.querySelectorAll("[data-magnetic]").forEach((el) => {

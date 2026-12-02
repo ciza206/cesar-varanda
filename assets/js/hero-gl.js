@@ -36,6 +36,10 @@ void main(){
   vec3 col = mix(deep, burnt, smoothstep(0.25, 0.75, f));
   col = mix(col, ember, smoothstep(0.55, 0.95, f * (0.75 + 0.6 * r.x)));
   col = mix(col, cream, smoothstep(0.86, 1.08, f + 0.25 * q.y) * 0.55);
+  vec3 pink = vec3(1.0, 0.24, 0.55);
+  vec3 violet = vec3(0.42, 0.18, 0.95);
+  col = mix(col, pink, smoothstep(0.55, 0.85, q.x * 1.25 - r.y * 0.35) * 0.42);   // veios rosa-choque
+  col = mix(col, violet, smoothstep(0.62, 0.95, r.y * 1.2 - f * 0.3) * 0.32);     // e um toque violeta
   col += ember * 0.18 * uHover * exp(-d * 3.5);            // brilho onde o cursor está
   col *= 0.55 + 0.65 * smoothstep(1.25, 0.1, length((uv - vec2(0.42, 0.5)) * vec2(1.2, 1.0)));
   float g = hash(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5;  // grão
