@@ -159,3 +159,20 @@ body { overflow: hidden; background: #0a0a0b; }
   .dock { bottom: max(18px, env(safe-area-inset-bottom)); }
   .cta-small { margin-top: 2px; }
 }
+
+/* ===== planta baixa ===== */
+.plan-tags { position: fixed; inset: 0; z-index: 13; pointer-events: none; }
+.plan-tags[hidden], .plan-card[hidden] { display: none; }
+.plan-tag { position: absolute; left: 0; top: 0; pointer-events: auto; display: grid; justify-items: center; gap: 2px; padding: 8px 14px; border-radius: 14px; background: rgba(12,12,14,.74); border: 1px solid rgba(var(--ember-rgb), .45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--cream); box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); animation: tagIn .5s var(--ease) both; transition: background .25s, transform .25s; }
+.plan-tag b { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+.plan-tag small { font-family: var(--mono); font-size: 10px; color: var(--ember); letter-spacing: .04em; }
+.plan-tag:hover { background: var(--ember); color: #1a120b; }
+.plan-tag:hover small { color: #1a120b; }
+@keyframes tagIn { from { opacity: 0; } to { opacity: 1; } }
+.plan-card { position: fixed; z-index: 14; left: var(--gutter); top: 130px; display: grid; gap: 4px; padding: 14px 16px; border-radius: 18px; background: rgba(12,12,14,.72); border: 1px solid rgba(var(--ember-rgb), .25); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); max-width: 260px; }
+.plan-card .mono { color: var(--ember); font-size: 10.5px; }
+.plan-card b { font-size: 16px; }
+.plan-card small { color: var(--cream-3); font-size: 12px; }
+@media (max-width: 860px) { .plan-card { display: none; } .plan-tag { padding: 6px 10px; } .plan-tag b { font-size: 12.5px; } .room { padding: 0 4px; } }
+
+.in-plan .dock-head, .in-plan .cta-small { visibility: hidden; }

@@ -3,56 +3,166 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>App da igreja · Protótipo clicável · César Varanda</title>
-  <meta name="description" content="Protótipo clicável de uma app para uma igreja fictícia: agenda de cultos com confirmação de presença, pedidos de oração, grupos e ministérios e perfil. Marca fictícia.">
-  <meta name="theme-color" content="#0a0a0b">
-  <meta property="og:title" content="App da igreja · Protótipo clicável">
+  <title>Nova Esperança · App da igreja · César Varanda</title>
+  <meta name="description" content="Apresentação cinematográfica e protótipo clicável da app de uma igreja fictícia em Lisboa: agenda de cultos, mural de oração, grupos e avisos. Marca fictícia.">
+  <meta name="theme-color" content="#050814">
+  <meta property="og:title" content="Nova Esperança · App da igreja">
   <meta property="og:image" content="../assets/og.jpg">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="app.css">
+  <script type="importmap">{ "imports": { "three": "../assets/vendor/three/three.module.min.js", "three/addons/": "../assets/vendor/three/addons/" } }</script>
 </head>
 <body>
+  <!-- cruz 3D de fundo (WebGL) + alternativa em SVG -->
+  <canvas class="gl" aria-hidden="true"></canvas>
+  <div class="gl-fallback" aria-hidden="true">
+    <div class="fb-glow"></div>
+    <svg class="fb-cross" viewBox="0 0 200 330">
+      <defs>
+        <linearGradient id="fbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1cf"/><stop offset=".35" stop-color="#e9c27f"/><stop offset=".7" stop-color="#a87a3c"/><stop offset="1" stop-color="#f3d79e"/></linearGradient>
+      </defs>
+      <path d="M83 0h34v72h83v34h-83v224H83V106H0V72h83z" fill="url(#fbg)"/>
+    </svg>
+  </div>
+  <div class="veil" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"><i></i></div>
 
   <header class="top">
     <a class="back" data-back href="../#habilidades">← Portfólio</a>
-    <span class="top-k mono"><span class="t-dot" aria-hidden="true"></span>Protótipo de app</span>
+    <span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M6.5 8h11"/></svg><b>Nova Esperança</b></span>
     <div class="top-r" data-sound-host><span class="mono top-n">04 / 07</span></div>
   </header>
 
-  <main class="stage">
-    <section class="intro" aria-labelledby="intro-t">
-      <span class="chip"><span class="dot"></span>Protótipo clicável</span>
-      <h1 id="intro-t">App da igreja <span class="serif">Nova Esperança</span></h1>
-      <p class="lead">Uma aplicação para a comunidade de uma igreja (fictícia) em Lisboa: o que acontece na semana, quem precisa de oração e onde cada pessoa pode servir, tudo num só sítio do telemóvel.</p>
-      <ul class="feats">
-        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><div><b>Agenda de cultos e eventos</b>com contagem decrescente para o próximo culto e confirmação de presença num toque.</div></li>
-        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></span><div><b>Mural de pedidos de oração</b>publicar um pedido (também em anónimo) e mostrar que está a orar por alguém.</div></li>
-        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.6c2.4.2 4 1.7 4.5 4.4"/></svg></span><div><b>Grupos e ministérios</b>louvor, jovens, crianças, ação social e casais, com inscrição num toque.</div></li>
-        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><div><b>Perfil e notificações</b>o nome do membro e as preferências, guardados no próprio aparelho.</div></li>
-      </ul>
-      <p class="hint"><span>Toque nos botões do telemóvel para experimentar</span> <svg class="hint-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20o%20prot%C3%B3tipo%20da%20app%20da%20igreja%20no%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20falar%20consigo." target="_blank" rel="noopener">Falar com o César no WhatsApp <span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-        <button type="button" class="btn btn-ghost" data-reset>Repor protótipo</button>
+  <main>
+    <!-- HERO -->
+    <section class="hero" data-cross='{"x":0,"y":0.07,"s":1.12,"c":"#ffcf8a","r":1,"d":0.95}' data-cross-m='{"x":0,"y":0.05,"s":0.88,"c":"#ffcf8a","r":1,"d":1}'>
+      <div class="hero-top">
+        <span class="mono">Igreja Nova Esperança · Lisboa</span>
+        <span class="mono hero-k2">Conceito de app · protótipo</span>
       </div>
-      <p class="demo-note">Projeto de demonstração criado por César Varanda. Marca fictícia. Dados de exemplo, guardados só neste navegador.</p>
+      <h1 class="hero-t" aria-label="Nova Esperança">
+        <span class="ln l1" aria-hidden="true"><span>Nova</span></span>
+        <span class="ln l2" aria-hidden="true"><span class="serif">Esperança</span></span>
+      </h1>
+      <div class="hero-foot">
+        <p class="hero-sub"><span class="ln"><span>A igreja na palma da mão.</span></span></p>
+        <div class="cue" aria-hidden="true"><span class="mono">Role para descobrir</span><i><b></b></i></div>
+      </div>
     </section>
 
-    <div class="device-box">
-      <div class="device">
-        <span class="d-btn d-l1" aria-hidden="true"></span><span class="d-btn d-l2" aria-hidden="true"></span><span class="d-btn d-r" aria-hidden="true"></span>
-        <div class="screen">
-          <div class="island" aria-hidden="true"></div>
-          <div id="app" class="app" aria-label="Protótipo da app Igreja Nova Esperança"></div>
+    <!-- VERSÍCULO -->
+    <section class="verse-sec" data-cross='{"x":-0.27,"y":0,"s":0.86,"c":"#bcd3ff","r":0.7,"d":0.85}' data-cross-m='{"x":0,"y":0.24,"s":0.5,"c":"#bcd3ff","r":0.6,"d":0.7}'>
+      <div class="verse-in">
+        <span class="kicker mono"><i>01</i> Comunidade</span>
+        <blockquote class="big-verse" data-lines>
+          <span class="ln"><span>“Onde estiverem</span></span>
+          <span class="ln"><span>dois ou três</span></span>
+          <span class="ln"><span>reunidos em</span></span>
+          <span class="ln"><span>meu nome, <em class="serif">ali</em></span></span>
+          <span class="ln"><span><em class="serif">estou no meio deles.”</em></span></span>
+        </blockquote>
+        <cite class="mono">Mateus 18:20</cite>
+        <p class="verse-p" data-fade>Uma app pensada para a comunidade: saber o que acontece na semana, pedir e oferecer oração e encontrar um lugar onde servir. Simples para o membro mais novo e para o mais velho.</p>
+      </div>
+    </section>
+
+    <!-- FAIXA -->
+    <div class="band" aria-hidden="true">
+      <div class="band-row"><span>Agenda</span><i>✝</i><span class="serif">Oração</span><i>✝</i><span>Grupos</span><i>✝</i><span class="serif">Avisos</span><i>✝</i><span>Agenda</span><i>✝</i><span class="serif">Oração</span><i>✝</i><span>Grupos</span><i>✝</i><span class="serif">Avisos</span><i>✝</i></div>
+    </div>
+
+    <!-- FUNCIONALIDADES -->
+    <section class="feats" id="funcionalidades">
+      <header class="feats-head" data-cross='{"x":0.18,"y":0.04,"s":0.9,"c":"#ffb36b","r":1,"d":0.85}' data-cross-m='{"x":0,"y":0.34,"s":0.42,"c":"#ffb36b","r":0.6,"d":0.55}'>
+        <span class="kicker mono"><i>02</i> A app</span>
+        <h2 data-lines><span class="ln"><span>Tudo o que acontece</span></span><span class="ln"><span>na igreja, <em class="serif">num só lugar.</em></span></span></h2>
+      </header>
+      <div class="feats-body" data-cross='{"x":0.005,"y":0.03,"s":0.72,"c":"#ffb36b","r":1.1,"d":0.85}' data-cross-m='{"x":0,"y":0.12,"s":1.25,"c":"#ffb36b","r":1.2,"d":0.55}'>
+        <div class="stage">
+          <div class="phone-fit">
+            <div class="phone">
+              <div class="screen">
+                <div class="island" aria-hidden="true"></div>
+                <div class="scr on" data-scr="0"></div>
+                <div class="scr" data-scr="1"></div>
+                <div class="scr" data-scr="2"></div>
+                <div class="scr" data-scr="3"></div>
+              </div>
+            </div>
+          </div>
+          <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="steps">
+          <article class="step on" data-step="0">
+            <span class="step-n mono">01 / 04</span>
+            <h3>Agenda e <em class="serif">cultos</em></h3>
+            <p>O próximo culto aparece em destaque, com contagem decrescente ao segundo. Confirmar presença é um toque, e a equipa sabe com quantas pessoas contar.</p>
+            <div class="live"><span class="mono">Próximo culto, em direto</span><div class="live-cd" data-cd-next></div></div>
+          </article>
+          <article class="step" data-step="1">
+            <span class="step-n mono">02 / 04</span>
+            <h3>Mural de <em class="serif">oração</em></h3>
+            <p>Qualquer pessoa pode partilhar um pedido, também em anónimo. Quem ora carrega em “Estou a orar” e quem pediu sente que não está sozinho.</p>
+          </article>
+          <article class="step" data-step="2">
+            <span class="step-n mono">03 / 04</span>
+            <h3>Grupos e <em class="serif">ministérios</em></h3>
+            <p>Louvor, jovens, crianças, ação social, casais. Cada grupo mostra quando se reúne e quem o lidera; entrar é tão simples como carregar em “Participar”.</p>
+          </article>
+          <article class="step" data-step="3">
+            <span class="step-n mono">04 / 04</span>
+            <h3>Avisos e <em class="serif">versículo do dia</em></h3>
+            <p>Lembretes antes de cada culto, novidades dos grupos e um versículo curto todas as manhãs, direto no ecrã de bloqueio.</p>
+          </article>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- EXPERIMENTE -->
+    <section class="try" id="experimente" data-cross='{"x":-0.3,"y":-0.02,"s":0.82,"c":"#9fb8ff","r":0.6,"d":0.55}' data-cross-m='{"x":0,"y":0.78,"s":0.5,"c":"#9fb8ff","r":0.4,"d":0.4}'>
+      <div class="try-copy">
+        <span class="kicker mono"><i>03</i> Experimente</span>
+        <h2 data-lines><span class="ln"><span>Toque.</span></span><span class="ln"><span>É <em class="serif">a sério.</em></span></span></h2>
+        <p data-fade>Este é o protótipo clicável. Faça os quatro desafios abaixo dentro do telemóvel; o progresso fica guardado só neste navegador.</p>
+        <ol class="quest" data-fade>
+          <li data-q="rsvp"><span class="qk"></span>Confirmar presença no próximo culto</li>
+          <li data-q="post"><span class="qk"></span>Publicar um pedido de oração</li>
+          <li data-q="pray"><span class="qk"></span>Carregar em “Estou a orar”</li>
+          <li data-q="join"><span class="qk"></span>Participar num grupo</li>
+        </ol>
+        <button type="button" class="btn btn-ghost reset" data-reset>Repor protótipo</button>
+      </div>
+      <div class="try-phone">
+        <div class="phone phone-live">
+          <div class="screen">
+            <div class="island" aria-hidden="true"></div>
+            <div id="app" class="app" aria-label="Protótipo da app Nova Esperança"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" data-cross='{"x":0.25,"y":0.02,"s":1.3,"c":"#ffe2a8","r":1.4,"d":1}' data-cross-m='{"x":0,"y":0.27,"s":0.62,"c":"#ffe2a8","r":1.3,"d":1}'>
+      <div class="cta-in">
+        <span class="kicker mono"><i>04</i> Vamos conversar</span>
+        <h2 data-lines><span class="ln"><span>Uma app assim</span></span><span class="ln"><span><em class="serif">para a sua igreja?</em></span></span></h2>
+        <p data-fade>Desenho e programo apps e sites com este cuidado: rápidos no telemóvel, fáceis para todas as idades e com a identidade da sua comunidade.</p>
+        <a class="btn btn-primary" data-fade href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20a%20app%20da%20igreja%20no%20seu%20portf%C3%B3lio." target="_blank" rel="noopener">Falar com o César no WhatsApp <span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <p class="demo-note">Projeto de demonstração criado por César Varanda. Marca fictícia. “Nova Esperança” não é uma igreja real; contagens e pedidos são exemplos.</p>
+      </div>
+    </section>
   </main>
 
+  <script src="../assets/vendor/gsap.min.js"></script>
+  <script src="../assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="../assets/vendor/lenis.min.js"></script>
   <script src="../assets/js/sfx.js"></script>
-  <script src="app.js"></script>
   <script src="../assets/js/enter.js"></script>
+  <script src="proto.js"></script>
+  <script src="app.js"></script>
+  <script type="module" src="cross.js"></script>
 </body>
 </html>
