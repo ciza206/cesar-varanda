@@ -11,7 +11,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
-import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 
 const $ = (s) => document.querySelector(s);
 const gsap = window.gsap;
@@ -59,7 +59,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const pmrem = new THREE.PMREMGenerator(renderer);
 
-const camera = new THREE.PerspectiveCamera(mobile ? 50 : 38, innerWidth / innerHeight, 0.1, 6000);
+const camera = new THREE.PerspectiveCamera(mobile ? 50 : 38, innerWidth / innerHeight, 2, 5000); // near 2 m: evita tremuras no chão (z-fighting)
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.06;
 
@@ -294,7 +294,8 @@ city(ext, lots.length, (p, sc) => { const l = lots[lotI++ % lots.length]; p.set(
 // passeios em pedra à volta de cada quarteirão
 {
   const g = new THREE.BoxGeometry(1, 1, 1);
-  const side = new THREE.InstancedMesh(g, M.stone, blocks.length);
+  const swTex = T("calcada", 7); const sw = new THREE.MeshStandardMaterial({ map: swTex, roughness: 0.85, envMap, envMapIntensity: 0.25 });
+  const side = new THREE.InstancedMesh(g, sw, blocks.length);
   const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), pp = new THREE.Vector3(), ss = new THREE.Vector3();
   blocks.forEach(([cx, cz, w, d], i) => side.setMatrixAt(i, mm.compose(pp.set(cx, 0.12, cz), q, ss.set(w + 3, 0.24, d + 3))));
   side.receiveShadow = true; ext.add(side);
@@ -598,7 +599,7 @@ function buildInterior() {
 
   const wall = new THREE.MeshStandardMaterial({ map: T("estuque", 2), roughness: 0.92 });
   const ceil = new THREE.MeshStandardMaterial({ color: 0xfaf8f4, roughness: 1 });
-  const wood = new THREE.MeshStandardMaterial({ map: oak, roughness: 0.55, envMapIntensity: 0.5 });
+  const wood = new THREE.MeshPhysicalMaterial({ map: oak, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.6 });
   const walnut = new THREE.MeshStandardMaterial({ map: T("nogueira", 1), roughness: 0.45 });
   const green = new THREE.MeshStandardMaterial({ color: 0x2f4a3c, roughness: 0.55 });
   const marbleM = new THREE.MeshPhysicalMaterial({ map: marble, roughness: 0.18, clearcoat: 0.6, clearcoatRoughness: 0.1 });
@@ -650,7 +651,8 @@ function buildInterior() {
   B(0.95, 0.42, 0.9, terracotta, 1.0, 0.36, 1.8, 0.14); B(0.95, 0.5, 0.22, terracotta, 1.0, 0.75, 2.2, 0.1);
   B(0.04, 1.6, 0.04, brass, -3.6, 0.8, -0.9); const shade = B(0.5, 0.35, 0.5, new THREE.MeshStandardMaterial({ color: 0xf6eadb, emissive: 0xffd9a8, emissiveIntensity: 0.7 }), -3.6, 1.65, -0.9);
   shade.castShadow = false;
-  B(1.9, 1.2, 0.04, new THREE.MeshStandardMaterial({ map: T("quadro1"), roughness: 0.85 }), -1.4, 1.75, -4.48); B(1.6, 0.9, 0.05, new THREE.MeshStandardMaterial({ map: T("quadro2"), roughness: 0.85 }), -1.2, 1.7, -4.46);
+  B(1.5, 1.5, 0.04, new THREE.MeshStandardMaterial({ map: T("quadro1"), roughness: 0.85 }), 1.15, 1.8, -4.47); B(1.1, 1.1, 0.04, new THREE.MeshStandardMaterial({ map: T("quadro2"), roughness: 0.85 }), 3.15, 1.65, -4.47);
+  [[1.15, 1.8, 1.5, 1.5], [3.15, 1.65, 1.1, 1.1]].forEach(([x, y, w, h]) => { B(w + 0.06, h + 0.06, 0.03, frame, x, y, -4.485); });
   const pot = B(0.45, 0.55, 0.45, terracotta, 3.6, 0.27, 3.6, 0.1); void pot;
   for (let i = 0; i < 6; i++) { const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28 + Math.random() * 0.12, 0), M.leaf); lf.position.set(3.6 + (Math.random() - 0.5) * 0.5, 0.8 + i * 0.18, 3.6 + (Math.random() - 0.5) * 0.5); lf.castShadow = true; int.add(lf); }
   // COZINHA: móveis em verde-escuro, ilha em mármore, bancos, pendentes
@@ -669,6 +671,83 @@ function buildInterior() {
   [7.1, 10.1].forEach((x) => { const l = B(0.22, 0.3, 0.22, new THREE.MeshStandardMaterial({ color: 0xf6eadb, emissive: 0xffd9a8, emissiveIntensity: 0.6 }), x, 0.7, -4.1, 0.08); l.castShadow = false; });
   B(1.4, 0.42, 0.45, terracotta, 8.6, 0.21, -1.4, 0.08);
   B(2.4, 0.02, 1.6, rug, 8.6, 0.011, -1.2).castShadow = false;
+
+  // ================= acabamentos e mobiliário de luxo =================
+  const white = new THREE.MeshStandardMaterial({ color: 0xf6f3ee, roughness: 0.6 });
+  const glow = (c, i = 1.2) => new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: c, emissiveIntensity: i });
+  const ceramic = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.35, clearcoat: 0.6 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, metalness: 0.9, roughness: 0.3 });
+  const glassBlack = new THREE.MeshPhysicalMaterial({ color: 0x0c0c0e, roughness: 0.08, clearcoat: 1, metalness: 0.2 });
+  const mirror = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.04, envMapIntensity: 1.2 });
+  const sheer = new THREE.MeshStandardMaterial({ map: T("linho", 2, 4), color: 0xffffff, transparent: true, opacity: 0.55, roughness: 1, side: THREE.DoubleSide, depthWrite: false });
+  const cyl = (r, h, mat, x, y, z, seg = 24) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; int.add(m); return m; };
+  const sph = (r, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; int.add(m); return m; };
+
+  // rodapés brancos
+  B(18.2, 0.1, 0.03, white, 2.5, 0.05, -4.48); B(0.03, 0.1, 9.2, white, -6.48, 0.05, 0); B(0.03, 0.1, 9.2, white, 11.48, 0.05, 0);
+  B(0.03, 0.1, 5.2, white, 4.52, 0.05, -2.0); B(0.03, 0.1, 5.2, white, 4.68, 0.05, -2.0);
+  // teto: sanca com luz indireta (faixa luminosa) e focos embutidos
+  B(10.8, 0.04, 0.06, glow(0xffd9a8, 1.6), -1.0, HH - 0.12, -4.4).castShadow = false;
+  B(6.6, 0.04, 0.06, glow(0xffd9a8, 1.6), 8.1, HH - 0.12, -4.4).castShadow = false;
+  [[-4.5, 0.8], [-2.0, 0.8], [0.5, 0.8], [-4.5, -2.6], [0.5, -2.6], [2.8, 2.0], [7.0, 0.5], [10.0, 0.5]].forEach(([x, z]) => { const d = cyl(0.07, 0.02, glow(0xfff0d8, 2.2), x, HH - 0.005, z, 16); d.castShadow = false; });
+  // cortinados de linho junto à janela
+  [-6.25, 4.25, 4.95, 11.25].forEach((x) => {
+    for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, HH - 0.12, 10, 1, true), sheer); c.position.set(x + (k - 1.5) * 0.11, (HH - 0.12) / 2, 4.42 - (k % 2) * 0.05); int.add(c); }
+  });
+  B(18.2, 0.04, 0.04, steel, 2.5, HH - 0.08, 4.42);
+
+  // ---- SALA
+  // aparador baixo em nogueira com objetos
+  B(3.4, 0.55, 0.45, walnut, 2.1, 0.3, -4.3, 0.02); B(3.42, 0.03, 0.47, marbleM, 2.1, 0.585, -4.3);
+  cyl(0.09, 0.42, ceramic(0xe9dfd2), 0.9, 0.81, -4.3); cyl(0.12, 0.28, ceramic(0x2f4a3c), 1.2, 0.74, -4.25);
+  sph(0.1, ceramic(0xc0583a), 3.3, 0.7, -4.3); B(0.35, 0.06, 0.25, walnut, 2.6, 0.63, -4.3); B(0.3, 0.05, 0.22, linen, 2.6, 0.68, -4.3);
+  // almofadas e manta no sofá
+  [[-2.6, 0xc9b9a2], [-1.9, 0xb8683f], [-0.9, 0xe9e1d4], [-0.2, 0x2f4a3c]].forEach(([x, c]) => { const pl = B(0.48, 0.42, 0.14, new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }), x, 0.78, -0.82, 0.07); pl.rotation.x = -0.25; });
+  B(0.7, 0.03, 1.0, new THREE.MeshStandardMaterial({ color: 0x8a6a4c, roughness: 1 }), -2.75, 0.56, -0.5, 0.01);
+  // mesa de centro: livros, taça
+  B(0.42, 0.05, 0.3, ceramic(0x2b1a10), -1.7, 0.47, 0.7); B(0.38, 0.04, 0.27, ceramic(0xe3c08d), -1.7, 0.515, 0.7);
+  sph(0.16, ceramic(0x1b1b1d), -1.0, 0.47, 0.8, 1, 0.45, 1);
+  // planta grande (figueira-lira) num vaso
+  cyl(0.24, 0.5, ceramic(0xe9dfd2), -6.0, 0.25, 3.8); cyl(0.025, 1.4, M.trunk, -6.0, 1.15, 3.8, 8);
+  for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.18 + (i % 4) * 0.06; const lf = sph(0.16, LEAVES[i % LEAVES.length], -6.0 + Math.cos(a) * r, 0.9 + i * 0.08, 3.8 + Math.sin(a) * r, 1, 0.25, 0.7); lf.rotation.set(0.6, a, 0.3); }
+
+  // ---- COZINHA
+  // frente da bancada em mármore (salpicos), placa, forno, lava-loiça e torneira, puxadores
+  B(5.2, 1.05, 0.03, marbleM, -3.8, 1.47, -4.47);
+  B(0.75, 0.01, 0.5, glassBlack, -2.4, 0.955, -4.15); [-2.6, -2.2].forEach((x) => [-4.25, -4.05].forEach((z) => cyl(0.08, 0.004, steel, x, 0.962, z, 20)));
+  B(0.7, 0.55, 0.02, glassBlack, -2.4, 0.5, -3.81); B(0.5, 0.02, 0.02, brass, -2.4, 0.72, -3.79);
+  B(0.6, 0.02, 0.42, steel, -4.9, 0.94, -4.15);
+  { const t = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.012, 8, 20, Math.PI), brass); t.position.set(-4.9, 1.1, -4.35); t.rotation.y = Math.PI / 2; int.add(t); cyl(0.012, 0.16, brass, -4.9, 1.02, -4.35, 8); }
+  [-5.9, -5.0, -4.1, -3.2, -1.6].forEach((x) => B(0.02, 0.02, 0.35, brass, x, 0.8, -3.8));
+  // frigorífico e coluna encastrados (painéis em nogueira)
+  B(0.9, 2.3, 0.62, walnut, -0.65, 1.15, -4.18, 0.01); B(0.02, 0.9, 0.02, brass, -0.3, 1.35, -3.86);
+  // prateleira com frascos
+  B(1.6, 0.04, 0.26, walnut, -5.3, 1.95, -4.35);
+  [0xe9dfd2, 0xc9b9a2, 0x2f4a3c, 0xe3c08d].forEach((c, i) => cyl(0.06, 0.16 + (i % 2) * 0.06, ceramic(c), -5.9 + i * 0.38, 2.06 + (i % 2) * 0.03, -4.35, 16));
+  // fruteira e tábua na ilha
+  sph(0.18, ceramic(0xe9dfd2), -4.3, 0.97, -1.9, 1, 0.35, 1);
+  [[-4.35, -1.85, 0xd8762f], [-4.22, -1.95, 0xe3a03a], [-4.4, -1.98, 0xb83a2e]].forEach(([x, z, c]) => sph(0.06, ceramic(c), x, 1.03, z));
+  B(0.5, 0.025, 0.3, walnut, -2.9, 0.955, -1.8, 0.01);
+
+  // ---- JANTAR: cadeiras com costas, candeeiro suspenso, jarra
+  [[-5.2, 1.5, 0], [-4.0, 1.5, 0], [-5.2, 2.9, Math.PI], [-4.0, 2.9, Math.PI]].forEach(([x, z, r]) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = r; int.add(g);
+    const add = (w, h, d, mat, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(px, py, pz); m.castShadow = true; g.add(m); };
+    add(0.46, 0.05, 0.44, walnut, 0, 0.46, 0); add(0.46, 0.42, 0.04, walnut, 0, 0.7, -0.22);
+    [[-0.2, -0.19], [0.2, -0.19], [-0.2, 0.19], [0.2, 0.19]].forEach(([a, b]) => add(0.035, 0.45, 0.035, black, a, 0.225, b));
+  });
+  cyl(0.005, 1.3, black, -4.6, HH - 0.65, 2.2, 6); sph(0.28, glow(0xffd29a, 0.9), -4.6, HH - 1.4, 2.2, 1, 0.6, 1);
+  cyl(0.07, 0.3, ceramic(0x2f4a3c), -4.6, 0.94, 2.2, 18); [0, 1, 2].forEach((i) => sph(0.05, LEAVES[i], -4.6 + (i - 1) * 0.05, 1.15 + i * 0.04, 2.2));
+  { const p = new THREE.PointLight(0xffc98a, 2.2, 4, 2); p.position.set(-4.6, HH - 1.5, 2.2); int.add(p); }
+
+  // ---- QUARTO: roupeiro, espelho, manta, quadro, banco
+  B(0.6, 2.6, 3.2, walnut, 11.25, 1.3, -0.4, 0.01);
+  [-1.6, -0.8, 0.0, 0.8].forEach((z) => B(0.02, 2.4, 0.01, black, 10.94, 1.3, z));
+  [-1.2, -0.4, 0.4].forEach((z) => B(0.02, 0.5, 0.02, brass, 10.93, 1.2, z));
+  B(0.04, 1.8, 0.7, mirror, 4.72, 1.15, 2.6); B(0.05, 1.86, 0.76, brass, 4.71, 1.15, 2.6);
+  B(2.12, 0.04, 0.8, new THREE.MeshStandardMaterial({ color: 0xb8683f, roughness: 1 }), 8.6, 0.67, -2.05, 0.01);
+  B(1.2, 0.8, 0.03, new THREE.MeshStandardMaterial({ map: T("quadro2"), roughness: 0.85 }), 8.6, 2.15, -4.38); B(1.26, 0.86, 0.02, frame, 8.6, 2.15, -4.4);
+  B(0.5, 0.5, 0.5, ceramic(0xe9dfd2), 5.4, 0.25, -4.0, 0.06); sph(0.18, LEAVES[1], 5.4, 0.7, -4.0, 1, 1.3, 1);
   // luz quente interior (lâmpadas escondidas no teto)
   [[-1.5, 0], [-4, -2], [8.5, -2]].forEach(([x, z]) => { const p = new THREE.PointLight(0xffd2a0, 3.5, 7, 2); p.position.set(x, HH - 0.3, z); int.add(p); });
 }
@@ -721,7 +800,7 @@ function enterUnit(u) {
     controls.autoRotate = false; controls.enableZoom = false; controls.enablePan = false;
     controls.minDistance = 0.15; controls.maxDistance = 0.15; controls.rotateSpeed = -0.35;
     controls.minPolarAngle = THREE.MathUtils.degToRad(55); controls.maxPolarAngle = THREE.MathUtils.degToRad(115);
-    camera.fov = mobile ? 70 : 62; camera.updateProjectionMatrix();
+    camera.fov = mobile ? 70 : 62; camera.near = 0.05; camera.far = 3000; camera.updateProjectionMatrix();
     setRoom("sala", true);
   }), reduce ? 0 : 900);
 }
@@ -732,7 +811,7 @@ function exitUnit() {
     $(".step-lbl").textContent = "Exterior";
     $(".h-txt").textContent = "Arraste para girar · toque num apartamento";
     renderer.toneMappingExposure = 0.68;
-    camera.fov = mobile ? 50 : 38; camera.updateProjectionMatrix();
+    camera.fov = mobile ? 50 : 38; camera.near = 2; camera.far = 5000; camera.updateProjectionMatrix();
     extCameraDefaults(); controls.autoRotate = false;
     camera.position.copy(savedExt.pos); controls.target.copy(savedExt.target);
     const dir = camera.position.clone().sub(controls.target).normalize();
@@ -753,23 +832,51 @@ if (!mobile) {
   gtao.blendIntensity = 0.85;
   composer.addPass(gtao);
 }
-let bokeh = null;
-if (!mobile) {
-  bokeh = new BokehPass(ext, camera, { focus: 120, aperture: 0.00005, maxblur: 0.006 });
-  composer.addPass(bokeh);
-}
+// desfoque radial: o edifício (centro) fica nítido e o cenário à volta desfoca (estilo maquete/tilt-shift)
+const RadialBlur = {
+  uniforms: { tDiffuse: { value: null }, uRes: { value: new THREE.Vector2(innerWidth, innerHeight) }, uCenter: { value: new THREE.Vector2(0.5, 0.5) }, uR0: { value: 0.22 }, uR1: { value: 0.62 }, uAmt: { value: mobile ? 7 : 9 } },
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uRes; uniform vec2 uCenter; uniform float uR0; uniform float uR1; uniform float uAmt; varying vec2 vUv;
+    void main(){
+      vec2 asp = vec2(uRes.x / uRes.y, 1.0);
+      float d = length((vUv - uCenter) * asp * (uRes.y > uRes.x ? vec2(1.0, 0.5) : vec2(0.8, 1.0)));
+      float m = smoothstep(uR0, uR1, d);
+      vec4 c = texture2D(tDiffuse, vUv);
+      if (m < 0.01) { gl_FragColor = c; return; }
+      vec2 px = uAmt * m / uRes;
+      vec4 acc = c * 0.2;
+      acc += texture2D(tDiffuse, vUv + px * vec2( 1.0,  0.0)) * 0.1;
+      acc += texture2D(tDiffuse, vUv + px * vec2(-1.0,  0.0)) * 0.1;
+      acc += texture2D(tDiffuse, vUv + px * vec2( 0.0,  1.0)) * 0.1;
+      acc += texture2D(tDiffuse, vUv + px * vec2( 0.0, -1.0)) * 0.1;
+      acc += texture2D(tDiffuse, vUv + px * vec2( 0.7,  0.7) * 2.0) * 0.1;
+      acc += texture2D(tDiffuse, vUv + px * vec2(-0.7,  0.7) * 2.0) * 0.1;
+      acc += texture2D(tDiffuse, vUv + px * vec2( 0.7, -0.7) * 2.0) * 0.1;
+      acc += texture2D(tDiffuse, vUv + px * vec2(-0.7, -0.7) * 2.0) * 0.1;
+      gl_FragColor = acc;
+    }`,
+};
+const blurPass = new ShaderPass(RadialBlur);
+composer.addPass(blurPass);
+const bokeh = null;
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.55, 0.9);
 if (mobile) bloom.resolution.set(innerWidth / 2, innerHeight / 2);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 if (!mobile) composer.addPass(new SMAAPass(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio()));
+const _bc = new THREE.Vector3();
 function setScene(sc) {
   renderPass.scene = sc; if (gtao) gtao.scene = sc;
-  if (bokeh) { bokeh.scene = sc; bokeh.enabled = sc === ext; if (sc === ext) bokeh.uniforms.focus.value = camera.position.distanceTo(controls.target); }
+  blurPass.enabled = sc === ext;
+  if (sc === ext) { // centro do desfoque segue o edifício no ecrã
+    _bc.copy(controls.target).project(camera);
+    blurPass.uniforms.uCenter.value.set((_bc.x + 1) / 2, (_bc.y + 1) / 2);
+  }
+  void bokeh;
 }
 
 // ---------------------------------------------------------------- ciclo
-function resize() { kick(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
+function resize() { kick(); blurPass.uniforms.uRes.value.set(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
 addEventListener("resize", resize);
 let running = true;
 document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) requestAnimationFrame(loop); });

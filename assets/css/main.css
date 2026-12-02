@@ -425,3 +425,17 @@ body.is-loading { overflow: hidden; }
 .tm { filter: saturate(1.05) brightness(.82); }
 .t-shade { background: linear-gradient(180deg, rgba(10,10,11,.25) 0%, transparent 25%, rgba(10,10,11,.25) 45%, rgba(10,10,11,.92) 82%, rgba(10,10,11,.97) 100%); }
 .t7 .tm, .t2 .tm { object-position: 50% 0%; }
+
+/* cartão de habilidade (sem página): vendas */
+.tile.skill { cursor: default; background: radial-gradient(90% 80% at 80% 10%, rgba(255,224,61,.22), transparent 60%), #120d04; }
+.tile.skill:hover { transform: none; }
+.tile.skill .tm { filter: none; }
+.tile.skill .pv-sell { padding: 0 8% 40% ; align-content: center; }
+.skill-k { color: #ffe03d; }
+
+@media (max-width: 860px), (hover: none) {
+  .ht-word, .r-card, .scene-card, .tc-col, .mq-track { will-change: auto; }
+  .mchip, .chip, .t-tag, .nav-links { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .tile { transform: translateZ(0); }
+  .tm { transition: none; }
+}

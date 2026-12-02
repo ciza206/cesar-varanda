@@ -91,3 +91,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @media (max-width: 860px), (hover: none) {
   .grain { animation: none; inset: 0; opacity: .05; mix-blend-mode: normal; }
 }
+
+/* telemóvel: sem camada de grão por cima de tudo (causa de cintilação em alguns telemóveis) */
+@media (max-width: 860px), (hover: none) { .grain { display: none; } }

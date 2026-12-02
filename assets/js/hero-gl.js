@@ -84,7 +84,10 @@ void main(){
     gl.uniform2f(uRes, canvas.width, canvas.height);
   }
   resize();
-  addEventListener("resize", resize);
+  // só redimensiona quando a largura muda (no telemóvel a barra de endereço muda a altura ao rolar e
+  // redimensionar apagava o desenho → piscar)
+  let lastW = innerWidth;
+  addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) < 2) return; lastW = innerWidth; resize(); });
 
   const mouse = { x: 0.62, y: 0.55, tx: 0.62, ty: 0.55, h: 0, th: 0 };
   const panel = canvas.parentElement;

@@ -38,21 +38,25 @@
     const s = SKILLS.find((x) => x.art === art);
     if (chipsBox) {
       const c = document.createElement("a");
-      c.className = "mchip"; c.href = s.href; c.style.setProperty("--c", s.a); c.dataset.sfx = "enter";
+      const skillOnly = art === "art-sell"; // vendas: é uma habilidade, sem página de demonstração
+      c.className = "mchip" + (skillOnly ? " skill" : ""); c.href = skillOnly ? "#cartao-vendas" : s.href; c.style.setProperty("--c", s.a); if (!skillOnly) c.dataset.sfx = "enter";
       c.innerHTML = `<span>${ICON[art]}</span>${LABEL[art]}`;
       chipsBox.appendChild(c);
     }
     if (!bento) return;
-    const t = document.createElement("a");
-    t.className = `tile t${k + 1}`; t.href = s.href; t.dataset.sfx = "enter";
+    const skillOnly = art === "art-sell";
+    const t = document.createElement(skillOnly ? "div" : "a");
+    t.className = `tile t${k + 1}` + (skillOnly ? " skill" : "");
+    if (skillOnly) t.id = "cartao-vendas"; else { t.href = s.href; t.dataset.sfx = "enter"; }
     t.style.setProperty("--a", s.a); t.style.setProperty("--b", s.b);
     const media = art === "art-video"
       ? `<video class="tm" muted loop playsinline preload="none" poster="video/showreel-poster.webp" data-src="video/showreel.mp4"></video>`
+      : skillOnly ? `<div class="tm pv">${PREVIEW[art]}</div>`
       : SHOT[art] ? `<img class="tm" src="${SHOT[art]}" alt="" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'tm pv',innerHTML:this.dataset.pv}))" data-pv='${PREVIEW[art].replace(/'/g, "&#39;")}'>`
       : `<div class="tm pv">${PREVIEW[art]}</div>`;
     t.innerHTML = `<div class="tm-wrap">${media}</div><span class="t-shade"></span>
       <span class="t-top"><span class="t-n"></span><span class="t-tag">${ICON[art]} ${s.tag}</span></span>
-      <span class="t-bot"><b class="t-t">${s.t} <span class="serif">${s.t2}</span></b><span class="t-d">${s.d}</span><span class="t-go">Ver demonstração <i>${ARROW}</i></span></span>`;
+      <span class="t-bot"><b class="t-t">${s.t} <span class="serif">${s.t2}</span></b><span class="t-d">${s.d}</span>${skillOnly ? `<span class="t-go skill-k">Habilidade · Inteligência emocional</span>` : `<span class="t-go">Ver demonstração <i>${ARROW}</i></span>`}</span>`;
     bento.appendChild(t);
   });
   // o vídeo do showreel só carrega quando o cartão aparece
@@ -88,7 +92,7 @@
   // voltar do histórico: tira a camada que tinha ficado
   addEventListener("pageshow", (e) => { if (e.persisted) { document.querySelectorAll(".zoom-layer").forEach((x) => x.remove()); lenis?.start(); } });
   document.addEventListener("click", (e) => {
-    const a = e.target.closest(".tile, .mchip");
+    const a = e.target.closest("a.tile, .mchip:not(.skill)");
     if (!a || e.metaKey || e.ctrlKey) return;
     e.preventDefault();
     go(a.getAttribute("href"), a);

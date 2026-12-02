@@ -35,7 +35,10 @@
     field = new Float32Array(cols * rows);
   }
   resize();
-  addEventListener("resize", resize);
+  // só redimensiona quando a largura muda (no telemóvel a barra de endereço muda a altura ao rolar e
+  // redimensionar apagava o desenho → piscar)
+  let lastW = innerWidth;
+  addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) < 2) return; lastW = innerWidth; resize(); });
 
   const m = { x: -999, y: -999, tx: -999, ty: -999 };
   canvas.parentElement.addEventListener("pointermove", (e) => { const r = canvas.getBoundingClientRect(); m.tx = e.clientX - r.left; m.ty = e.clientY - r.top; });
