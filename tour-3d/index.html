@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="pt-PT" data-pal="champanhe">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -27,33 +27,42 @@
   </header>
 
   <main>
-    <!-- EXTERIOR: escolher andar e fração -->
-    <section class="panel ext" aria-label="Escolher andar e fração">
-      <div class="p-head">
-        <span class="mono">Lisboa · 14 pisos · 50 frações</span>
-        <h1>Escolha o <span class="serif">seu andar</span></h1>
-        <div class="legend"><span><i class="st-av"></i>Disponível</span><span><i class="st-re"></i>Reservada</span><span><i class="st-so"></i>Vendida</span></div>
-      </div>
-      <div class="floors" role="listbox" aria-label="Pisos"></div>
-      <div class="units" aria-live="polite"></div>
-    </section>
+    <section class="panel" aria-label="Tour do edifício">
+      <ol class="steps" aria-label="Passos">
+        <li data-step="1" class="on"><b>1</b><span>Piso</span></li>
+        <li data-step="2"><b>2</b><span>Fração</span></li>
+        <li data-step="3"><b>3</b><span>Visita</span></li>
+      </ol>
 
-    <!-- INTERIOR: divisões -->
-    <section class="panel int" aria-label="Visita ao apartamento" hidden>
-      <div class="p-head">
-        <span class="mono unit-k">Fração</span>
-        <h1 class="unit-t">Visita <span class="serif">virtual</span></h1>
-        <p class="unit-d"></p>
+      <!-- passo 1: pisos -->
+      <div class="view v-floors">
+        <div class="v-head">
+          <h1>Escolha o <span class="serif">piso</span></h1>
+          <p>Toque num piso aqui ou no próprio edifício.</p>
+        </div>
+        <div class="legend"><span><i class="st-av"></i>Disponível</span><span><i class="st-re"></i>Reservada</span><span><i class="st-so"></i>Vendida</span></div>
+        <div class="floor-list" role="listbox" aria-label="Pisos"></div>
       </div>
-      <div class="rooms" role="tablist" aria-label="Divisões">
-        <button type="button" class="room" data-room="sala">Sala</button>
-        <button type="button" class="room" data-room="cozinha">Cozinha</button>
-        <button type="button" class="room" data-room="quarto">Quarto</button>
-        <button type="button" class="room" data-room="varanda">Varanda</button>
+
+      <!-- passo 2: frações do piso -->
+      <div class="view v-units" hidden>
+        <button type="button" class="v-back">← Outros pisos</button>
+        <div class="v-head"><h1 class="u-floor-t">Piso <span class="serif">7</span></h1><p>Escolha a fração para ver os detalhes.</p></div>
+        <div class="unit-list" role="listbox" aria-label="Frações"></div>
+        <button type="button" class="btn btn-primary visit" disabled><span class="visit-t">Escolha uma fração</span><span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button>
       </div>
-      <div class="int-acts">
-        <a class="btn btn-primary int-cta" href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20o%20tour%203D%20do%20seu%20portf%C3%B3lio." target="_blank" rel="noopener">Quero um tour assim <span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
-        <button type="button" class="btn btn-ghost int-exit">← Voltar ao edifício</button>
+
+      <!-- passo 3: visita ao apartamento -->
+      <div class="view v-visit" hidden>
+        <button type="button" class="v-back int-exit">← Sair do apartamento</button>
+        <div class="v-head"><span class="mono unit-k">Fração</span><h1 class="unit-t">Visita</h1><p class="unit-d"></p></div>
+        <div class="rooms" role="tablist" aria-label="Divisões">
+          <button type="button" class="room" data-room="sala"><span class="r-ico">🛋️</span>Sala</button>
+          <button type="button" class="room" data-room="cozinha"><span class="r-ico">🍳</span>Cozinha</button>
+          <button type="button" class="room" data-room="quarto"><span class="r-ico">🛏️</span>Quarto</button>
+          <button type="button" class="room" data-room="varanda"><span class="r-ico">🌇</span>Varanda</button>
+        </div>
+        <a class="cta-small" href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20o%20tour%203D%20do%20seu%20portf%C3%B3lio." target="_blank" rel="noopener">Quero um tour assim para o meu imóvel →</a>
       </div>
     </section>
 

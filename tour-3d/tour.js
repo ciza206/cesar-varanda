@@ -343,36 +343,49 @@ function flyTo(pos, target, dur = 1.6) {
   gsap.to(controls.target, { x: target.x, y: target.y, z: target.z, duration: dur, ease: "power3.inOut" });
 }
 
-// ---------------------------------------------------------------- interface: pisos e frações
-const floorsBox = $(".floors"), unitsBox = $(".units");
-for (let f = FLOORS; f >= 1; f--) {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "floor" + (f >= 13 ? " ph" : ""); b.dataset.f = f; b.setAttribute("role", "option");
-  const us = UNITS.filter((u) => u.f === f);
-  b.innerHTML = `${f >= 13 ? "PH" + (f - 12) : f}<small>${us.map((u) => `<i style="background:#${COLORS[u.st].getHexString()}"></i>`).join("")}</small>`;
-  b.setAttribute("aria-label", `Piso ${f}: ${us.filter((u) => u.st === "av").length} disponíveis`);
-  b.addEventListener("click", () => selectFloor(f));
-  floorsBox.appendChild(b);
+// ---------------------------------------------------------------- interface: passos 1 (piso) → 2 (fração) → 3 (visita)
+const floorList = $(".floor-list"), unitList = $(".unit-list"), visitBtn = $(".visit");
+const views = { 1: $(".v-floors"), 2: $(".v-units"), 3: $(".v-visit") };
+function showStep(n) {
+  Object.entries(views).forEach(([k, el]) => { el.hidden = +k !== n; });
+  document.querySelectorAll(".steps li").forEach((li) => { const k = +li.dataset.step; li.classList.toggle("on", k === n); li.classList.toggle("done", k < n); });
+  if (gsap && !reduce) gsap.fromTo(views[n], { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: .45, ease: "power3.out" });
 }
-unitsBox.innerHTML = `<p class="empty">Toque num piso (ou no edifício) para ver as frações.</p>`;
+const floorName = (f) => (f >= 13 ? `Penthouse ${f - 12}` : `Piso ${f}`);
+const unitName = (u) => (u.f >= 13 ? `PH${u.f - 12}` : u.id);
+for (let f = FLOORS; f >= 1; f--) {
+  const us = UNITS.filter((u) => u.f === f);
+  const free = us.filter((u) => u.st === "av").length;
+  const typs = [...new Set(us.map((u) => u.typ.split(" ")[0]))].join(" · ");
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "fl"; b.dataset.f = f; b.setAttribute("role", "option");
+  b.innerHTML = `<span class="n${f >= 13 ? " ph" : ""}">${f >= 13 ? "PH" + (f - 12) : f}</span>
+    <span class="t"><b>${floorName(f)}</b><small>${us.map((u) => `<i style="background:#${COLORS[u.st].getHexString()}"></i>`).join("")}</small></span>
+    <span class="free${free ? "" : " none"}">${free ? `${free} livre${free > 1 ? "s" : ""}` : "Esgotado"}</span>`;
+  b.setAttribute("aria-label", `${floorName(f)}: ${typs}. ${free} disponíveis`);
+  b.addEventListener("click", () => selectFloor(f));
+  floorList.appendChild(b);
+}
+$(".v-units .v-back").addEventListener("click", () => {
+  selFloor = null; selUnit = null; paintFloors(); showStep(1);
+  flyTo(new THREE.Vector3(mobile ? 100 : 82, mobile ? 50 : 36, mobile ? 145 : 128), EXT_TARGET.clone(), 1.4);
+});
+visitBtn.addEventListener("click", () => selUnit && selUnit.st !== "so" && enterUnit(selUnit));
 
 function selectFloor(f, fromModel) {
   selFloor = f; selUnit = null;
-  floorsBox.querySelectorAll(".floor").forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.f === f)));
-  const us = UNITS.filter((u) => u.f === f);
-  unitsBox.innerHTML = "";
-  us.forEach((u) => {
+  floorList.querySelectorAll(".fl").forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.f === f)));
+  $(".u-floor-t").innerHTML = f >= 13 ? `Penthouse <span class="serif">${f - 12}</span>` : `Piso <span class="serif">${f}</span>`;
+  unitList.innerHTML = "";
+  UNITS.filter((u) => u.f === f).forEach((u) => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "unit";
-    b.innerHTML = `<span class="u-id">${f >= 13 ? "PH" : u.id}</span><span class="u-t">${u.typ} · ${u.area} m²</span><span class="u-p">${u.st === "so" ? "—" : eur.format(u.price)}<small class="badge-${u.st}">● ${STATUS[u.st]}</small></span><span class="u-m">${u.view}</span>`;
+    b.type = "button"; b.className = "unit" + (u.st === "so" ? " sold" : ""); b.setAttribute("role", "option");
+    b.innerHTML = `<span class="u-id">${unitName(u)}</span><span class="u-t">${u.typ} · ${u.area} m²</span><span class="u-p">${u.st === "so" ? "—" : eur.format(u.price)}<small class="badge-${u.st}">● ${STATUS[u.st]}</small></span><span class="u-m">${u.view}</span>`;
     b.addEventListener("click", () => selectUnit(u, b));
-    unitsBox.appendChild(b);
+    unitList.appendChild(b);
   });
-  const go = document.createElement("button");
-  go.type = "button"; go.className = "btn btn-primary unit-go"; go.disabled = true;
-  go.innerHTML = `Escolha uma fração <span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>`;
-  go.addEventListener("click", () => selUnit && enterUnit(selUnit));
-  unitsBox.appendChild(go);
+  visitBtn.disabled = true; $(".visit-t").textContent = "Escolha uma fração";
+  showStep(2);
   paintFloors();
   controls.autoRotate = false;
   const y = yOf(f) + FH / 2;
@@ -384,10 +397,9 @@ function selectFloor(f, fromModel) {
 }
 function selectUnit(u, btn) {
   selUnit = u;
-  unitsBox.querySelectorAll(".unit").forEach((x) => x.classList.toggle("sel", x === btn));
-  const go = unitsBox.querySelector(".unit-go");
-  go.disabled = u.st === "so";
-  go.firstChild.textContent = u.st === "so" ? "Fração vendida " : `Entrar na fração ${u.f >= 13 ? "PH" + (u.f - 12) : u.id} `;
+  unitList.querySelectorAll(".unit").forEach((x) => x.classList.toggle("sel", x === btn));
+  visitBtn.disabled = u.st === "so";
+  $(".visit-t").textContent = u.st === "so" ? `${unitName(u)} já está vendida` : `Visitar o apartamento ${unitName(u)}`;
   paintFloors();
   // câmara vira-se para o lado da fração
   const qi = u.q[0], [sx, sz] = Q[qi];
@@ -410,7 +422,7 @@ canvas.addEventListener("pointerup", (e) => {
   const { f, q } = hit.object.userData;
   if (f !== selFloor) selectFloor(f, true);
   const u = UNITS.find((x) => x.f === f && x.q.includes(q));
-  const btn = [...unitsBox.querySelectorAll(".unit")][UNITS.filter((x) => x.f === f).indexOf(u)];
+  const btn = [...unitList.querySelectorAll(".unit")][UNITS.filter((x) => x.f === f).indexOf(u)];
   if (u && btn) selectUnit(u, btn);
 });
 
@@ -515,7 +527,7 @@ function buildInterior() {
 
 // ---------------------------------------------------------------- modos
 let mode = "ext";
-const extPanel = $(".ext"), intPanel = $(".int");
+const intPanel = $(".v-visit");
 const savedExt = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
 function lookFrom(v) {
   const pos = new THREE.Vector3(...v.pos), look = new THREE.Vector3(...v.look);
@@ -551,7 +563,7 @@ function enterUnit(u) {
     savedExt.pos.copy(camera.position); savedExt.target.copy(controls.target);
     buildInterior();
     mode = "int";
-    extPanel.hidden = true; intPanel.hidden = false;
+    showStep(3);
     $(".step-lbl").textContent = "Interior";
     $(".h-txt").textContent = "Arraste para olhar à volta";
     $(".hint").style.opacity = "1";
@@ -566,7 +578,7 @@ function enterUnit(u) {
 function exitUnit() {
   fade(() => {
     mode = "ext";
-    intPanel.hidden = true; extPanel.hidden = false;
+    showStep(2);
     $(".step-lbl").textContent = "Exterior";
     $(".h-txt").textContent = "Arraste para girar · toque num andar";
     renderer.toneMappingExposure = 0.68;
