@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>App da igreja protótipo clicável · César Varanda</title>
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <style>
+    body { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; padding: 18px var(--gutter); }
+    .back { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--cream-2); }
+    .back:hover { color: var(--ember); }
+    .soon { align-self: center; padding: 0 var(--gutter); max-width: 1100px; }
+    .soon h1 { margin: 16px 0 0; font-size: clamp(48px, 10vw, 150px); font-weight: 800; font-stretch: 116%; letter-spacing: -.055em; line-height: .88; }
+    .soon h1 .serif { display: block; font-weight: 400; font-stretch: 100%; color: var(--ember); letter-spacing: -.03em; }
+    .soon p { margin: 24px 0 0; max-width: 44ch; color: var(--cream-2); font-size: 18px; }
+    .bar { margin-top: 34px; width: min(420px, 80vw); height: 2px; background: var(--line); overflow: hidden; }
+    .bar i { display: block; width: 40%; height: 100%; background: var(--ember); animation: load 1.6s var(--ease) infinite; }
+    @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+    footer { padding: 22px var(--gutter); padding-bottom: max(22px, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="top">
+    <a class="back" href="../#habilidades">← Voltar ao portfólio</a>
+    <span class="mono" style="color:var(--ember)">04 / 07</span>
+  </header>
+  <main class="soon">
+    <span class="chip"><span class="dot" style="background:var(--gold)"></span>Demonstração em produção</span>
+    <h1>App da igreja <span class="serif">protótipo clicável</span></h1>
+    <p>Cultos, confirmação de presença, pedidos de oração e ministérios.</p>
+    <div class="bar" aria-hidden="true"><i></i></div>
+  </main>
+  <footer><span class="demo-note">Projeto de demonstração criado por César Varanda. Marcas fictícias.</span></footer>
+</body>
+</html>
