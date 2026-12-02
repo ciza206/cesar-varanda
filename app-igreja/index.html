@@ -3,38 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>App da igreja protótipo clicável · César Varanda</title>
+  <title>App da igreja · Protótipo clicável · César Varanda</title>
+  <meta name="description" content="Protótipo clicável de uma app para uma igreja fictícia: agenda de cultos com confirmação de presença, pedidos de oração, grupos e ministérios e perfil. Marca fictícia.">
   <meta name="theme-color" content="#0a0a0b">
+  <meta property="og:title" content="App da igreja · Protótipo clicável">
+  <meta property="og:image" content="../assets/og.jpg">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/base.css">
-  <style>
-    body { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; padding: 18px var(--gutter); }
-    .back { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--cream-2); }
-    .back:hover { color: var(--ember); }
-    .soon { align-self: center; padding: 0 var(--gutter); max-width: 1100px; }
-    .soon h1 { margin: 16px 0 0; font-size: clamp(48px, 10vw, 150px); font-weight: 800; font-stretch: 116%; letter-spacing: -.055em; line-height: .88; }
-    .soon h1 .serif { display: block; font-weight: 400; font-stretch: 100%; color: var(--ember); letter-spacing: -.03em; }
-    .soon p { margin: 24px 0 0; max-width: 44ch; color: var(--cream-2); font-size: 18px; }
-    .bar { margin-top: 34px; width: min(420px, 80vw); height: 2px; background: var(--line); overflow: hidden; }
-    .bar i { display: block; width: 40%; height: 100%; background: var(--ember); animation: load 1.6s var(--ease) infinite; }
-    @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
-    footer { padding: 22px var(--gutter); padding-bottom: max(22px, env(safe-area-inset-bottom)); }
-  </style>
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
+
   <header class="top">
-    <a class="back" data-back href="../#habilidades">← Voltar ao portfólio</a>
-    <span class="mono" style="color:var(--ember)">04 / 07</span>
+    <a class="back" data-back href="../#habilidades">← Portfólio</a>
+    <span class="top-k mono"><span class="t-dot" aria-hidden="true"></span>Protótipo de app</span>
+    <div class="top-r" data-sound-host><span class="mono top-n">04 / 07</span></div>
   </header>
-  <main class="soon">
-    <span class="chip"><span class="dot" style="background:var(--gold)"></span>Demonstração em produção</span>
-    <h1>App da igreja <span class="serif">protótipo clicável</span></h1>
-    <p>Cultos, confirmação de presença, pedidos de oração e ministérios.</p>
-    <div class="bar" aria-hidden="true"><i></i></div>
+
+  <main class="stage">
+    <section class="intro" aria-labelledby="intro-t">
+      <span class="chip"><span class="dot"></span>Protótipo clicável</span>
+      <h1 id="intro-t">App da igreja <span class="serif">Nova Esperança</span></h1>
+      <p class="lead">Uma aplicação para a comunidade de uma igreja (fictícia) em Lisboa: o que acontece na semana, quem precisa de oração e onde cada pessoa pode servir, tudo num só sítio do telemóvel.</p>
+      <ul class="feats">
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><div><b>Agenda de cultos e eventos</b>com contagem decrescente para o próximo culto e confirmação de presença num toque.</div></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></span><div><b>Mural de pedidos de oração</b>publicar um pedido (também em anónimo) e mostrar que está a orar por alguém.</div></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.6c2.4.2 4 1.7 4.5 4.4"/></svg></span><div><b>Grupos e ministérios</b>louvor, jovens, crianças, ação social e casais, com inscrição num toque.</div></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><div><b>Perfil e notificações</b>o nome do membro e as preferências, guardados no próprio aparelho.</div></li>
+      </ul>
+      <p class="hint"><span>Toque nos botões do telemóvel para experimentar</span> <svg class="hint-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20o%20prot%C3%B3tipo%20da%20app%20da%20igreja%20no%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20falar%20consigo." target="_blank" rel="noopener">Falar com o César no WhatsApp <span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <button type="button" class="btn btn-ghost" data-reset>Repor protótipo</button>
+      </div>
+      <p class="demo-note">Projeto de demonstração criado por César Varanda. Marca fictícia. Dados de exemplo, guardados só neste navegador.</p>
+    </section>
+
+    <div class="device-box">
+      <div class="device">
+        <span class="d-btn d-l1" aria-hidden="true"></span><span class="d-btn d-l2" aria-hidden="true"></span><span class="d-btn d-r" aria-hidden="true"></span>
+        <div class="screen">
+          <div class="island" aria-hidden="true"></div>
+          <div id="app" class="app" aria-label="Protótipo da app Igreja Nova Esperança"></div>
+        </div>
+      </div>
+    </div>
   </main>
-  <footer><span class="demo-note">Projeto de demonstração criado por César Varanda. Marcas fictícias.</span></footer>
+
+  <script src="../assets/js/sfx.js"></script>
+  <script src="app.js"></script>
   <script src="../assets/js/enter.js"></script>
 </body>
 </html>

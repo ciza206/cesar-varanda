@@ -4,37 +4,212 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Vendedor com empatia · César Varanda</title>
+  <meta name="description" content="Como o César Varanda vende: comunicação, negociação e fecho com inteligência emocional, apoiados por TI e IA.">
   <meta name="theme-color" content="#0a0a0b">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/css/base.css">
-  <style>
-    body { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; padding: 18px var(--gutter); }
-    .back { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--cream-2); }
-    .back:hover { color: var(--ember); }
-    .soon { align-self: center; padding: 0 var(--gutter); max-width: 1100px; }
-    .soon h1 { margin: 16px 0 0; font-size: clamp(48px, 10vw, 150px); font-weight: 800; font-stretch: 116%; letter-spacing: -.055em; line-height: .88; }
-    .soon h1 .serif { display: block; font-weight: 400; font-stretch: 100%; color: var(--ember); letter-spacing: -.03em; }
-    .soon p { margin: 24px 0 0; max-width: 44ch; color: var(--cream-2); font-size: 18px; }
-    .bar { margin-top: 34px; width: min(420px, 80vw); height: 2px; background: var(--line); overflow: hidden; }
-    .bar i { display: block; width: 40%; height: 100%; background: var(--ember); animation: load 1.6s var(--ease) infinite; }
-    @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
-    footer { padding: 22px var(--gutter); padding-bottom: max(22px, env(safe-area-inset-bottom)); }
-  </style>
+  <link rel="stylesheet" href="vendas.css">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
+
   <header class="top">
-    <a class="back" data-back href="../#habilidades">← Voltar ao portfólio</a>
-    <span class="mono" style="color:var(--ember)">07 / 07</span>
+    <a class="back" data-back href="../#habilidades">← Portfólio</a>
+    <div class="top-r" data-sound-host><span class="mono top-n">07 / 07</span></div>
   </header>
-  <main class="soon">
-    <span class="chip"><span class="dot" style="background:var(--gold)"></span>Demonstração em produção</span>
-    <h1>Vendedor <span class="serif">com empatia</span></h1>
-    <p>Comunicação, negociação e fecho, com inteligência emocional.</p>
-    <div class="bar" aria-hidden="true"><i></i></div>
+
+  <main>
+    <!-- 1. HERO -->
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <span class="chip hero-chip"><span class="dot"></span>Comunicação · Negociação · Fecho</span>
+      <h1 id="hero-title" class="hero-title">
+        <span class="ln"><span class="w">Vender</span> <span class="w">é</span></span>
+        <span class="ln"><span class="w serif">ouvir</span></span>
+        <span class="ln"><span class="w">primeiro.</span></span>
+      </h1>
+      <div class="hero-foot">
+        <p class="hero-lead">Sou o César. Vendo com método e com inteligência emocional: primeiro percebo a pessoa, depois apresento a solução. A tecnologia e a IA tratam do repetitivo; eu fico com a conversa.</p>
+        <div class="listen" aria-hidden="true">
+          <span class="mono listen-k">A ouvir</span>
+          <div class="wave"></div>
+        </div>
+      </div>
+      <ul class="creds" aria-label="Formação">
+        <li><span class="mono">Formação</span><b>Curso de Inteligência Emocional</b><em>Concluído</em></li>
+        <li><span class="mono">Formação</span><b>Curso de TI</b><em>Concluído</em></li>
+      </ul>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" data-magnetic href="#simulacao">Experimentar a simulação <span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3v10M4 9l4 4 4-4"/></svg></span></a>
+        <a class="btn btn-ghost" data-magnetic href="#metodo">Ver o método</a>
+      </div>
+    </section>
+
+    <!-- marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="mq-track">
+        <span>Escuta</span><i>✦</i><span class="serif">empatia</span><i>✦</i><span>Confiança</span><i>✦</i><span class="serif">clareza</span><i>✦</i><span>Fecho</span><i>✦</i>
+        <span>Escuta</span><i>✦</i><span class="serif">empatia</span><i>✦</i><span>Confiança</span><i>✦</i><span class="serif">clareza</span><i>✦</i><span>Fecho</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- 2. MÉTODO -->
+    <section id="metodo" class="method wrap" aria-labelledby="m-title">
+      <div class="method-head">
+        <span class="mono sec-tag">(01) — O método</span>
+        <h2 id="m-title" class="sec-title" data-split>Seis passos, uma <span class="serif">conversa</span>.</h2>
+        <p class="sec-lead" data-reveal>Cada etapa tem uma regra prática e uma competência de inteligência emocional por trás. É assim que trabalho, do primeiro olá ao depois da venda.</p>
+      </div>
+      <div class="tl">
+        <svg class="tl-svg" viewBox="0 0 2 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="tl-bg" d="M1 0V100"/>
+          <path class="tl-draw" d="M1 0V100" pathLength="1"/>
+        </svg>
+        <ol class="steps">
+          <li class="step">
+            <span class="node" aria-hidden="true"></span>
+            <span class="mono st-n">01</span>
+            <h3>Ouvir</h3>
+            <p>Deixo o cliente falar até ao fim. Faço perguntas abertas e tomo nota das palavras que ele usa.</p>
+            <div class="ie"><span class="mono">Inteligência emocional · Empatia</span>Interesse genuíno pela pessoa antes do produto.</div>
+          </li>
+          <li class="step">
+            <span class="node" aria-hidden="true"></span>
+            <span class="mono st-n">02</span>
+            <h3>Entender a necessidade</h3>
+            <p>Separo o que o cliente pede do que ele precisa: o problema real por trás do pedido.</p>
+            <div class="ie"><span class="mono">Inteligência emocional · Leitura do outro</span>Reparar no tom, nas pausas e no que fica por dizer.</div>
+          </li>
+          <li class="step">
+            <span class="node" aria-hidden="true"></span>
+            <span class="mono st-n">03</span>
+            <h3>Propor valor</h3>
+            <p>Mostro só o que resolve o problema, com as palavras do próprio cliente. Menos catálogo, mais solução.</p>
+            <div class="ie"><span class="mono">Inteligência emocional · Clareza</span>Comunicar de forma simples, sem pressionar.</div>
+          </li>
+          <li class="step">
+            <span class="node" aria-hidden="true"></span>
+            <span class="mono st-n">04</span>
+            <h3>Tratar objeções</h3>
+            <p>Uma objeção é uma pergunta disfarçada. Valido a preocupação, pergunto mais e respondo com factos.</p>
+            <div class="ie"><span class="mono">Inteligência emocional · Calma sob pressão</span>Gerir as minhas emoções quando o cliente discorda.</div>
+          </li>
+          <li class="step">
+            <span class="node" aria-hidden="true"></span>
+            <span class="mono st-n">05</span>
+            <h3>Fechar</h3>
+            <p>Resumo o que ficou combinado e proponho um próximo passo concreto. Sem truques nem urgência falsa.</p>
+            <div class="ie"><span class="mono">Inteligência emocional · Autoconfiança</span>Pedir a decisão com tranquilidade e respeitar a resposta.</div>
+          </li>
+          <li class="step">
+            <span class="node" aria-hidden="true"></span>
+            <span class="mono st-n">06</span>
+            <h3>Acompanhar</h3>
+            <p>Depois da venda, confirmo se correu tudo bem e fico disponível. A relação não acaba no pagamento.</p>
+            <div class="ie"><span class="mono">Inteligência emocional · Relação</span>A confiança constrói-se no depois.</div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. SIMULAÇÃO -->
+    <section id="simulacao" class="sim wrap" aria-labelledby="s-title">
+      <div class="sim-side">
+        <span class="mono sec-tag">(02) — Simulação</span>
+        <h2 id="s-title" class="sec-title" data-split>E se fosse <span class="serif">você</span> a vender?</h2>
+        <p class="sec-lead" data-reveal>A Marta tem uma pastelaria e pensa em ter um site. Em quatro momentos da conversa, escolha o que responderia. No fim de cada escolha, explico porque a abordagem empática costuma funcionar melhor.</p>
+        <ul class="legend" data-reveal>
+          <li><i class="pip good"></i>Resposta empática</li>
+          <li><i class="pip bad"></i>Resposta arriscada</li>
+        </ul>
+      </div>
+      <div class="phone" data-reveal>
+        <div class="ph-head">
+          <span class="av" aria-hidden="true">M</span>
+          <div class="ph-who"><b>Marta</b><span>Pastelaria fictícia · online</span></div>
+          <div class="pips" aria-label="Progresso da conversa"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="log" aria-live="polite" tabindex="0" aria-label="Conversa"></div>
+        <div class="opts" role="group" aria-label="Escolha a sua resposta"></div>
+      </div>
+    </section>
+
+    <!-- 4. ONDE AJUDA -->
+    <section class="uses wrap" aria-labelledby="u-title">
+      <span class="mono sec-tag">(03) — Onde isto ajuda</span>
+      <h2 id="u-title" class="sec-title" data-split>O mesmo método, <span class="serif">vários</span> balcões.</h2>
+      <div class="cards">
+        <article class="card" data-reveal>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h28l-2-7H8zM8 15v17h24V15M16 32v-9h8v9"/></svg>
+          <h3>Vendas em loja</h3>
+          <p>Receber bem, perceber o que a pessoa procura e ajudar a escolher sem empurrar.</p>
+        </article>
+        <article class="card" data-reveal>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 19 20 8l14 11M10 16v16h20V16M17 32v-8h6v8"/></svg>
+          <h3>Imobiliário</h3>
+          <p>Uma casa é uma decisão emocional. Ouvir a família inteira, mostrar com calma e acompanhar até à escritura.</p>
+        </article>
+        <article class="card" data-reveal>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 22v-3a12 12 0 0 1 24 0v3M8 21h4v9H8zM28 21h4v9h-4zM32 30c0 3-4 4-9 4"/></svg>
+          <h3>Atendimento ao cliente</h3>
+          <p>Transformar uma reclamação numa conversa: acalmar, entender, resolver e confirmar.</p>
+        </article>
+        <article class="card" data-reveal>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 10h28v18H6zM14 34h12M20 28v6M12 16l4 3-4 3M20 22h8"/></svg>
+          <h3>Serviços digitais</h3>
+          <p>Explicar sites, vídeo e IA sem jargão, a quem não é da área, ligando cada serviço a um problema real.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. TI + IA + VENDAS -->
+    <section class="ai wrap" aria-labelledby="a-title">
+      <span class="mono sec-tag">(04) — TI + IA + vendas</span>
+      <h2 id="a-title" class="sec-title" data-split>A tecnologia prepara. A <span class="serif">conversa</span> fecha.</h2>
+      <p class="sec-lead" data-reveal>Com a formação em TI e o trabalho diário com IA, deixo as ferramentas fazer o trabalho repetitivo. O tempo que sobra vai para o cliente.</p>
+
+      <div class="flow" data-flow>
+        <span class="flow-line" aria-hidden="true"></span>
+        <ol aria-label="Como uma proposta ganha forma">
+        <li><span class="mono">01</span>Notas da conversa</li>
+        <li><span class="mono">02</span>A IA organiza</li>
+        <li><span class="mono">03</span>Eu reviso e personalizo</li>
+        <li><span class="mono">04</span>O cliente recebe</li>
+        </ol>
+      </div>
+
+      <ul class="rows">
+        <li data-reveal><span class="mono">Propostas</span><div><h3>Preparar propostas</h3><p>A IA ajuda-me a estruturar uma proposta clara a partir do que o cliente disse. Depois reviso tudo e ajusto ao tom e à realidade dele.</p></div></li>
+        <li data-reveal><span class="mono">Reuniões</span><div><h3>Chegar preparado</h3><p>Antes de uma conversa, pesquiso o negócio do cliente e preparo perguntas. Assim, na conversa, tenho a cabeça livre para ouvir.</p></div></li>
+        <li data-reveal><span class="mono">Follow-up</span><div><h3>Acompanhar sem esquecer ninguém</h3><p>Lembretes e rascunhos de mensagens de acompanhamento, para cada contacto receber resposta no momento certo.</p></div></li>
+        <li data-reveal><span class="mono">Contactos</span><div><h3>Organizar contactos</h3><p>Uma lista simples com o estado de cada conversa, o próximo passo e quando o dar. Nada fica perdido no telemóvel.</p></div></li>
+      </ul>
+    </section>
+
+    <!-- 6. CTA -->
+    <section id="contacto-final" class="cta wrap" aria-labelledby="c-title">
+      <span class="mono sec-tag">(05) — Contacto</span>
+      <h2 id="c-title" class="cta-title" data-split>Vamos <span class="serif">conversar?</span></h2>
+      <p class="sec-lead" data-reveal>Prometo começar por ouvir.</p>
+      <div class="cta-row" data-reveal>
+        <a class="btn btn-primary btn-big" data-magnetic href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20a%20sua%20p%C3%A1gina%20de%20vendas." target="_blank" rel="noopener">
+          Falar no WhatsApp <span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+        </a>
+        <a class="btn btn-ghost" data-magnetic data-back href="../#habilidades">Voltar ao portfólio</a>
+      </div>
+    </section>
   </main>
-  <footer><span class="demo-note">Projeto de demonstração criado por César Varanda. Marcas fictícias.</span></footer>
+
+  <footer class="foot wrap">
+    <span class="demo-note">Projeto de demonstração criado por César Varanda. Marca fictícia; cliente e conversa fictícios.</span>
+  </footer>
+
+  <script src="../assets/vendor/gsap.min.js"></script>
+  <script src="../assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="../assets/js/sfx.js"></script>
+  <script src="vendas.js"></script>
   <script src="../assets/js/enter.js"></script>
 </body>
 </html>
