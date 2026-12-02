@@ -11,6 +11,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
 
 const $ = (s) => document.querySelector(s);
 const gsap = window.gsap;
@@ -202,7 +203,7 @@ const M = {
 const ext = new THREE.Scene();
 ext.environment = envMap;
 ext.add(makeSky());
-ext.fog = new THREE.FogExp2(0xd6a77f, 0.0016);
+ext.fog = new THREE.FogExp2(0xcf9a86, 0.0026);
 const sun = new THREE.DirectionalLight(0xffcf9e, 3.2);
 sun.position.copy(sunDir).multiplyScalar(160);
 sun.castShadow = true;
@@ -241,8 +242,6 @@ function tree(x, z, s = 1) {
 }
 for (let i = 0; i < 9; i++) { tree(-48 + i * 12, 46, 1.1); }
 // faixas da avenida à frente e das ruas laterais
-for (let x = -300; x <= 300; x += 9) box(4.5, 0.03, 0.3, M.lane, x, 0.03, 66, ext, false);
-for (let z = -200; z <= 52; z += 9) { box(0.3, 0.03, 4.5, M.lane, 66, 0.03, z, ext, false); box(0.3, 0.03, 4.5, M.lane, -66, 0.03, z, ext, false); }
 box(110, 0.18, 2.2, M.stone, 0, 0.09, 54.5, ext, false); // lancil/passeio
 // candeeiros da praça (brilham com o bloom)
 [[-26, 30], [26, 30], [-50, 52], [-25, 52], [0, 52], [25, 52], [50, 52], [-50, -30], [50, -30]].forEach(([x, z]) => {
@@ -268,13 +267,48 @@ function city(parent, N, place) {
   });
   void LISBOA;
 }
-city(ext, mobile ? 220 : 420, (p, s) => {
-  const a = Math.random() * Math.PI * 2, r = 195 + Math.random() * 480;
-  const x = Math.cos(a) * r, z = Math.sin(a) * r;
-  if (z > 150 && z < 1080) return false; // o rio fica livre
-  const h = 7 + Math.random() * (r < 300 ? 16 : 12);
-  p.set(x, h / 2, z); s.set(9 + Math.random() * 14, h, 9 + Math.random() * 14); return true;
-});
+// ---- bairro em quarteirões com ruas (ruas a cada 48 m: 36 m de quarteirão + 12 m de rua)
+const P = 48, HALF = 18;
+const streetsX = [-66, 66], streetsZ = [66, -74];
+for (let k = 1; k <= 9; k++) { streetsX.push(66 + k * P, -66 - k * P); streetsZ.push(-74 - k * P); }
+streetsZ.push(66 + P); // uma rua entre o lote e o rio
+const lots = [], blocks = [];
+const xs = [...streetsX].sort((a, b) => a - b), zs = [...streetsZ].sort((a, b) => a - b);
+for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) {
+  const x0 = xs[i] + 6, x1 = xs[i + 1] - 6, z0 = zs[j] + 6, z1 = zs[j + 1] - 6;
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  if (x0 >= -66 && x1 <= 66 && z0 >= -74 && z1 <= 66) continue;   // o lote do Miradouro
+  if (Math.hypot(cx, cz) > 560 || z1 > 150) continue;             // longe demais / rio
+  blocks.push([cx, cz, x1 - x0, z1 - z0]);
+  // lotes: 2×2 prédios encostados, alturas variadas (bairro lisboeta)
+  const w = (x1 - x0 - 4) / 2, d = (z1 - z0 - 4) / 2;
+  for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    if (Math.random() < 0.08) continue; // um ou outro pátio
+    const near = Math.hypot(cx, cz) < 150;
+    const h = near ? 7 + Math.random() * 6 : 9 + Math.random() * 14;
+    lots.push([cx + ox * (w / 2 + 0.4), h / 2, cz + oz * (d / 2 + 0.4), w - 0.8 + Math.random() * 0.6, h, d - 0.8 + Math.random() * 0.6]);
+  }
+}
+let lotI = 0;
+city(ext, lots.length, (p, sc) => { const l = lots[lotI++ % lots.length]; p.set(l[0], l[1] + 0.25, l[2]); sc.set(l[3], l[4], l[5]); return true; });
+// passeios em pedra à volta de cada quarteirão
+{
+  const g = new THREE.BoxGeometry(1, 1, 1);
+  const side = new THREE.InstancedMesh(g, M.stone, blocks.length);
+  const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), pp = new THREE.Vector3(), ss = new THREE.Vector3();
+  blocks.forEach(([cx, cz, w, d], i) => side.setMatrixAt(i, mm.compose(pp.set(cx, 0.12, cz), q, ss.set(w + 3, 0.24, d + 3))));
+  side.receiveShadow = true; ext.add(side);
+  // marcas tracejadas ao centro das ruas (até 420 m)
+  const dashes = [];
+  for (const x of streetsX) for (let z = -520; z <= 140; z += 9) if (Math.abs(x) < 420 && !(Math.abs(x) <= 66 && z > -74 && z < 66 && false)) dashes.push([x, z, 0.3, 4.5]);
+  for (const z of streetsZ) for (let x = -520; x <= 520; x += 9) if (Math.abs(z) < 420) dashes.push([x, z, 4.5, 0.3]);
+  const dm = new THREE.InstancedMesh(g, M.lane, dashes.length);
+  dashes.forEach(([x, z, w, d], i) => dm.setMatrixAt(i, mm.compose(pp.set(x, 0.035, z), q, ss.set(w, 0.03, d))));
+  ext.add(dm);
+}
+// árvores de rua junto ao lote (as mais próximas da câmara)
+for (const x of [-60, 60]) for (let z = -66; z <= 60; z += 14) tree(x + (x > 0 ? 3 : -3), z, 0.9);
+for (let x = -54; x <= 54; x += 14) tree(x, 60 + 3, 0.9);
 // margem do outro lado do rio
 let farI = 0;
 city(ext, 140, (p, sc) => { const h = 6 + Math.random() * 12; p.set(-1300 + (farI++) * 19 + Math.random() * 8, h / 2, 1090 + Math.random() * 60); sc.set(14, h, 14); return true; });
@@ -719,12 +753,20 @@ if (!mobile) {
   gtao.blendIntensity = 0.85;
   composer.addPass(gtao);
 }
+let bokeh = null;
+if (!mobile) {
+  bokeh = new BokehPass(ext, camera, { focus: 120, aperture: 0.00005, maxblur: 0.006 });
+  composer.addPass(bokeh);
+}
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.55, 0.9);
 if (mobile) bloom.resolution.set(innerWidth / 2, innerHeight / 2);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 if (!mobile) composer.addPass(new SMAAPass(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio()));
-function setScene(sc) { renderPass.scene = sc; if (gtao) gtao.scene = sc; }
+function setScene(sc) {
+  renderPass.scene = sc; if (gtao) gtao.scene = sc;
+  if (bokeh) { bokeh.scene = sc; bokeh.enabled = sc === ext; if (sc === ext) bokeh.uniforms.focus.value = camera.position.distanceTo(controls.target); }
+}
 
 // ---------------------------------------------------------------- ciclo
 function resize() { kick(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
