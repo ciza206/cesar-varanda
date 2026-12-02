@@ -349,3 +349,14 @@ body.is-loading { overflow: hidden; }
 /* letras do nome (motion) */
 .hero-title .ch { display: inline-block; will-change: transform; transition: color .4s; }
 .hero-title .ht-line:first-child .ch { font-variation-settings: "wdth" 118, "wght" 800; }
+
+/* ===== desempenho: animações só quando visíveis; modo leve no telemóvel ===== */
+.scene:not(.live) .sc-win *, .scene:not(.live) .sc-win *::before, .scene:not(.live) .sc-win *::after { animation-play-state: paused !important; }
+.scene-card { will-change: auto; }
+@media (max-width: 860px), (hover: none) {
+  .scene-card::before { display: none; }              /* grão por cima de cartões grandes custa caro */
+  .nav.scrolled { background: rgba(10,10,11,.94); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .tilt-cols { -webkit-mask-image: none; mask-image: none; }
+  .hero-title .ht-line:first-child .ch { animation: chWave 3.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * .12s); }
+}
+@keyframes chWave { 50% { transform: translateY(-4%); } }

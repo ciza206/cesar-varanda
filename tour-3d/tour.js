@@ -49,7 +49,7 @@ for (let f = 1; f <= FLOORS; f++) {
 // ---------------------------------------------------------------- renderer
 const canvas = $(".gl");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -176,7 +176,7 @@ ext.fog = new THREE.FogExp2(0xd6a77f, 0.0016);
 const sun = new THREE.DirectionalLight(0xffcf9e, 3.2);
 sun.position.copy(sunDir).multiplyScalar(160);
 sun.castShadow = true;
-sun.shadow.mapSize.set(mobile ? 2048 : 4096, mobile ? 2048 : 4096);
+sun.shadow.mapSize.set(mobile ? 1024 : 4096, mobile ? 1024 : 4096);
 Object.assign(sun.shadow.camera, { left: -62, right: 62, top: 72, bottom: -36, near: 20, far: 380 });
 sun.shadow.radius = 3;
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
@@ -314,6 +314,7 @@ setBoot(0.55);
 const COLORS = { av: new THREE.Color(0x34d399), re: new THREE.Color(0xf5b942), so: new THREE.Color(0xf0626a) };
 let selFloor = null, selUnit = null;
 function paintFloors() {
+  if (typeof kick === "function") kick();
   for (let f = 1; f <= FLOORS; f++) glassByFloor[f].forEach((gm, qi) => {
     const mat = gm.material;
     if (f === selFloor) {
@@ -621,6 +622,7 @@ function setRoom(name, instant) {
   gsap.to(controls.target, { x: v.target.x, y: v.target.y, z: v.target.z, duration: 1.6, ease: "power2.inOut" });
 }
 function fade(cb) {
+  kick();
   const veil = document.createElement("div");
   Object.assign(veil.style, { position: "fixed", inset: "0", zIndex: "40", background: "#0a0a0b", opacity: "0", pointerEvents: "none" });
   document.body.appendChild(veil);
@@ -688,14 +690,19 @@ if (!mobile) composer.addPass(new SMAAPass(innerWidth * renderer.getPixelRatio()
 function setScene(sc) { renderPass.scene = sc; if (gtao) gtao.scene = sc; }
 
 // ---------------------------------------------------------------- ciclo
-function resize() { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
+function resize() { kick(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
 addEventListener("resize", resize);
 let running = true;
 document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) requestAnimationFrame(loop); });
+let lastCam = "", idle = 0;
+function kick() { idle = 0; lastCam = ""; }
 function loop() {
   if (!running) return;
   requestAnimationFrame(loop);
-  controls.update();
+  const moved = controls.update();
+  const sig = camera.position.toArray().map((v) => v.toFixed(3)).join() + controls.target.toArray().map((v) => v.toFixed(3)).join();
+  if (sig === lastCam && !moved) { if (++idle > 3) return; } else idle = 0;
+  lastCam = sig;
   updateTags();
   setScene(mode === "ext" ? ext : int);
   composer.render();

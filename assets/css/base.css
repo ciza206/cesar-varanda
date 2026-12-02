@@ -86,3 +86,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   --gl-deep: #06040d; --gl-burnt: #3a1470; --gl-main: #a855f7; --gl-hi: #f3e8ff; --gl-acc1: #ec4899; --gl-acc2: #22d3ee; }
 :root[data-pal="esmeralda"] { --ember: #2ee59d; --ember-2: #74f0bd; --ember-deep: #0f9e67; --ember-rgb: 46,229,157; --gold: #e9ff70;
   --gl-deep: #030806; --gl-burnt: #0b4a35; --gl-main: #2ee59d; --gl-hi: #eafff5; --gl-acc1: #e9ff70; --gl-acc2: #0ea5e9; }
+
+/* grão animado: só em computador (no telemóvel é estático e mais leve) */
+@media (max-width: 860px), (hover: none) {
+  .grain { animation: none; inset: 0; opacity: .05; mix-blend-mode: normal; }
+}

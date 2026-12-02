@@ -90,6 +90,9 @@
 
   if (!hasGsap) { document.body.classList.remove("is-loading"); document.querySelector(".loader")?.remove(); return; }
   gsap.registerPlugin(ScrollTrigger);
+  // telemóvel: a barra de endereço a aparecer/desaparecer não deve recalcular tudo (era a causa dos "saltos")
+  ScrollTrigger.config({ ignoreMobileResize: true });
+  const lite = !fine || innerWidth < 860; // modo leve: telemóvel e tablet
 
   // ---------- rolagem suave ----------
   let lenis = null;
@@ -165,9 +168,9 @@
   const letters = [];
   nameWords.forEach((w, wi) => {
     const txt = w.textContent; w.textContent = "";
-    [...txt].forEach((ch) => { const sp = document.createElement("span"); sp.className = "ch"; sp.textContent = ch; w.appendChild(sp); letters.push({ el: sp, wi, i: letters.length, prox: 0 }); });
+    [...txt].forEach((ch) => { const sp = document.createElement("span"); sp.className = "ch"; sp.textContent = ch; sp.style.setProperty("--i", letters.length); w.appendChild(sp); letters.push({ el: sp, wi, i: letters.length, prox: 0 }); });
   });
-  if (!reduce) {
+  if (!reduce && !lite) {
     const ptr = { x: -9999, y: -9999 };
     const hero = document.querySelector(".hero-panel");
     hero.addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; });
@@ -206,7 +209,7 @@
   if (track && !reduce) {
     const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: "none", repeat: -1 });
     let dir = 1;
-    ScrollTrigger.create({
+    if (!lite) ScrollTrigger.create({
       onUpdate: (self) => {
         const v = self.getVelocity();
         if (v) dir = v > 0 ? 1 : -1;
@@ -214,7 +217,7 @@
         gsap.to(track, { skewX: gsap.utils.clamp(-8, 8, -v / 300), duration: .4, overwrite: "auto" });
       },
     });
-    ScrollTrigger.addEventListener("scrollEnd", () => { gsap.to(loop, { timeScale: dir, duration: 1 }); gsap.to(track, { skewX: 0, duration: .8 }); });
+    if (!lite) ScrollTrigger.addEventListener("scrollEnd", () => { gsap.to(loop, { timeScale: dir, duration: 1 }); gsap.to(track, { skewX: 0, duration: .8 }); });
   }
 
   // ---------- títulos palavra a palavra ----------
@@ -256,6 +259,8 @@
 
   // ---------- cenas: a seguinte sobe por cima, a anterior afunda e escurece ----------
   const scenes = gsap.utils.toArray(".scene");
+  const liveIO = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)), { threshold: 0.15 });
+  scenes.forEach((sc) => liveIO.observe(sc));
   gsap.set(".scene-card", { transformPerspective: 1400 });
   scenes.forEach((sc, i) => {
     const card = sc.querySelector(".scene-card");
@@ -268,7 +273,7 @@
     ScrollTrigger.create({ trigger: sc, start: "top 70%", onEnter: () => window.SFX?.play("whoosh"), onEnterBack: () => window.SFX?.play("whoosh") });
     if (i === scenes.length - 1 || reduce) return;
     // enquanto a próxima sobe, esta encolhe, inclina e escurece
-    gsap.to(card, { scale: .9, rotateX: 4, yPercent: -2, ease: "none", scrollTrigger: { trigger: scenes[i + 1], start: "top bottom", end: "top top", scrub: true } });
+    if (!lite) gsap.to(card, { scale: .9, rotateX: 4, yPercent: -2, ease: "none", scrollTrigger: { trigger: scenes[i + 1], start: "top bottom", end: "top top", scrub: true } });
     gsap.to(sc.querySelector(".scene-shade"), { opacity: .55, ease: "none", scrollTrigger: { trigger: scenes[i + 1], start: "top bottom", end: "top top", scrub: true } });
   });
 
