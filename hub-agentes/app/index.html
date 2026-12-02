@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a1020" />
+    <title>Hub de Agentes · Operação IA</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pirata+One&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-CNonPa0E.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/style-DXAZ5i0u.css">
+  </head>
+  <body>
+    <style id="boot-css">
+/* Tela de carregamento: aparece antes de qualquer JS. Some quando o app chama window.__boot.done(). */
+#boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 30%, #12304a 0%, #0a1a2c 45%, #050c16 100%); color: #eef3f6;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; transition: opacity .6s ease, transform .7s cubic-bezier(.6,0,.2,1); }
+#boot.out { opacity: 0; transform: scale(1.06); pointer-events: none; }
+#boot .stars { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 12% 20%, #fff8 50%, transparent 51%), radial-gradient(1px 1px at 32% 12%, #fff6 50%, transparent 51%), radial-gradient(1.5px 1.5px at 68% 18%, #fff9 50%, transparent 51%), radial-gradient(1px 1px at 84% 30%, #fff5 50%, transparent 51%), radial-gradient(1px 1px at 50% 8%, #fff7 50%, transparent 51%), radial-gradient(1px 1px at 22% 38%, #fff4 50%, transparent 51%); animation: bt-tw 4s ease-in-out infinite alternate; }
+@keyframes bt-tw { to { opacity: .5; } }
+#boot .box { position: relative; display: grid; justify-items: center; gap: 18px; width: min(360px, 86vw); }
+#boot .sea { position: relative; width: 220px; height: 150px; }
+#boot .boat { position: absolute; left: 50%; bottom: 34px; width: 132px; transform-origin: 50% 90%; translate: -50% 0; animation: bt-bob 2.4s ease-in-out infinite; image-rendering: pixelated; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+@keyframes bt-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+#boot .wave { position: absolute; left: -40px; right: -40px; height: 14px; background: repeating-linear-gradient(90deg, #2c8297 0 18px, #3fa3b8 18px 24px, #2c8297 24px 40px); clip-path: polygon(0 40%, 5% 0, 10% 40%, 15% 0, 20% 40%, 25% 0, 30% 40%, 35% 0, 40% 40%, 45% 0, 50% 40%, 55% 0, 60% 40%, 65% 0, 70% 40%, 75% 0, 80% 40%, 85% 0, 90% 40%, 95% 0, 100% 40%, 100% 100%, 0 100%); }
+#boot .w1 { bottom: 26px; animation: bt-wave 2.6s linear infinite; opacity: .95; }
+#boot .w2 { bottom: 14px; background: repeating-linear-gradient(90deg, #1d5f74 0 22px, #2a7a90 22px 30px, #1d5f74 30px 44px); animation: bt-wave 3.8s linear infinite reverse; }
+#boot .w3 { bottom: 0; height: 16px; background: #123e52; clip-path: none; }
+@keyframes bt-wave { to { transform: translateX(40px); } }
+#boot h1 { margin: 0; font: 700 26px/1 "Pirata One", "Pixelify Sans", serif; letter-spacing: 1px; color: #f6dfa0; text-shadow: 0 2px 0 #3e2604, 0 0 18px rgba(240, 200, 110, .35); }
+#boot .bar { width: 100%; height: 10px; border-radius: 99px; padding: 2px; background: rgba(0,0,0,.45); box-shadow: inset 0 0 0 1px rgba(240, 209, 137, .35); }
+#boot .fill { height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, #b07a22, #f7dc93 60%, #fff3c8); box-shadow: 0 0 12px rgba(247, 220, 147, .55); transition: width .35s ease; }
+#boot .row { display: flex; justify-content: space-between; width: 100%; font-size: 12.5px; color: #a9bccb; }
+#boot .pct { font-variant-numeric: tabular-nums; color: #f0d189; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { #boot .boat, #boot .wave, #boot .stars { animation: none; } }
+</style>
+<div id="boot" role="status" aria-live="polite" aria-label="Carregando o Hub de Agentes">
+  <div class="stars"></div>
+  <div class="box">
+    <div class="sea" aria-hidden="true">
+      <svg class="boat" viewBox="0 0 32 28" shape-rendering="crispEdges">
+        <rect x="15" y="1" width="2" height="19" fill="#3b2416"/>
+        <rect x="17" y="2" width="9" height="3" fill="#121216"/><rect x="20" y="3" width="2" height="1" fill="#e6e6e6"/>
+        <rect x="6" y="5" width="9" height="11" fill="#e9dfc2"/><rect x="7" y="6" width="7" height="1" fill="#cfc3a3"/><rect x="7" y="10" width="7" height="1" fill="#cfc3a3"/>
+        <rect x="17" y="7" width="8" height="9" fill="#d9cfb2"/><rect x="18" y="11" width="6" height="1" fill="#bdb090"/>
+        <rect x="9" y="12" width="2" height="2" fill="#c9bfa0"/><rect x="21" y="9" width="1" height="1" fill="#c9bfa0"/>
+        <rect x="2" y="17" width="28" height="3" fill="#6b4428"/><rect x="2" y="17" width="28" height="1" fill="#8a5a34"/>
+        <rect x="4" y="20" width="24" height="2" fill="#4a2e1a"/><rect x="4" y="20" width="24" height="1" fill="#c9973f"/>
+        <rect x="6" y="22" width="20" height="2" fill="#3b2416"/>
+        <rect x="8" y="18" width="2" height="1" fill="#1b1b1f"/><rect x="14" y="18" width="2" height="1" fill="#1b1b1f"/><rect x="20" y="18" width="2" height="1" fill="#1b1b1f"/>
+        <rect x="28" y="15" width="3" height="1" fill="#3b2416"/>
+      </svg>
+      <div class="wave w1"></div><div class="wave w2"></div><div class="wave w3"></div>
+    </div>
+    <h1>Hub de Agentes</h1>
+    <div class="bar"><div class="fill" id="boot-fill"></div></div>
+    <div class="row"><span id="boot-step">Içando as velas…</span><span class="pct" id="boot-pct">0%</span></div>
+  </div>
+</div>
+<script>
+// Controle da tela de carregamento: o app informa as etapas reais; a barra nunca volta para trás.
+(function () {
+  document.documentElement.classList.add("booting");
+  var el = document.getElementById("boot"), fill = document.getElementById("boot-fill"), step = document.getElementById("boot-step"), pct = document.getElementById("boot-pct");
+  var cur = 0, t0 = Date.now(), done = false;
+  function set(p, text) { if (done) return; cur = Math.max(cur, Math.min(99, p)); fill.style.width = cur + "%"; pct.textContent = Math.round(cur) + "%"; if (text) step.textContent = text; }
+  // enquanto o código baixa e inicia, a barra avança devagar sozinha (até 30%)
+  var creep = setInterval(function () { if (cur < 30) set(cur + 1.5); }, 120);
+  window.__boot = {
+    step: set,
+    done: function (onGone) {
+      if (done) return; clearInterval(creep);
+      var wait = Math.max(0, 900 - (Date.now() - t0)); // não pisca em conexões rápidas
+      fill.style.width = "100%"; pct.textContent = "100%"; step.textContent = "Tudo pronto. Bem-vindo a bordo!";
+      done = true;
+      setTimeout(function () { el.classList.add("out"); if (onGone) onGone(); setTimeout(function () { el.remove(); var s = document.getElementById("boot-css"); if (s) s.remove(); }, 750); }, wait + 350);
+    },
+  };
+  // segurança: se algo travar, a tela some depois de 20 s para não prender ninguém
+  setTimeout(function () { if (!done && window.__boot) { step.textContent = "Demorou mais que o normal…"; window.__boot.done(window.__bootFallback); } }, 20000);
+})();
+</script>
+
+    <div id="app"></div>
+  </body>
+</html>

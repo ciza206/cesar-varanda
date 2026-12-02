@@ -4,37 +4,98 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Escritório de agentes de IA · César Varanda</title>
+  <meta name="description" content="Demonstração do Hub de Agentes: um escritório virtual onde uma equipa de agentes de IA recebe tarefas por conversa. Versão de demonstração, sem IA real.">
   <meta name="theme-color" content="#0a0a0b">
+  <meta property="og:image" content="../assets/og.jpg">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/base.css">
   <style>
-    body { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; padding: 18px var(--gutter); }
-    .back { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--cream-2); }
-    .back:hover { color: var(--ember); }
-    .soon { align-self: center; padding: 0 var(--gutter); max-width: 1100px; }
-    .soon h1 { margin: 16px 0 0; font-size: clamp(48px, 10vw, 150px); font-weight: 800; font-stretch: 116%; letter-spacing: -.055em; line-height: .88; }
-    .soon h1 .serif { display: block; font-weight: 400; font-stretch: 100%; color: var(--ember); letter-spacing: -.03em; }
-    .soon p { margin: 24px 0 0; max-width: 44ch; color: var(--cream-2); font-size: 18px; }
-    .bar { margin-top: 34px; width: min(420px, 80vw); height: 2px; background: var(--line); overflow: hidden; }
-    .bar i { display: block; width: 40%; height: 100%; background: var(--ember); animation: load 1.6s var(--ease) infinite; }
-    @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
-    footer { padding: 22px var(--gutter); padding-bottom: max(22px, env(safe-area-inset-bottom)); }
+    body { min-height: 100svh; }
+    .top { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px var(--gutter); padding-top: max(14px, env(safe-area-inset-top)); background: linear-gradient(180deg, rgba(10,10,11,.9), rgba(10,10,11,0)); }
+    .back { font-size: 14px; color: var(--cream-2); padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line-2); }
+    .back:hover { color: var(--ember); border-color: var(--ember); }
+    .wrapx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(28px, 5vw, 80px); align-items: center; max-width: 1360px; margin: 0 auto; padding: clamp(20px, 4vw, 60px) var(--gutter) 60px; }
+    .k { color: var(--ember); }
+    h1 { margin: 14px 0 0; font-size: clamp(42px, 6vw, 96px); font-weight: 800; font-stretch: 112%; letter-spacing: -.05em; line-height: .92; }
+    h1 .serif { display: block; color: var(--ember); font-weight: 400; font-stretch: 100%; letter-spacing: -.03em; }
+    .lead { margin: 22px 0 0; font-size: clamp(16px, 1.35vw, 19px); color: var(--cream-2); max-width: 46ch; }
+    ul.feat { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 12px; }
+    ul.feat li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; font-size: 15px; color: var(--cream-2); }
+    ul.feat b { color: var(--cream); display: block; font-weight: 600; }
+    ul.feat i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(var(--ember-rgb), .12); color: var(--ember); font-style: normal; font-size: 16px; }
+    .safe { margin-top: 22px; display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(52,211,153,.3); background: rgba(52,211,153,.06); font-size: 14px; color: var(--cream-2); }
+    .safe b { color: #34d399; }
+    .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    /* ecrã do computador com a app a correr */
+    .screen { position: relative; border-radius: 20px; padding: 12px 12px 14px; background: linear-gradient(160deg, #222226, #121214); box-shadow: 0 60px 120px -40px rgba(0,0,0,.85), inset 0 0 0 1px rgba(255,255,255,.08); }
+    .screen::after { content: ""; position: absolute; left: 50%; bottom: -46px; width: 34%; height: 46px; transform: translateX(-50%); background: linear-gradient(180deg, #1c1c1f, #0f0f11); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); }
+    .bar { display: flex; align-items: center; gap: 6px; padding: 2px 6px 10px; }
+    .bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.18); }
+    .bar span { margin-left: 10px; font-family: var(--mono); font-size: 11px; color: var(--cream-3); }
+    .frame { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: #050c16; }
+    .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .frame .cover { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; gap: 14px; background: radial-gradient(circle at 50% 40%, rgba(var(--ember-rgb), .18), transparent 60%), #08090c; cursor: pointer; transition: opacity .5s; }
+    .frame .cover b { font-size: clamp(20px, 2vw, 26px); }
+    .play { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--ember); color: #1a120b; box-shadow: 0 0 0 10px rgba(var(--ember-rgb), .15); animation: pulse2 2s infinite; }
+    .play svg { width: 26px; height: 26px; margin-left: 4px; }
+    @keyframes pulse2 { 50% { box-shadow: 0 0 0 18px rgba(var(--ember-rgb), .05); } }
+    .frame.on .cover { opacity: 0; pointer-events: none; }
+    .foot { padding: 30px var(--gutter) max(24px, env(safe-area-inset-bottom)); text-align: center; }
+    @media (max-width: 900px) {
+      .wrapx { grid-template-columns: 1fr; }
+      .screen { order: -1; padding: 8px; border-radius: 16px; }
+      .screen::after { display: none; }
+      .frame { aspect-ratio: 9 / 13; }
+      .ctas .btn { flex: 1 1 auto; justify-content: space-between; }
+    }
   </style>
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
   <header class="top">
-    <a class="back" data-back href="../#habilidades">← Voltar ao portfólio</a>
-    <span class="mono" style="color:var(--ember)">05 / 07</span>
+    <a class="back" data-back href="../#habilidades">← Portfólio</a>
+    <span class="mono k">05 / 07</span>
   </header>
-  <main class="soon">
-    <span class="chip"><span class="dot" style="background:var(--gold)"></span>Demonstração em produção</span>
-    <h1>Escritório de <span class="serif">agentes de IA</span></h1>
-    <p>Demonstração segura: só para ver e testar, sem acesso real.</p>
-    <div class="bar" aria-hidden="true"><i></i></div>
+  <main class="wrapx">
+    <div>
+      <span class="mono k">Escritório virtual de IA</span>
+      <h1>Uma equipa de agentes <span class="serif">a trabalhar por si.</span></h1>
+      <p class="lead">Criei o "Hub de Agentes": um escritório onde cada agente de IA tem uma função, um cérebro e uma memória. Fala-se com eles como no WhatsApp e acompanha-se o trabalho num navio em 3D.</p>
+      <ul class="feat">
+        <li><i>💬</i><div><b>Conversas estilo WhatsApp</b>Pede-se uma tarefa por mensagem, por escrito ou por voz, e o agente responde com a entrega.</div></li>
+        <li><i>🧠</i><div><b>Cérebro e memória por agente</b>Cada agente segue as suas instruções e as regras da casa, e aprende o que a equipa aprova.</div></li>
+        <li><i>✅</i><div><b>Nada sai sem aprovação</b>Enviar, pagar ou apagar exige sempre um clique humano.</div></li>
+        <li><i>🚢</i><div><b>Escritório em 3D</b>A tripulação aparece num navio animado, cada um no seu posto.</div></li>
+      </ul>
+      <div class="safe"><span>🛡️</span><div><b>Demonstração segura.</b> Esta versão corre só no seu navegador, com respostas simuladas: não liga a nenhuma IA real, não tem acesso a dados e não executa ações.</div></div>
+      <div class="ctas">
+        <a class="btn btn-primary" href="app/" target="_blank" rel="noopener">Abrir em ecrã inteiro <span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        <a class="btn btn-ghost" href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20o%20escrit%C3%B3rio%20de%20agentes%20de%20IA%20no%20seu%20portf%C3%B3lio." target="_blank" rel="noopener">Quero um para a minha empresa</a>
+      </div>
+    </div>
+    <div class="screen">
+      <div class="bar"><i></i><i></i><i></i><span>hub de agentes · modo demonstração</span></div>
+      <div class="frame">
+        <button class="cover" type="button" aria-label="Experimentar a demonstração aqui">
+          <span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+          <b>Experimentar aqui</b>
+          <span class="demo-note">Toque para carregar a demonstração</span>
+        </button>
+      </div>
+    </div>
   </main>
-  <footer><span class="demo-note">Projeto de demonstração criado por César Varanda. Marcas fictícias.</span></footer>
+  <footer class="foot"><span class="demo-note">Projeto criado por César Varanda. Versão de demonstração com dados fictícios e IA simulada.</span></footer>
+  <script>
+    // a app só carrega quando a pessoa pede (página abre rápido no WhatsApp)
+    document.querySelector(".cover").addEventListener("click", function () {
+      const f = this.parentElement;
+      const ifr = document.createElement("iframe");
+      ifr.src = "app/"; ifr.title = "Hub de Agentes (demonstração)"; ifr.loading = "eager";
+      ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms");
+      f.prepend(ifr); f.classList.add("on");
+    });
+  </script>
+  <script src="../assets/js/sfx.js"></script>
   <script src="../assets/js/enter.js"></script>
 </body>
 </html>
