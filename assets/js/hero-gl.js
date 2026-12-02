@@ -14,6 +14,7 @@
   const frag = `
 precision mediump float;
 uniform vec2 uRes; uniform float uTime; uniform vec2 uMouse; uniform float uHover;
+uniform vec3 cDeep; uniform vec3 cBurnt; uniform vec3 cMain; uniform vec3 cHi; uniform vec3 cAcc1; uniform vec3 cAcc2;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
@@ -29,15 +30,15 @@ void main(){
   vec2 q = vec2(fbm(p * 1.6 + vec2(0.0, t)), fbm(p * 1.6 + vec2(5.2, -t)));
   vec2 r = vec2(fbm(p * 1.4 + 3.6 * q + vec2(1.7, 9.2) + t * 1.4), fbm(p * 1.4 + 3.6 * q + vec2(8.3, 2.8) - t));
   float f = fbm(p * 1.2 + 4.0 * r);
-  vec3 deep = vec3(0.035, 0.02, 0.018);
-  vec3 ember = vec3(1.0, 0.415, 0.24);
-  vec3 burnt = vec3(0.47, 0.13, 0.05);
-  vec3 cream = vec3(0.96, 0.86, 0.72);
+  vec3 deep = cDeep;
+  vec3 ember = cMain;
+  vec3 burnt = cBurnt;
+  vec3 cream = cHi;
   vec3 col = mix(deep, burnt, smoothstep(0.25, 0.75, f));
   col = mix(col, ember, smoothstep(0.55, 0.95, f * (0.75 + 0.6 * r.x)));
   col = mix(col, cream, smoothstep(0.86, 1.08, f + 0.25 * q.y) * 0.55);
-  vec3 pink = vec3(1.0, 0.24, 0.55);
-  vec3 violet = vec3(0.42, 0.18, 0.95);
+  vec3 pink = cAcc1;
+  vec3 violet = cAcc2;
   col = mix(col, pink, smoothstep(0.55, 0.85, q.x * 1.25 - r.y * 0.35) * 0.42);   // veios rosa-choque
   col = mix(col, violet, smoothstep(0.62, 0.95, r.y * 1.2 - f * 0.3) * 0.32);     // e um toque violeta
   col += ember * 0.18 * uHover * exp(-d * 3.5);            // brilho onde o cursor está
@@ -60,6 +61,17 @@ void main(){
   const loc = gl.getAttribLocation(prog, "p");
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  // cores da paleta ativa (variáveis --gl-* do CSS)
+  function setColors() {
+    const cs = getComputedStyle(document.documentElement);
+    ["Deep", "Burnt", "Main", "Hi", "Acc1", "Acc2"].forEach((k) => {
+      const hex = cs.getPropertyValue("--gl-" + k.toLowerCase()).trim() || "#000000";
+      const n = parseInt(hex.slice(1), 16);
+      gl.uniform3f(gl.getUniformLocation(prog, "c" + k), (n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255);
+    });
+  }
+  setColors();
+  window.addEventListener("palette", () => { setColors(); if (reduce) gl.drawArrays(gl.TRIANGLES, 0, 3); });
   const uRes = gl.getUniformLocation(prog, "uRes"), uTime = gl.getUniformLocation(prog, "uTime"), uMouse = gl.getUniformLocation(prog, "uMouse"), uHover = gl.getUniformLocation(prog, "uHover");
 
   // resolução reduzida: a fumaça é suave, não precisa de pixels cheios (poupa bateria no telemóvel)
