@@ -3,38 +3,149 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Vídeos automáticos para imobiliárias · César Varanda</title>
+  <title>Das fotos ao vídeo · Vídeos para imobiliárias · César Varanda</title>
+  <meta name="description" content="Demonstração: as fotos de um imóvel transformadas num vídeo vertical com movimento, transições e títulos, pronto para Reels e portais. Imóvel e marca fictícios.">
   <meta name="theme-color" content="#0a0a0b">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/css/base.css">
-  <style>
-    body { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; padding: 18px var(--gutter); }
-    .back { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--cream-2); }
-    .back:hover { color: var(--ember); }
-    .soon { align-self: center; padding: 0 var(--gutter); max-width: 1100px; }
-    .soon h1 { margin: 16px 0 0; font-size: clamp(48px, 10vw, 150px); font-weight: 800; font-stretch: 116%; letter-spacing: -.055em; line-height: .88; }
-    .soon h1 .serif { display: block; font-weight: 400; font-stretch: 100%; color: var(--ember); letter-spacing: -.03em; }
-    .soon p { margin: 24px 0 0; max-width: 44ch; color: var(--cream-2); font-size: 18px; }
-    .bar { margin-top: 34px; width: min(420px, 80vw); height: 2px; background: var(--line); overflow: hidden; }
-    .bar i { display: block; width: 40%; height: 100%; background: var(--ember); animation: load 1.6s var(--ease) infinite; }
-    @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
-    footer { padding: 22px var(--gutter); padding-bottom: max(22px, env(safe-area-inset-bottom)); }
-  </style>
+  <link rel="stylesheet" href="video.css">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
+
   <header class="top">
-    <a class="back" data-back href="../#habilidades">← Voltar ao portfólio</a>
-    <span class="mono" style="color:var(--ember)">02 / 07</span>
+    <a class="back" data-back href="../#habilidades">← Portfólio</a>
+    <div class="top-r" data-sound-host><span class="mono top-n">02 / 07</span></div>
   </header>
-  <main class="soon">
-    <span class="chip"><span class="dot" style="background:var(--gold)"></span>Demonstração em produção</span>
-    <h1>Vídeos automáticos <span class="serif">para imobiliárias</span></h1>
-    <p>Fotos de um imóvel transformadas num vídeo com transições — antes e depois.</p>
-    <div class="bar" aria-hidden="true"><i></i></div>
+
+  <main>
+    <!-- 1. abertura -->
+    <section class="hero wrap">
+      <div class="hero-txt">
+        <span class="chip"><span class="dot"></span>Serviço para corretores e imobiliárias</span>
+        <h1 class="h1"><span class="ln"><span>Das fotos</span></span> <span class="ln"><span>ao vídeo,</span></span> <span class="ln"><span class="serif">em minutos.</span></span></h1>
+        <p class="lead">Envie-me as fotos do imóvel, tal como estão no telemóvel. Devolvo um vídeo vertical com movimento de câmara, transições e os dados do imóvel em título, pronto a publicar no Instagram, nos Reels e nos portais.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20quero%20um%20v%C3%ADdeo%20destes%20para%20os%20meus%20im%C3%B3veis." target="_blank" rel="noopener">Pedir um vídeo <span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></span></a>
+          <a class="btn btn-ghost" href="#antes">Ver antes e depois</a>
+        </div>
+      </div>
+      <div class="hero-fan" aria-hidden="true">
+        <img class="fan f1" src="fotos/thumb/05-cozinha.webp" alt="" width="800" height="500">
+        <img class="fan f2" src="fotos/thumb/03-sala.webp" alt="" width="800" height="500">
+        <img class="fan f3" src="fotos/thumb/01-exterior.webp" alt="" width="800" height="500">
+        <div class="fan-phone"><img src="video/poster.webp" alt="" width="540" height="960"></div>
+      </div>
+    </section>
+
+    <!-- 2. antes: as fotos soltas -->
+    <section class="before wrap" id="antes" aria-labelledby="t-antes">
+      <div class="sec-head">
+        <span class="tag mono"><b>Antes</b> · 8 fotos soltas</span>
+        <h2 id="t-antes">Fotos boas, <span class="serif">mas paradas.</span></h2>
+        <p>É o que normalmente chega: imagens soltas da fachada, das divisões e da vista. Num anúncio, passam despercebidas.</p>
+      </div>
+      <ul class="grid" role="list">
+        <li class="ph"><img src="fotos/thumb/01-exterior.webp" srcset="fotos/thumb/01-exterior.webp 800w, fotos/01-exterior.webp 1600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Edifício ao pôr do sol, com jardins à volta" width="1600" height="1000" loading="lazy"><span class="cap mono">IMG_0412</span></li>
+        <li class="ph"><img src="fotos/thumb/02-fachada.webp" srcset="fotos/thumb/02-fachada.webp 800w, fotos/02-fachada.webp 1600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Fachada vista de baixo, com varandas em toda a altura" width="1600" height="1000" loading="lazy"><span class="cap mono">IMG_0415</span></li>
+        <li class="ph"><img src="fotos/thumb/03-sala.webp" srcset="fotos/thumb/03-sala.webp 800w, fotos/03-sala.webp 1600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Sala de estar com sofá, tapete e poltrona" width="1600" height="1000" loading="lazy"><span class="cap mono">IMG_0421</span></li>
+        <li class="ph"><img src="fotos/thumb/04-sala-janela.webp" srcset="fotos/thumb/04-sala-janela.webp 800w, fotos/04-sala-janela.webp 1600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Sala com janelas do chão ao teto" width="1600" height="1000" loading="lazy"><span class="cap mono">IMG_0423</span></li>
+        <li class="ph"><img src="fotos/thumb/05-cozinha.webp" srcset="fotos/thumb/05-cozinha.webp 800w, fotos/05-cozinha.webp 1600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Cozinha aberta com móveis verdes e ilha" width="1600" height="1000" loading="lazy"><span class="cap mono">IMG_0428</span></li>
+        <li class="ph"><img src="fotos/thumb/06-ilha.webp" srcset="fotos/thumb/06-ilha.webp 800w, fotos/06-ilha.webp 1600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Ilha de cozinha com tampo em mármore" width="1600" height="1000" loading="lazy"><span class="cap mono">IMG_0430</span></li>
+        <li class="ph"><img src="fotos/thumb/07-quarto.webp" srcset="fotos/thumb/07-quarto.webp 800w, fotos/07-quarto.webp 1600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Quarto com cama de casal" width="1600" height="1000" loading="lazy"><span class="cap mono">IMG_0434</span></li>
+        <li class="ph"><img src="fotos/thumb/08-vista-rio.webp" srcset="fotos/thumb/08-vista-rio.webp 800w, fotos/08-vista-rio.webp 1600w" sizes="(min-width: 900px) 25vw, 50vw" alt="Vista da varanda sobre a cidade e o rio" width="1600" height="1000" loading="lazy"><span class="cap mono">IMG_0440</span></li>
+      </ul>
+    </section>
+
+    <!-- 3. processamento → depois -->
+    <section class="after wrap" id="depois" aria-labelledby="t-depois">
+      <div class="after-txt">
+        <span class="tag mono"><b>Depois</b> · um vídeo pronto a publicar</span>
+        <h2 id="t-depois">As mesmas fotos, <span class="serif">com movimento.</span></h2>
+        <p>Cada foto ganha um movimento lento de câmara, as passagens entre divisões têm transições e os pontos fortes do imóvel aparecem em título. No fim, um convite claro para agendar a visita.</p>
+        <ol class="proc" aria-label="O que acontece às fotos">
+          <li data-s="0"><i></i>Ordenar as fotos</li>
+          <li data-s="1"><i></i>Movimento de câmara</li>
+          <li data-s="2"><i></i>Transições</li>
+          <li data-s="3"><i></i>Títulos do imóvel</li>
+          <li data-s="4"><i></i>Exportar para Reels</li>
+        </ol>
+        <dl class="spec mono">
+          <div><dt>Formato</dt><dd>Vertical 9:16</dd></div>
+          <div><dt>Resolução</dt><dd>1080 × 1920</dd></div>
+          <div><dt>Ficheiro</dt><dd>MP4 · H.264</dd></div>
+        </dl>
+      </div>
+
+      <div class="stage">
+        <div class="flyers" aria-hidden="true"></div>
+        <div class="phone">
+          <span class="island" aria-hidden="true"></span>
+          <div class="screen">
+            <video class="vid" muted loop playsinline preload="none" poster="video/poster.webp" data-src="video/miradouro-reels.mp4" aria-label="Vídeo vertical do imóvel Miradouro Residences, criado a partir das fotos"></video>
+            <div class="render" aria-hidden="true">
+              <span class="mono r-k">A montar o vídeo</span>
+              <b class="r-pct">0%</b>
+              <span class="r-bar"><i></i></span>
+            </div>
+          </div>
+        </div>
+        <div class="ctrls">
+          <button type="button" class="cb snd" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg><span>Ativar som</span></button>
+          <button type="button" class="cb fs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Ecrã inteiro</span></button>
+          <button type="button" class="cb again" aria-label="Repetir a montagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. como funciona -->
+    <section class="how wrap" aria-labelledby="t-how">
+      <div class="sec-head">
+        <span class="tag mono">Como funciona</span>
+        <h2 id="t-how">Três passos, <span class="serif">sem complicar.</span></h2>
+      </div>
+      <ol class="steps" role="list">
+        <li class="step">
+          <span class="s-n mono">01</span>
+          <svg class="s-ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="26" height="20" rx="3"/><rect x="14" y="18" width="26" height="20" rx="3"/><path d="m18 34 6-7 5 5 3-3 6 5"/><circle cx="33" cy="24" r="2"/></svg>
+          <h3>Envie as fotos</h3>
+          <p>Pelo WhatsApp, as que já tem do imóvel: fachada, divisões, vista. Junte a tipologia, a área e a zona.</p>
+        </li>
+        <li class="step">
+          <span class="s-n mono">02</span>
+          <svg class="s-ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="14" height="24" rx="3"/><rect x="28" y="18" width="12" height="12" rx="2"/><rect x="10" y="34" width="30" height="8" rx="2"/></svg>
+          <h3>Escolha o estilo</h3>
+          <p>Elegante, dinâmico ou minimalista. Vertical para Reels e Stories, ou 4:5 para o feed. Com o logótipo da sua imobiliária, se quiser.</p>
+        </li>
+        <li class="step">
+          <span class="s-n mono">03</span>
+          <svg class="s-ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4" width="20" height="40" rx="5"/><path d="m21 18 8 6-8 6z"/></svg>
+          <h3>Receba o vídeo</h3>
+          <p>Um MP4 pronto a publicar no Instagram, nos portais imobiliários ou a enviar a clientes pelo WhatsApp.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 5. CTA -->
+    <section class="cta wrap" aria-labelledby="t-cta">
+      <div class="cta-in">
+        <span class="mono cta-k">Para corretores e imobiliárias</span>
+        <h2 id="t-cta">Cada imóvel merece <span class="serif">mais do que uma galeria.</span></h2>
+        <a class="btn btn-primary btn-lg" href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20quero%20um%20v%C3%ADdeo%20destes%20para%20os%20meus%20im%C3%B3veis." target="_blank" rel="noopener">Quero um vídeo destes para os meus imóveis <span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></span></a>
+        <span class="cta-s mono">Fale diretamente com o César no WhatsApp</span>
+      </div>
+    </section>
   </main>
-  <footer><span class="demo-note">Projeto de demonstração criado por César Varanda. Marcas fictícias.</span></footer>
+
+  <footer class="foot wrap">
+    <span class="demo-note">Projeto de demonstração criado por César Varanda. Marca fictícia. As imagens são renderizações 3D de um imóvel fictício (“Miradouro Residences”), não fotografias reais.</span>
+  </footer>
+
+  <script src="../assets/vendor/gsap.min.js"></script>
+  <script src="../assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="../assets/js/sfx.js"></script>
   <script src="../assets/js/enter.js"></script>
+  <script src="video.js"></script>
 </body>
 </html>
