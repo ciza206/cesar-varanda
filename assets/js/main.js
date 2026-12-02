@@ -160,6 +160,42 @@
       .add(() => { loader.remove(); window.SFX?.play("chime"); });
   });
 
+  // ---------- nome vivo: letras que respiram e reagem ao rato/dedo ----------
+  const nameWords = document.querySelectorAll(".ht-word");
+  const letters = [];
+  nameWords.forEach((w, wi) => {
+    const txt = w.textContent; w.textContent = "";
+    [...txt].forEach((ch) => { const sp = document.createElement("span"); sp.className = "ch"; sp.textContent = ch; w.appendChild(sp); letters.push({ el: sp, wi, i: letters.length, prox: 0 }); });
+  });
+  if (!reduce) {
+    const ptr = { x: -9999, y: -9999 };
+    const hero = document.querySelector(".hero-panel");
+    hero.addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; });
+    hero.addEventListener("pointerleave", () => { ptr.x = ptr.y = -9999; });
+    let boxes = [], lastMeasure = 0;
+    gsap.ticker.add((t) => {
+      if (scrollY > innerHeight) return; // fora do ecrã: não gasta
+      const now = performance.now();
+      if (now - lastMeasure > 500) { boxes = letters.map((l) => l.el.getBoundingClientRect()); lastMeasure = now; }
+      letters.forEach((l, k) => {
+        const b = boxes[k]; if (!b) return;
+        const d = Math.hypot(ptr.x - (b.left + b.width / 2), ptr.y - (b.top + b.height / 2));
+        const target = Math.max(0, 1 - d / 260);
+        l.prox += (target - l.prox) * 0.12;
+        if (l.wi === 0) {
+          const wave = Math.sin(t * 1.6 + k * 0.8);
+          const wdth = 112 + wave * 9 + l.prox * 12;
+          const wght = 780 + wave * 70 + l.prox * 120;
+          l.el.style.fontVariationSettings = `"wdth" ${wdth.toFixed(1)}, "wght" ${wght.toFixed(0)}`;
+          l.el.style.transform = `translateY(${(-l.prox * 10).toFixed(2)}%)`;
+        } else {
+          const fl = Math.sin(t * 1.1 + k * 0.65) * 3.2;
+          l.el.style.transform = `translateY(${(fl - l.prox * 12).toFixed(2)}%) rotate(${(Math.sin(t * 0.9 + k) * 1.2 - l.prox * 4).toFixed(2)}deg)`;
+        }
+      });
+    });
+  }
+
   // ---------- hero: parallax ao sair ----------
   gsap.to(".hero-photo", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".hero-panel", start: "top top", end: "bottom top", scrub: true } });
   gsap.to(".hero-copy", { yPercent: -18, opacity: .2, ease: "none", scrollTrigger: { trigger: ".hero-panel", start: "center center", end: "bottom top", scrub: true } });
