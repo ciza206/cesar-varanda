@@ -343,70 +343,149 @@ function flyTo(pos, target, dur = 1.6) {
   gsap.to(controls.target, { x: target.x, y: target.y, z: target.z, duration: dur, ease: "power3.inOut" });
 }
 
-// ---------------------------------------------------------------- interface: passos 1 (piso) → 2 (fração) → 3 (visita)
-const floorList = $(".floor-list"), unitList = $(".unit-list"), visitBtn = $(".visit");
-const views = { 1: $(".v-floors"), 2: $(".v-units"), 3: $(".v-visit") };
-function showStep(n) {
-  Object.entries(views).forEach(([k, el]) => { el.hidden = +k !== n; });
-  document.querySelectorAll(".steps li").forEach((li) => { const k = +li.dataset.step; li.classList.toggle("on", k === n); li.classList.toggle("done", k < n); });
-  if (gsap && !reduce) gsap.fromTo(views[n], { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: .45, ease: "power3.out" });
-}
+// ---------------------------------------------------------------- interface: elevador → etiquetas na fachada → cartão com planta → Entrar
+const liftTrack = $(".lift-track"), liftN = $(".lift-n"), liftFree = $(".lift-free");
+const tagsBox = $(".tags"), sheet = $(".sheet"), enterBtn = $(".enter"), welcome = $(".welcome");
 const floorName = (f) => (f >= 13 ? `Penthouse ${f - 12}` : `Piso ${f}`);
 const unitName = (u) => (u.f >= 13 ? `PH${u.f - 12}` : u.id);
-for (let f = FLOORS; f >= 1; f--) {
-  const us = UNITS.filter((u) => u.f === f);
-  const free = us.filter((u) => u.st === "av").length;
-  const typs = [...new Set(us.map((u) => u.typ.split(" ")[0]))].join(" · ");
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "fl"; b.dataset.f = f; b.setAttribute("role", "option");
-  b.innerHTML = `<span class="n${f >= 13 ? " ph" : ""}">${f >= 13 ? "PH" + (f - 12) : f}</span>
-    <span class="t"><b>${floorName(f)}</b><small>${us.map((u) => `<i style="background:#${COLORS[u.st].getHexString()}"></i>`).join("")}</small></span>
-    <span class="free${free ? "" : " none"}">${free ? `${free} livre${free > 1 ? "s" : ""}` : "Esgotado"}</span>`;
-  b.setAttribute("aria-label", `${floorName(f)}: ${typs}. ${free} disponíveis`);
-  b.addEventListener("click", () => selectFloor(f));
-  floorList.appendChild(b);
-}
-$(".v-units .v-back").addEventListener("click", () => {
-  selFloor = null; selUnit = null; paintFloors(); showStep(1);
-  flyTo(new THREE.Vector3(mobile ? 100 : 82, mobile ? 50 : 36, mobile ? 145 : 128), EXT_TARGET.clone(), 1.4);
-});
-visitBtn.addEventListener("click", () => selUnit && selUnit.st !== "so" && enterUnit(selUnit));
+const STC = { av: "#34d399", re: "#f5b942", so: "#f0626a" };
+const freeOn = (f) => UNITS.filter((u) => u.f === f && u.st === "av").length;
 
-function selectFloor(f, fromModel) {
-  selFloor = f; selUnit = null;
-  floorList.querySelectorAll(".fl").forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.f === f)));
-  $(".u-floor-t").innerHTML = f >= 13 ? `Penthouse <span class="serif">${f - 12}</span>` : `Piso <span class="serif">${f}</span>`;
-  unitList.innerHTML = "";
+// elevador: um botão por piso, de cima para baixo; arrastar o dedo muda de piso
+for (let f = FLOORS; f >= 1; f--) {
+  const b = document.createElement("button");
+  const free = freeOn(f);
+  b.type = "button"; b.className = "lf" + (free ? "" : " none"); b.dataset.f = f; b.setAttribute("role", "option");
+  b.setAttribute("aria-label", `${floorName(f)}, ${free ? free + " disponíveis" : "esgotado"}`);
+  b.innerHTML = `<i class="free-dot"></i><span class="tick"></span><span class="num">${f >= 13 ? "PH" + (f - 12) : String(f).padStart(2, "0")}</span>`;
+  liftTrack.appendChild(b);
+}
+let liftDrag = false, lastDragF = null;
+const floorAt = (y) => { const el = document.elementFromPoint(liftTrack.getBoundingClientRect().left + 20, y)?.closest(".lf"); return el ? +el.dataset.f : null; };
+liftTrack.addEventListener("pointerdown", (e) => { liftDrag = true; liftTrack.setPointerCapture(e.pointerId); const f = floorAt(e.clientY); if (f) { lastDragF = f; selectFloor(f); } });
+liftTrack.addEventListener("pointermove", (e) => { if (!liftDrag) return; const f = floorAt(e.clientY); if (f && f !== lastDragF) { lastDragF = f; selectFloor(f, true); window.SFX?.play("tick"); } });
+const liftUp = () => { liftDrag = false; lastDragF = null; };
+liftTrack.addEventListener("pointerup", liftUp); liftTrack.addEventListener("pointercancel", liftUp);
+
+// etiquetas na fachada (posição 3D de cada apartamento → ecrã)
+let tags = [];
+function anchorOf(u) {
+  const y = yOf(u.f) + FH * 0.62;
+  if (u.f >= 13) return { p: new THREE.Vector3(0, y, D / 2 + 1), n: new THREE.Vector3(0, 0, 1) };
+  const [sx, sz] = Q[u.q[0]];
+  return { p: new THREE.Vector3(sx * W / 4, y, sz * (D / 2 + BAL)), n: new THREE.Vector3(0, 0, sz) };
+}
+function buildTags(f) {
+  tagsBox.innerHTML = ""; tags = [];
   UNITS.filter((u) => u.f === f).forEach((u) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "unit" + (u.st === "so" ? " sold" : ""); b.setAttribute("role", "option");
-    b.innerHTML = `<span class="u-id">${unitName(u)}</span><span class="u-t">${u.typ} · ${u.area} m²</span><span class="u-p">${u.st === "so" ? "—" : eur.format(u.price)}<small class="badge-${u.st}">● ${STATUS[u.st]}</small></span><span class="u-m">${u.view}</span>`;
-    b.addEventListener("click", () => selectUnit(u, b));
-    unitList.appendChild(b);
+    const el = document.createElement("button");
+    el.type = "button"; el.className = "tag" + (u.st === "so" ? " sold" : "");
+    el.innerHTML = `<i style="background:${STC[u.st]}"></i>${unitName(u)} · ${u.typ.split(" ")[0]} <small>${STATUS[u.st]}</small>`;
+    el.addEventListener("click", () => selectUnit(u));
+    tagsBox.appendChild(el);
+    tags.push({ u, el, ...anchorOf(u) });
   });
-  visitBtn.disabled = true; $(".visit-t").textContent = "Escolha uma fração";
-  showStep(2);
-  paintFloors();
+}
+const _v = new THREE.Vector3(), _c = new THREE.Vector3();
+function updateTags() {
+  if (mode !== "ext" || !tags.length) return;
+  for (const t of tags) {
+    _v.copy(t.p).project(camera);
+    _c.copy(camera.position).sub(t.p);
+    // só o lado do prédio virado para a câmara (com folga, para não piscar quando está de lado)
+    const facing = t.u.f >= 13 || _c.normalize().dot(t.n) > 0.18;
+    const off = _v.z > 1 || Math.abs(_v.x) > 1.05 || Math.abs(_v.y) > 1.05;
+    t.el.classList.toggle("hide", !facing || off);
+    t.el.classList.toggle("sel", t.u === selUnit);
+    t.x = ((_v.x + 1) / 2) * innerWidth; t.y = ((1 - _v.y) / 2) * innerHeight;
+  }
+  // etiquetas que se tocam: a mais distante sobe uma linha
+  const vis = tags.filter((t) => !t.el.classList.contains("hide")).sort((a, b) => a.x - b.x);
+  vis.forEach((t, i) => { t.dy = 0; for (let j = 0; j < i; j++) { const o = vis[j]; if (Math.abs(o.x - t.x) < (mobile ? 74 : 110) && Math.abs((o.y - o.dy) - (t.y - t.dy)) < 30) t.dy = o.dy + 32; } });
+  for (const t of tags) t.el.style.transform = `translate(${t.x}px, ${t.y - (t.dy || 0)}px) translate(-50%, calc(-100% - 10px))`;
+}
+
+// planta do piso em SVG: 4 apartamentos (ou o penthouse inteiro), varandas à frente e atrás
+function planSVG(f, sel) {
+  const us = UNITS.filter((u) => u.f === f);
+  const ph = f >= 13;
+  const cell = (x, y, w, h, u) => {
+    const on = u === sel;
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${on ? "rgba(227,192,141,.9)" : STC[u.st] + "33"}" stroke="${on ? "#e3c08d" : STC[u.st]}" stroke-width="${on ? 0.8 : 0.4}"/>
+      <text x="${x + w / 2}" y="${y + h / 2 + 1.6}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="4.2" fill="${on ? "#1a120b" : "#f4ecd8"}">${ph ? "PH" + (f - 12) : u.id}</text>
+      ${ph ? "" : `<line x1="${x + w * 0.55}" y1="${y + 1}" x2="${x + w * 0.55}" y2="${y + h - 1}" stroke="${on ? "#1a120b55" : "#f4ecd822"}" stroke-width=".3"/>`}</g>`;
+  };
+  let inner = "";
+  if (ph) inner = cell(4, 6, 52, 28, us[0]);
+  else {
+    const by = { 0: [4, 6], 1: [31, 6], 2: [4, 21], 3: [31, 21] };
+    us.forEach((u) => { const [x, y] = by[u.q[0]]; inner += cell(x, y, 25, 13, u); });
+  }
+  return `<svg viewBox="0 0 60 40" aria-hidden="true">
+    <rect x="2" y="2" width="56" height="3" rx="1" fill="#f4ecd810"/><rect x="2" y="35" width="56" height="3" rx="1" fill="#f4ecd810"/>
+    <text x="30" y="4.4" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="1.9" fill="#f4ecd866">VARANDA · FRENTE RIO</text>
+    ${inner}</svg>`;
+}
+
+function renderSheet() {
+  const f = selFloor, u = selUnit;
+  const us = UNITS.filter((x) => x.f === f);
+  const chips = $(".sh-chips"); chips.innerHTML = "";
+  us.forEach((x) => {
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "chip-u"; c.setAttribute("role", "tab"); c.setAttribute("aria-selected", String(x === u));
+    c.innerHTML = `<i style="background:${STC[x.st]}"></i>${unitName(x)}`;
+    c.addEventListener("click", () => selectUnit(x));
+    chips.appendChild(c);
+  });
+  $(".sh-plan").innerHTML = planSVG(f, u);
+  if (!u) {
+    const free = freeOn(f);
+    $(".sh-k").textContent = floorName(f);
+    $(".sh-t").innerHTML = `${free ? free : "Nenhum"} <span class="serif">disponíve${free === 1 ? "l" : "is"}</span>`;
+    $(".sh-d").textContent = "Toque numa etiqueta no edifício ou num apartamento acima.";
+    $(".sh-p").innerHTML = "";
+    enterBtn.disabled = true; enterBtn.querySelector("b").textContent = "Escolha";
+    return;
+  }
+  $(".sh-k").textContent = `${floorName(f)} · apartamento ${unitName(u)}`;
+  $(".sh-t").innerHTML = `${u.typ} <span class="serif">${u.area} m²</span>`;
+  $(".sh-d").textContent = u.view;
+  $(".sh-p").innerHTML = `${u.st === "so" ? "" : eur.format(u.price)}<small class="st-badge-${u.st}">${STATUS[u.st]}</small>`;
+  enterBtn.disabled = u.st === "so";
+  enterBtn.querySelector("b").textContent = u.st === "so" ? "Vendido" : "Entrar";
+  if (gsap && !reduce) gsap.fromTo(".sh-t, .sh-d, .sh-p", { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: .05, duration: .4, ease: "power3.out" });
+}
+enterBtn.addEventListener("click", () => selUnit && selUnit.st !== "so" && enterUnit(selUnit));
+
+function selectFloor(f, quick) {
+  if (selFloor === f && !quick) return;
+  selFloor = f; selUnit = null;
+  liftTrack.querySelectorAll(".lf").forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.f === f)));
+  liftN.textContent = f >= 13 ? "PH" + (f - 12) : String(f).padStart(2, "0");
+  const free = freeOn(f); liftFree.textContent = free ? `${free} livre${free > 1 ? "s" : ""}` : "Esgotado";
+  welcome.classList.add("gone");
+  sheet.hidden = false;
+  buildTags(f); renderSheet(); paintFloors();
   controls.autoRotate = false;
   const y = yOf(f) + FH / 2;
   const dir = camera.position.clone().sub(controls.target).setY(0).normalize();
-  const dist = mobile ? 128 : 82;
-  // no telemóvel o painel ocupa a metade de baixo: o andar fica na metade de cima
-  flyTo(new THREE.Vector3(dir.x * dist, y + (mobile ? 2 : 10), dir.z * dist), new THREE.Vector3(0, y - (mobile ? 17 : 0), 0), fromModel ? 1.1 : 1.5);
-  window.SFX?.play("select");
+  const dist = mobile ? 118 : 84;
+  // o piso fica um pouco acima do centro (o cartão ocupa a parte de baixo)
+  const side = mobile ? new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(7) : new THREE.Vector3();
+  flyTo(new THREE.Vector3(dir.x * dist, y + 6, dir.z * dist).add(side), new THREE.Vector3(0, y - (mobile ? 13 : 7), 0).add(side), quick ? 0.8 : 1.4);
+  if (!quick) window.SFX?.play("select");
 }
-function selectUnit(u, btn) {
+function selectUnit(u) {
   selUnit = u;
-  unitList.querySelectorAll(".unit").forEach((x) => x.classList.toggle("sel", x === btn));
-  visitBtn.disabled = u.st === "so";
-  $(".visit-t").textContent = u.st === "so" ? `${unitName(u)} já está vendida` : `Visitar o apartamento ${unitName(u)}`;
-  paintFloors();
-  // câmara vira-se para o lado da fração
-  const qi = u.q[0], [sx, sz] = Q[qi];
+  renderSheet(); paintFloors();
+  window.SFX?.play("click");
+  // a câmara vira-se para o lado do apartamento
+  const [sx, sz] = Q[u.q[0]];
   const y = yOf(u.f) + FH / 2;
   const angle = Math.atan2(sx * 0.9, sz);
-  const dist = mobile ? 120 : 74;
-  flyTo(new THREE.Vector3(Math.sin(angle) * dist, y + (mobile ? 2 : 8), Math.cos(angle) * dist), new THREE.Vector3(sx * 4, y - (mobile ? 16 : 0), sz * 3), 1.3);
+  const dist = mobile ? 110 : 76;
+  flyTo(new THREE.Vector3(Math.sin(angle) * dist, y + 6, Math.cos(angle) * dist), new THREE.Vector3(sx * 4, y - (mobile ? 12 : 6), sz * 3), 1.3);
 }
 
 // tocar no edifício
@@ -422,8 +501,7 @@ canvas.addEventListener("pointerup", (e) => {
   const { f, q } = hit.object.userData;
   if (f !== selFloor) selectFloor(f, true);
   const u = UNITS.find((x) => x.f === f && x.q.includes(q));
-  const btn = [...unitList.querySelectorAll(".unit")][UNITS.filter((x) => x.f === f).indexOf(u)];
-  if (u && btn) selectUnit(u, btn);
+  if (u) selectUnit(u);
 });
 
 // ================================================================ INTERIOR
@@ -527,7 +605,7 @@ function buildInterior() {
 
 // ---------------------------------------------------------------- modos
 let mode = "ext";
-const intPanel = $(".v-visit");
+const intPanel = $(".dock");
 const savedExt = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
 function lookFrom(v) {
   const pos = new THREE.Vector3(...v.pos), look = new THREE.Vector3(...v.look);
@@ -553,8 +631,7 @@ function enterUnit(u) {
   window.SFX?.play("enter");
   const label = u.f >= 13 ? `Penthouse ${u.f - 12}` : `Fração ${u.id}`;
   $(".unit-k").textContent = `${label} · piso ${u.f}`;
-  $(".unit-t").innerHTML = `${u.typ} · <span class="serif">${u.area} m²</span>`;
-  $(".unit-d").textContent = `${u.view}. ${u.st === "so" ? "" : eur.format(u.price) + " · "}${STATUS[u.st]}. Arraste para olhar à volta.`;
+  $(".unit-t").textContent = `${u.typ} · ${u.area} m² · ${u.view}`;
   // zoom até à fachada antes de entrar
   const [sx, sz] = Q[u.q[0]];
   const y = yOf(u.f) + FH / 2;
@@ -563,7 +640,7 @@ function enterUnit(u) {
     savedExt.pos.copy(camera.position); savedExt.target.copy(controls.target);
     buildInterior();
     mode = "int";
-    showStep(3);
+    sheet.hidden = true; $(".lift").hidden = true; tagsBox.hidden = true; intPanel.hidden = false;
     $(".step-lbl").textContent = "Interior";
     $(".h-txt").textContent = "Arraste para olhar à volta";
     $(".hint").style.opacity = "1";
@@ -578,9 +655,9 @@ function enterUnit(u) {
 function exitUnit() {
   fade(() => {
     mode = "ext";
-    showStep(2);
+    intPanel.hidden = true; sheet.hidden = false; $(".lift").hidden = false; tagsBox.hidden = false;
     $(".step-lbl").textContent = "Exterior";
-    $(".h-txt").textContent = "Arraste para girar · toque num andar";
+    $(".h-txt").textContent = "Arraste para girar · toque num apartamento";
     renderer.toneMappingExposure = 0.68;
     camera.fov = mobile ? 50 : 38; camera.updateProjectionMatrix();
     extCameraDefaults(); controls.autoRotate = false;
@@ -619,6 +696,7 @@ function loop() {
   if (!running) return;
   requestAnimationFrame(loop);
   controls.update();
+  updateTags();
   setScene(mode === "ext" ? ext : int);
   composer.render();
 }

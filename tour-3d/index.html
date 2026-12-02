@@ -27,46 +27,53 @@
   </header>
 
   <main>
-    <section class="panel" aria-label="Tour do edifício">
-      <ol class="steps" aria-label="Passos">
-        <li data-step="1" class="on"><b>1</b><span>Piso</span></li>
-        <li data-step="2"><b>2</b><span>Fração</span></li>
-        <li data-step="3"><b>3</b><span>Visita</span></li>
-      </ol>
+    <!-- elevador: escolher o piso -->
+    <nav class="lift" aria-label="Escolher o piso">
+      <span class="lift-k mono">Piso</span>
+      <div class="lift-now"><b class="lift-n">—</b><small class="lift-free">Escolha</small></div>
+      <div class="lift-track" role="listbox" aria-label="Pisos"></div>
+    </nav>
 
-      <!-- passo 1: pisos -->
-      <div class="view v-floors">
-        <div class="v-head">
-          <h1>Escolha o <span class="serif">piso</span></h1>
-          <p>Toque num piso aqui ou no próprio edifício.</p>
-        </div>
-        <div class="legend"><span><i class="st-av"></i>Disponível</span><span><i class="st-re"></i>Reservada</span><span><i class="st-so"></i>Vendida</span></div>
-        <div class="floor-list" role="listbox" aria-label="Pisos"></div>
-      </div>
+    <!-- etiquetas presas à fachada (uma por apartamento do piso escolhido) -->
+    <div class="tags" aria-hidden="false"></div>
 
-      <!-- passo 2: frações do piso -->
-      <div class="view v-units" hidden>
-        <button type="button" class="v-back">← Outros pisos</button>
-        <div class="v-head"><h1 class="u-floor-t">Piso <span class="serif">7</span></h1><p>Escolha a fração para ver os detalhes.</p></div>
-        <div class="unit-list" role="listbox" aria-label="Frações"></div>
-        <button type="button" class="btn btn-primary visit" disabled><span class="visit-t">Escolha uma fração</span><span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button>
-      </div>
+    <!-- boas-vindas -->
+    <div class="welcome">
+      <span class="mono">Miradouro Residences · Lisboa</span>
+      <h1>Escolha o seu <span class="serif">apartamento</span></h1>
+      <p>Use o elevador <span class="wl-arrow">→</span> para subir ou descer de piso, ou toque diretamente no edifício.</p>
+    </div>
 
-      <!-- passo 3: visita ao apartamento -->
-      <div class="view v-visit" hidden>
-        <button type="button" class="v-back int-exit">← Sair do apartamento</button>
-        <div class="v-head"><span class="mono unit-k">Fração</span><h1 class="unit-t">Visita</h1><p class="unit-d"></p></div>
-        <div class="rooms" role="tablist" aria-label="Divisões">
-          <button type="button" class="room" data-room="sala"><span class="r-ico">🛋️</span>Sala</button>
-          <button type="button" class="room" data-room="cozinha"><span class="r-ico">🍳</span>Cozinha</button>
-          <button type="button" class="room" data-room="quarto"><span class="r-ico">🛏️</span>Quarto</button>
-          <button type="button" class="room" data-room="varanda"><span class="r-ico">🌇</span>Varanda</button>
-        </div>
-        <a class="cta-small" href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20o%20tour%203D%20do%20seu%20portf%C3%B3lio." target="_blank" rel="noopener">Quero um tour assim para o meu imóvel →</a>
+    <!-- cartão do apartamento -->
+    <section class="sheet" aria-live="polite" hidden>
+      <div class="sh-plan" aria-hidden="true"></div>
+      <div class="sh-info">
+        <div class="sh-chips" role="tablist" aria-label="Apartamentos deste piso"></div>
+        <span class="sh-k mono"></span>
+        <h2 class="sh-t"></h2>
+        <p class="sh-d"></p>
+        <span class="sh-p"></span>
       </div>
+      <button type="button" class="enter" aria-label="Entrar no apartamento">
+        <svg class="enter-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg>
+        <span class="enter-in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><b>Entrar</b></span>
+      </button>
     </section>
 
-    <div class="hint mono" aria-hidden="true"><span class="h-ico">⟲</span> <span class="h-txt">Arraste para girar · toque num andar</span></div>
+    <!-- dentro do apartamento -->
+    <section class="dock" aria-label="Visita ao apartamento" hidden>
+      <div class="dock-head"><span class="mono unit-k"></span><b class="unit-t"></b></div>
+      <div class="dock-bar" role="tablist" aria-label="Divisões">
+        <button type="button" class="room" data-room="sala"><span class="r-ico">🛋️</span><span>Sala</span></button>
+        <button type="button" class="room" data-room="cozinha"><span class="r-ico">🍳</span><span>Cozinha</span></button>
+        <button type="button" class="room" data-room="quarto"><span class="r-ico">🛏️</span><span>Quarto</span></button>
+        <button type="button" class="room" data-room="varanda"><span class="r-ico">🌇</span><span>Varanda</span></button>
+        <button type="button" class="room exit int-exit"><span class="r-ico">✕</span><span>Sair</span></button>
+      </div>
+      <a class="cta-small" href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20o%20tour%203D%20do%20seu%20portf%C3%B3lio." target="_blank" rel="noopener">Quero um tour assim →</a>
+    </section>
+
+    <div class="hint mono" aria-hidden="true"><span class="h-ico">⟲</span> <span class="h-txt">Arraste para girar · toque num apartamento</span></div>
   </main>
 
   <footer class="demo-foot"><span class="demo-note">Projeto de demonstração criado por César Varanda. "Miradouro Residences" é uma marca fictícia; preços e disponibilidade são exemplos.</span></footer>
