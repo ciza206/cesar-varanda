@@ -16,32 +16,40 @@
   const hasGsap = !!window.gsap;
   if (!hasGsap) document.documentElement.classList.add("no-js");
 
-  // ---------- conteúdo: carrossel e índice ----------
-  const cfTrack = document.querySelector(".cf-track");
-  const index = document.querySelector(".skill-index");
-  const dotsBox = document.querySelector(".cf-dots");
-  SKILLS.forEach((s, i) => {
-    if (cfTrack) {
-      const card = document.createElement("div");
-      card.className = "cf-card" + (s.dark ? " dark" : "");
-      card.style.setProperty("--a", s.a); card.style.setProperty("--b", s.b);
-      card.innerHTML = `<a href="${s.href}" draggable="false" tabindex="-1" aria-hidden="true">
-        <span class="art ${s.art}"></span><span class="num">${s.n}</span><span class="holo"></span>
-        <span class="top"><span>${s.n} / 07</span><span>${s.tag}</span></span>
-        <span class="bot"><h3>${s.t} <span class="serif">${s.t2}</span></h3></span></a>`;
-      cfTrack.appendChild(card);
-    }
-    if (dotsBox) {
-      const d = document.createElement("button");
-      d.type = "button"; d.className = "cf-dot"; d.setAttribute("role", "tab"); d.setAttribute("aria-label", `${s.n}: ${s.t} ${s.t2}`);
-      d.innerHTML = "<i></i>"; dotsBox.appendChild(d);
-    }
-    if (index) {
-      const li = document.createElement("li");
-      li.style.setProperty("--c", s.a);
-      li.innerHTML = `<a href="${s.href}"><span class="si-n">${s.n}</span><span class="si-t">${s.t} ${s.t2}<small>${s.d}</small></span><span class="si-arr">${ARROW}</span></a>`;
-      index.appendChild(li);
-    }
+  // ---------- conteúdo: uma cena por habilidade ----------
+  const PREVIEW = {
+    "art-video": `<div class="pv-video"><div class="shot"></div><div class="tl"><div><b style="flex:2"></b><b style="flex:3"></b><b style="flex:1.5"></b><b style="flex:2.5"></b></div><div><b style="flex:1"></b><b style="flex:4"></b><b style="flex:2"></b></div><div><b style="flex:6"></b><b style="flex:2"></b></div></div><i class="head"></i></div>`,
+    "art-home": `<div class="pv-home"><div class="before"><i><span class="lbl">ANTES</span></i><i></i><i></i></div><div class="after"><span class="lbl">DEPOIS</span></div></div>`,
+    "art-web": `<div class="pv-web"><div class="page">${'<div class="blk">Café Varanda</div><div class="blk">Alfama</div><div class="blk">Terraço · Lisboa</div>'.repeat(2)}</div></div>`,
+    "art-app": `<div class="pv-app"><div class="phone"><b></b><i></i><i></i><i></i><i></i><u></u></div></div>`,
+    "art-ai": `<div class="pv-ai"><div class="desk" style="left:8%;top:16%"><span>PESQUISA</span></div><div class="desk" style="left:40%;top:16%"><span>VÍDEO</span></div><div class="desk" style="left:72%;top:16%;width:20%"><span>VENDAS</span></div><div class="desk" style="left:24%;top:56%"><span>SITES</span></div><div class="desk" style="left:58%;top:56%"><span>FAZ-TUDO</span></div><i class="bot" style="left:20%;top:40%"></i><i class="bot" style="left:52%;top:42%"></i><i class="bot" style="left:70%;top:78%"></i><span class="status">● 3 agentes a trabalhar · modo demonstração</span></div>`,
+    "art-3d": `<div class="pv-3d"><div class="tower"><i class="face"></i><i class="face"></i><i class="face"></i><i class="face"></i></div><span class="tag">7.º andar · disponível</span></div>`,
+    "art-sell": `<div class="pv-sell"><div class="step"><em>01</em>Ouvir</div><div class="step"><em>02</em>Entender a necessidade</div><div class="step"><em>03</em>Propor valor</div><div class="step"><em>04</em>Fechar</div></div>`,
+  };
+  const DOMAIN = { "art-video": "showreel · césar varanda", "art-home": "antes → depois", "art-web": "cafevaranda.pt (demo)", "art-app": "app da igreja (demo)", "art-ai": "escritório de agentes (demo)", "art-3d": "miradouro residences (demo)", "art-sell": "comunicação · negociação · fecho" };
+  const scenesBox = document.querySelector(".scenes");
+  SKILLS.forEach((s) => {
+    if (!scenesBox) return;
+    const sc = document.createElement("section");
+    sc.className = "scene";
+    sc.innerHTML = `<div class="scene-card${s.dark ? " dark" : ""}" style="--a:${s.a};--b:${s.b}">
+      <div class="sc-copy">
+        <div class="sc-top"><span>${s.n} / 07</span><span class="pill">${s.tag}</span></div>
+        <div>
+          <div class="sc-num" aria-hidden="true">${s.n}</div>
+          <h3 class="sc-title">${s.t} <span class="serif">${s.t2}</span></h3>
+          <p class="sc-desc">${s.d}</p>
+          <a class="sc-enter" href="${s.href}" data-i="${s.n}">Entrar na demonstração <span class="arr">${ARROW}</span></a>
+        </div>
+      </div>
+      <a class="sc-win" href="${s.href}" aria-label="Abrir a demonstração: ${s.t} ${s.t2}" tabindex="-1">
+        <div class="bar"><i></i><i></i><i></i><span>${DOMAIN[s.art]}</span></div>
+        <div class="view">${PREVIEW[s.art]}</div>
+        <span class="hint">Toque para entrar</span>
+      </a>
+      <div class="scene-shade"></div>
+    </div>`;
+    scenesBox.appendChild(sc);
   });
 
   // ---------- aviso rápido e copiar e-mail ----------
@@ -53,18 +61,32 @@
     try { await navigator.clipboard.writeText(mail); toast("E-mail copiado ✓"); } catch { location.href = "mailto:" + mail; }
   }));
 
-  // ---------- transição de página para as demonstrações ----------
-  const veil = document.createElement("div");
-  veil.className = "veil";
-  veil.innerHTML = '<span class="mono">A abrir demonstração</span>';
-  Object.assign(veil.style, { position: "fixed", inset: "0", zIndex: "98", background: "#ff6a3d", color: "#0a0a0b", display: "grid", placeItems: "center", transform: "translateY(100%)", pointerEvents: "none" });
-  document.body.appendChild(veil);
-  function go(href) {
-    if (!hasGsap || reduce) { location.href = href; return; }
-    gsap.to(veil, { y: 0, duration: .7, ease: "expo.inOut", onComplete: () => { location.href = href; } });
+  // ---------- transição de entrada: a janela cresce até encher o ecrã ----------
+  function go(href, fromEl) {
+    const sk = SKILLS.find((k) => k.href === href) || SKILLS[0];
+    try { sessionStorage.setItem("cv-enter", JSON.stringify({ a: sk.a, b: sk.b, dark: !!sk.dark, t: sk.t, t2: sk.t2, n: sk.n })); } catch { /* ok */ }
+    if (!window.gsap || reduce) { location.href = href; return; }
+    const r = (fromEl || document.body).getBoundingClientRect();
+    const layer = document.createElement("div");
+    layer.className = "zoom-layer" + (sk.dark ? " dark" : "");
+    layer.style.background = `radial-gradient(120% 90% at 80% 10%, ${sk.b}, transparent 60%), linear-gradient(140deg, ${sk.a}, ${sk.b})`;
+    layer.innerHTML = `<div class="zl-txt"><span class="zl-k">A entrar · ${sk.n} / 07</span><span class="zl-t">${sk.t} <span class="serif">${sk.t2}</span></span></div>`;
+    Object.assign(layer.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: "22px" });
+    document.body.appendChild(layer);
+    lenis?.stop();
+    gsap.timeline({ onComplete: () => { location.href = href; } })
+      .to(layer, { left: 0, top: 0, width: innerWidth, height: innerHeight, borderRadius: 0, duration: .95, ease: "expo.inOut" })
+      .fromTo(layer.querySelector(".zl-txt"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: "power3.out" }, "-=.35")
+      .to({}, { duration: .25 });
   }
-  addEventListener("pageshow", () => { if (hasGsap) gsap.set(veil, { y: "100%" }); });
-  document.querySelectorAll(".skill-index a").forEach((a) => a.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(a.getAttribute("href")); }));
+  // voltar do histórico: tira a camada que tinha ficado
+  addEventListener("pageshow", (e) => { if (e.persisted) { document.querySelectorAll(".zoom-layer").forEach((x) => x.remove()); lenis?.start(); } });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".sc-enter, .sc-win");
+    if (!a || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    go(a.getAttribute("href"), a.closest(".scene-card").querySelector(".sc-win"));
+  });
 
   if (!hasGsap) { document.body.classList.remove("is-loading"); document.querySelector(".loader")?.remove(); return; }
   gsap.registerPlugin(ScrollTrigger);
@@ -196,119 +218,22 @@
   const nav = document.querySelector(".nav");
   ScrollTrigger.create({ start: 80, end: "max", onUpdate: (self) => { nav.classList.toggle("scrolled", self.scroll() > 80); nav.classList.toggle("hide", self.direction === 1 && self.scroll() > 600); } });
 
-  // ---------- carrossel das habilidades (coverflow) ----------
-  const scene = document.querySelector(".cf-scene");
-  const cf = document.querySelector(".cf");
-  const cards = [...document.querySelectorAll(".cf-card")];
-  if (scene && cf && cards.length) {
-    const N = cards.length;
-    const titleEl = scene.querySelector(".cf-title"), descEl = scene.querySelector(".cf-desc");
-    const nEl = scene.querySelector(".cf-n"), tagEl = scene.querySelector(".cf-tag");
-    const openBtn = scene.querySelector(".cf-open"), bigNum = scene.querySelector(".cf-bignum");
-    const dots = [...scene.querySelectorAll(".cf-dot")];
-    const AUTOPLAY = 4.2;
-    let pos = 0;          // posição contínua (fração = arrastando)
-    let active = -1;
-    const st = { drag: false, x0: 0, p0: 0, moved: 0 };
-    const wrapIdx = (i) => ((i % N) + N) % N;
-    const rel = (i) => { let d = i - pos; d = ((d % N) + N) % N; if (d > N / 2) d -= N; return d; }; // -N/2..N/2
-
-    function layout() {
-      const narrow = innerWidth < 760;
-      const gap = narrow ? .62 : .78; // distância entre cartões em "larguras de cartão"
-      cards.forEach((c, i) => {
-        const d = rel(i), ad = Math.abs(d);
-        const w = c.offsetWidth;
-        const x = d * w * gap * (1 - Math.min(ad, 3) * .06);
-        const rot = gsap.utils.clamp(-55, 55, -d * 38);
-        const z = -ad * (narrow ? 160 : 220);
-        const sc = 1 - Math.min(ad, 3) * .08;
-        c.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${rot}deg) scale(${sc})`;
-        c.style.opacity = String(ad > 2.6 ? 0 : 1 - Math.max(0, ad - 1) * .45);
-        c.style.zIndex = String(100 - Math.round(ad * 10));
-        c.style.filter = ad < .5 ? "none" : `brightness(${1 - Math.min(ad, 2) * .28}) saturate(${1 - Math.min(ad, 2) * .15})`;
-        c.querySelector(".holo").style.setProperty("--hp", `${30 + d * 40}%`);
-        c.style.pointerEvents = ad > 2.6 ? "none" : "auto";
-      });
-    }
-
-    // texto do cartão ativo entra palavra a palavra
-    function setInfo(i) {
-      const s = SKILLS[i];
-      scene.style.setProperty("--c1", s.a); scene.style.setProperty("--c2", s.b);
-      nEl.textContent = s.n; tagEl.textContent = s.tag; bigNum.textContent = s.n;
-      titleEl.innerHTML = `${s.t} <span class="serif">${s.t2}</span>`;
-      descEl.textContent = s.d;
-      openBtn.setAttribute("href", s.href);
-      openBtn.style.color = s.dark ? "#0a0a0b" : "#0a0a0b";
-      dots.forEach((d, k) => { d.setAttribute("aria-selected", String(k === i)); d.classList.toggle("done", k < i); gsap.set(d.querySelector("i"), { scaleX: k < i ? 1 : 0 }); });
-      if (!reduce) {
-        const words = splitWords(titleEl);
-        gsap.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: .9, stagger: .05, ease: "expo.out" });
-        gsap.fromTo(descEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .7, delay: .15, ease: "power3.out" });
-        gsap.fromTo(bigNum, { yPercent: 12, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: "expo.out" });
-      }
-    }
-
-    // passa sozinho; a barrinha do ponto ativo enche
-    let auto = null, inView = false, paused = false, posTw = null;
-    function startAuto() {
-      auto?.kill();
-      if (reduce || !inView || paused) return;
-      const bar = dots[active]?.querySelector("i");
-      auto = gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: AUTOPLAY, ease: "none", onComplete: () => goTo(active + 1) });
-    }
-    function goTo(i, instant) {
-      const target = Math.round(pos + rel(wrapIdx(i))); // caminho mais curto até ao cartão
-      const idx = wrapIdx(i);
-      if (idx !== active) { active = idx; setInfo(idx); }
-      posTw?.kill();
-      const o = { v: pos };
-      posTw = gsap.to(o, { v: target, duration: instant || reduce ? 0 : 1.1, ease: "expo.out", onUpdate: () => { pos = o.v; layout(); } });
-      startAuto();
-    }
-
-    scene.querySelector(".cf-next").addEventListener("click", () => goTo(active + 1));
-    scene.querySelector(".cf-prev").addEventListener("click", () => goTo(active - 1));
-    dots.forEach((d, k) => d.addEventListener("click", () => goTo(k)));
-    openBtn.addEventListener("click", (e) => { e.preventDefault(); go(openBtn.getAttribute("href")); });
-    cf.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") goTo(active + 1); if (e.key === "ArrowLeft") goTo(active - 1); });
-    cf.tabIndex = 0;
-
-    // arrastar / deslizar com o dedo
-    cf.addEventListener("pointerdown", (e) => { st.drag = true; st.x0 = e.clientX; st.p0 = pos; st.moved = 0; cf.classList.add("dragging"); auto?.pause(); posTw?.kill(); });
-    addEventListener("pointermove", (e) => {
-      if (!st.drag) return;
-      const dx = e.clientX - st.x0; st.moved = Math.max(st.moved, Math.abs(dx));
-      pos = st.p0 - dx / (cards[0].offsetWidth * .8); layout();
-      const near = wrapIdx(Math.round(pos)); if (near !== active) { active = near; setInfo(near); }
-    });
-    addEventListener("pointerup", () => {
-      if (!st.drag) return; st.drag = false; cf.classList.remove("dragging");
-      const dx = pos - st.p0; // um "empurrão" curto também passa de cartão
-      const goal = Math.abs(dx) > .15 && Math.abs(dx) < .5 ? Math.round(st.p0) + Math.sign(dx) : Math.round(pos);
-      goTo(goal);
-    });
-    // toque num cartão: o do meio abre, os do lado vêm para o meio
-    cf.addEventListener("click", (e) => {
-      const card = e.target.closest(".cf-card"); e.preventDefault();
-      if (!card || st.moved > 8) return;
-      const i = cards.indexOf(card);
-      if (i === active) go(SKILLS[i].href); else goTo(i);
-    }, true);
-    cards.forEach((c) => c.addEventListener("pointermove", (e) => {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
-      c.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
-    }));
-    scene.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { paused = true; auto?.pause(); } });
-    scene.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { paused = false; auto ? auto.resume() : startAuto(); } });
-    ScrollTrigger.create({ trigger: scene, start: "top 70%", end: "bottom 20%", onToggle: (self) => { inView = self.isActive; if (inView) { auto ? auto.resume() : startAuto(); } else auto?.pause(); } });
-    addEventListener("resize", layout);
-    goTo(0, true);
-    // entrada: os cartões abrem em leque
-    if (!reduce) gsap.from(cards, { opacity: 0, y: 120, rotateZ: (i) => (i - 3) * 4, duration: 1.3, stagger: .06, ease: "expo.out", scrollTrigger: { trigger: cf, start: "top 85%" } });
-  }
+  // ---------- cenas: a seguinte sobe por cima, a anterior afunda e escurece ----------
+  const scenes = gsap.utils.toArray(".scene");
+  gsap.set(".scene-card", { transformPerspective: 1400 });
+  scenes.forEach((sc, i) => {
+    const card = sc.querySelector(".scene-card");
+    // título e texto entram quando a cena chega
+    const words = splitWords(sc.querySelector(".sc-title"));
+    gsap.from(words, { yPercent: 115, duration: 1.1, stagger: .05, ease: "expo.out", scrollTrigger: { trigger: sc, start: "top 60%" } });
+    gsap.from(sc.querySelectorAll(".sc-desc, .sc-enter, .sc-top"), { y: 24, opacity: 0, duration: .9, stagger: .08, ease: "power3.out", scrollTrigger: { trigger: sc, start: "top 55%" } });
+    gsap.from(sc.querySelector(".sc-win"), { y: 80, rotateX: 18, opacity: 0, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: sc, start: "top 65%" } });
+    gsap.from(sc.querySelector(".sc-num"), { xPercent: -30, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: sc, start: "top 60%" } });
+    if (i === scenes.length - 1 || reduce) return;
+    // enquanto a próxima sobe, esta encolhe, inclina e escurece
+    gsap.to(card, { scale: .9, rotateX: 4, yPercent: -2, ease: "none", scrollTrigger: { trigger: scenes[i + 1], start: "top bottom", end: "top top", scrub: true } });
+    gsap.to(sc.querySelector(".scene-shade"), { opacity: .55, ease: "none", scrollTrigger: { trigger: scenes[i + 1], start: "top bottom", end: "top top", scrub: true } });
+  });
 
   // ---------- cursor e botões magnéticos (só computador) ----------
   if (fine && !reduce) {
@@ -321,10 +246,10 @@
     addEventListener("pointermove", (e) => { if (!shown) { shown = true; gsap.set(cur, { x: e.clientX, y: e.clientY }); gsap.to(cur, { opacity: 1, duration: .3 }); } xTo(e.clientX); yTo(e.clientY); });
     document.addEventListener("pointerleave", () => { shown = false; gsap.to(cur, { opacity: 0, duration: .2 }); });
     document.addEventListener("pointerover", (e) => {
-      const onCard = e.target.closest(".cf-card");
-      const card = onCard || e.target.closest(".cf");
+      const onCard = e.target.closest(".sc-win");
+      const card = onCard;
       cur.classList.toggle("on-card", !!onCard);
-      lbl.textContent = onCard ? (cards.indexOf(onCard) === active ? "Abrir" : "Ver") : "";
+      lbl.textContent = onCard ? "Entrar" : "";
       cur.classList.toggle("on-link", !card && !!e.target.closest("a, button"));
     });
     document.querySelectorAll("[data-magnetic]").forEach((el) => {
