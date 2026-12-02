@@ -38,6 +38,7 @@
     }
     if (index) {
       const li = document.createElement("li");
+      li.style.setProperty("--c", s.a);
       li.innerHTML = `<a href="${s.href}"><span class="si-n">${s.n}</span><span class="si-t">${s.t} ${s.t2}<small>${s.d}</small></span><span class="si-arr">${ARROW}</span></a>`;
       index.appendChild(li);
     }
