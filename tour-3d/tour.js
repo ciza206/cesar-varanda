@@ -18,8 +18,16 @@ const $ = (s) => document.querySelector(s);
 const gsap = window.gsap;
 const mobile = matchMedia("(max-width: 860px)").matches || matchMedia("(pointer: coarse)").matches;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const bootBar = $(".boot-bar i");
-const setBoot = (p) => { bootBar.style.width = `${Math.round(p * 100)}%`; };
+// ecrã de carregamento com progresso real (ficheiros descarregados + shaders compilados)
+const bootBar = $(".boot-bar i"), bootPc = $(".boot-pc"), bootStep = $(".boot-step");
+const bootShown = { v: 0 }; let bootTarget = 0;
+function setBoot(p, step) {
+  bootTarget = Math.max(bootTarget, Math.min(1, p));
+  if (step) bootStep.textContent = step;
+  const paint = () => { bootBar.style.transform = `scaleX(${bootShown.v})`; bootPc.textContent = `${Math.round(bootShown.v * 100)}%`; };
+  if (!gsap || reduce) { bootShown.v = bootTarget; paint(); return; }
+  gsap.to(bootShown, { v: bootTarget, duration: 0.6, ease: "power3.out", overwrite: true, onUpdate: paint });
+}
 
 // ---------------------------------------------------------------- dados (fictícios)
 const FLOORS = 14, LOBBY = 6.2, FH = 3.45, W = 30, D = 19, BAL = 2.4;
@@ -58,6 +66,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.68;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = true;
 const pmrem = new THREE.PMREMGenerator(renderer);
 
 const camera = new THREE.PerspectiveCamera(mobile ? 50 : 38, innerWidth / innerHeight, 2, 5000); // near 2 m: evita tremuras no chão (z-fighting)
@@ -81,8 +90,8 @@ const envMap = pmrem.fromScene(envScene, 0.02).texture;
 
 // ---------------------------------------------------------------- texturas reais (tex/)
 const manager = new THREE.LoadingManager();
-const texReady = new Promise((r) => { manager.onLoad = r; setTimeout(r, 12000); });
-manager.onProgress = (_u, done, total) => setBoot(0.55 + 0.3 * (done / total));
+const texReady = new Promise((r) => { manager.onLoad = r; setTimeout(r, 90000); });
+manager.onProgress = (url, done, total) => setBoot(0.04 + 0.82 * (done / total), /models\//.test(url) ? "A mobilar o apartamento" : "A carregar texturas");
 const loader = new THREE.TextureLoader(manager);
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 function T(name, rx = 1, ry = rx) {
@@ -208,7 +217,7 @@ ext.fog = new THREE.FogExp2(0xcf9a86, 0.0026);
 const sun = new THREE.DirectionalLight(0xffcf9e, 3.2);
 sun.position.copy(sunDir).multiplyScalar(160);
 sun.castShadow = true;
-sun.shadow.mapSize.set(mobile ? 1024 : 4096, mobile ? 1024 : 4096);
+sun.shadow.mapSize.set(mobile ? 2048 : 4096, mobile ? 2048 : 4096);
 Object.assign(sun.shadow.camera, { left: -62, right: 62, top: 72, bottom: -36, near: 20, far: 380 });
 sun.shadow.radius = 3;
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
@@ -384,7 +393,6 @@ const roofPool = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 4), M.pool); roof
 for (let i = 0; i < 9; i++) box(0.25, 0.25, 8, M.bronze, 3 + i * 1.1, roofY + 3, -1, building);
 box(0.3, 3, 0.3, M.bronze, 3, roofY + 1.5, -5, building); box(0.3, 3, 0.3, M.bronze, 12, roofY + 1.5, -5, building);
 box(0.3, 3, 0.3, M.bronze, 3, roofY + 1.5, 3, building); box(0.3, 3, 0.3, M.bronze, 12, roofY + 1.5, 3, building);
-setBoot(0.55);
 
 // ---------------------------------------------------------------- destaque de pisos e frações
 const COLORS = { av: new THREE.Color(0x34d399), re: new THREE.Color(0xf5b942), so: new THREE.Color(0xf0626a) };
@@ -429,58 +437,103 @@ const unitName = (u) => (u.f >= 13 ? `PH${u.f - 12}` : u.id);
 const STC = { av: "#34d399", re: "#f5b942", so: "#f0626a" };
 const freeOn = (f) => UNITS.filter((u) => u.f === f && u.st === "av").length;
 
-// elevador: um botão por piso, de cima para baixo; arrastar o dedo muda de piso
-for (let f = FLOORS; f >= 1; f--) {
+// elevador: um botão por piso (computador: de cima para baixo; telemóvel: barra deslizante do 1 ao PH2)
+const floorShort = (f) => (f >= 13 ? "PH" + (f - 12) : String(f).padStart(2, "0"));
+const floorOrder = mobile ? [...Array(FLOORS)].map((_, i) => i + 1) : [...Array(FLOORS)].map((_, i) => FLOORS - i);
+for (const f of floorOrder) {
   const b = document.createElement("button");
   const free = freeOn(f);
-  b.type = "button"; b.className = "lf" + (free ? "" : " none"); b.dataset.f = f; b.setAttribute("role", "option");
-  b.setAttribute("aria-label", `${floorName(f)}, ${free ? free + " disponíveis" : "esgotado"}`);
-  b.innerHTML = `<i class="free-dot"></i><span class="tick"></span><span class="num">${f >= 13 ? "PH" + (f - 12) : String(f).padStart(2, "0")}</span>`;
+  b.type = "button"; b.className = "lf" + (free ? "" : " none"); b.dataset.f = f; b.setAttribute("role", "option"); b.setAttribute("aria-selected", "false");
+  b.setAttribute("aria-label", `${floorName(f)}, ${free ? free + (free > 1 ? " disponíveis" : " disponível") : "esgotado"}`);
+  b.innerHTML = `<span class="num">${floorShort(f)}</span><span class="lbl">${f >= 13 ? "Penthouse" : "Piso " + f}</span><span class="cnt"><i></i>${free}</span>`;
+  b.addEventListener("click", () => selectFloor(f));
   liftTrack.appendChild(b);
 }
-let liftDrag = false, lastDragF = null;
-const floorAt = (y) => { const el = document.elementFromPoint(liftTrack.getBoundingClientRect().left + 20, y)?.closest(".lf"); return el ? +el.dataset.f : null; };
-liftTrack.addEventListener("pointerdown", (e) => { liftDrag = true; liftTrack.setPointerCapture(e.pointerId); const f = floorAt(e.clientY); if (f) { lastDragF = f; selectFloor(f); } });
-liftTrack.addEventListener("pointermove", (e) => { if (!liftDrag) return; const f = floorAt(e.clientY); if (f && f !== lastDragF) { lastDragF = f; selectFloor(f, true); window.SFX?.play("tick"); } });
-const liftUp = () => { liftDrag = false; lastDragF = null; };
-liftTrack.addEventListener("pointerup", liftUp); liftTrack.addEventListener("pointercancel", liftUp);
+// teclado: setas mudam de piso
+liftTrack.addEventListener("keydown", (e) => {
+  const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+  if (!d) return; e.preventDefault();
+  const f = Math.min(FLOORS, Math.max(1, (selFloor || 0) + d)); selectFloor(f);
+  liftTrack.querySelector(`[data-f="${f}"]`)?.focus();
+});
+function centerRail(f, smooth = true) {
+  const b = liftTrack.querySelector(`[data-f="${f}"]`); if (!b) return;
+  const tr = liftTrack.getBoundingClientRect(), br = b.getBoundingClientRect();
+  const key = mobile ? "scrollLeft" : "scrollTop";
+  const max = mobile ? liftTrack.scrollWidth - liftTrack.clientWidth : liftTrack.scrollHeight - liftTrack.clientHeight;
+  const to = Math.max(0, Math.min(max, liftTrack[key] + (mobile ? br.left + br.width / 2 - (tr.left + tr.width / 2) : br.top + br.height / 2 - (tr.top + tr.height / 2))));
+  gsap?.killTweensOf(liftTrack);
+  if (!smooth || reduce || !gsap) { liftTrack[key] = to; return; }
+  gsap.to(liftTrack, { [key]: to, duration: 0.8, ease: "power3.out" });
+}
 
-// etiquetas na fachada (posição 3D de cada apartamento → ecrã)
+// etiquetas na fachada: posição 3D → ecrã, suavizada; escondidas quando o prédio as tapa ou quando se sobrepõem
 let tags = [];
+const coreBox = new THREE.Box3(new THREE.Vector3(-W / 2 + 0.6, 0, -D / 2 + 0.6), new THREE.Vector3(W / 2 - 0.6, yOf(FLOORS) + FH, D / 2 - 0.6));
+// cada apartamento tem duas fachadas (frente/trás e lado): a etiqueta vai para a que está mais virada para a câmara
 function anchorOf(u) {
-  const y = yOf(u.f) + FH * 0.62;
-  if (u.f >= 13) return { p: new THREE.Vector3(0, y, D / 2 + 1), n: new THREE.Vector3(0, 0, 1) };
+  const y = yOf(u.f) + FH * 0.66;
+  if (u.f >= 13) return { p: new THREE.Vector3(0, y, 0), ph: true, cands: [] };
   const [sx, sz] = Q[u.q[0]];
-  return { p: new THREE.Vector3(sx * W / 4, y, sz * (D / 2 + BAL)), n: new THREE.Vector3(0, 0, sz) };
+  return { p: new THREE.Vector3(), ph: false, cands: [
+    { p: new THREE.Vector3(sx * W / 4, y, sz * (D / 2 + 0.25)), n: new THREE.Vector3(0, 0, sz) },
+    { p: new THREE.Vector3(sx * (W / 2 + 0.25), y, sz * D / 4), n: new THREE.Vector3(sx, 0, 0) },
+  ], face: -1 };
+}
+const _cd = new THREE.Vector3();
+function pickFace(t) {
+  let best = -1, bestDot = -Infinity;
+  t.cands.forEach((c, i) => { const d = _cd.copy(camera.position).sub(c.p).normalize().dot(c.n) + (i === t.face ? 0.15 : 0); if (d > bestDot) { bestDot = d; best = i; } });
+  if (best !== t.face) { t.face = best; t.p.copy(t.cands[best].p); t.sx = null; }
 }
 function buildTags(f) {
   tagsBox.innerHTML = ""; tags = [];
   UNITS.filter((u) => u.f === f).forEach((u) => {
     const el = document.createElement("button");
     el.type = "button"; el.className = "tag" + (u.st === "so" ? " sold" : "");
-    el.innerHTML = `<i style="background:${STC[u.st]}"></i>${unitName(u)} · ${u.typ.split(" ")[0]} <small>${STATUS[u.st]}</small>`;
+    el.setAttribute("aria-label", `Apartamento ${unitName(u)}, ${u.typ}, ${STATUS[u.st]}`);
+    el.innerHTML = `<i style="background:${STC[u.st]}"></i><b>${unitName(u)}<span class="ty"> · ${u.typ.split(" ")[0]}</span></b><small>${STATUS[u.st]}</small>`;
     el.addEventListener("click", () => selectUnit(u));
     tagsBox.appendChild(el);
-    tags.push({ u, el, ...anchorOf(u) });
+    tags.push({ u, el, ...anchorOf(u), sx: null, sy: null, w: 0, h: 44, vis: false });
   });
+  requestAnimationFrame(() => tags.forEach((t) => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; }));
 }
-const _v = new THREE.Vector3(), _c = new THREE.Vector3();
+const _v = new THREE.Vector3(), _ray = new THREE.Ray(), _hit = new THREE.Vector3();
+let tagsMoving = false;
 function updateTags() {
+  tagsMoving = false;
   if (mode !== "ext" || !tags.length) return;
+  const safeTop = 64, safeBottom = mobile ? innerHeight - (document.querySelector(".picker")?.offsetHeight || 0) - 20 : innerHeight - 20;
   for (const t of tags) {
+    if (!t.ph) pickFace(t);
     _v.copy(t.p).project(camera);
-    _c.copy(camera.position).sub(t.p);
-    // só o lado do prédio virado para a câmara (com folga, para não piscar quando está de lado)
-    const facing = t.u.f >= 13 || _c.normalize().dot(t.n) > 0.18;
-    const off = _v.z > 1 || Math.abs(_v.x) > 1.05 || Math.abs(_v.y) > 1.05;
-    t.el.classList.toggle("hide", !facing || off);
-    t.el.classList.toggle("sel", t.u === selUnit);
-    t.x = ((_v.x + 1) / 2) * innerWidth; t.y = ((1 - _v.y) / 2) * innerHeight;
+    let x = ((_v.x + 1) / 2) * innerWidth, y = ((1 - _v.y) / 2) * innerHeight - 14;
+    // o próprio edifício tapa a etiqueta? (raio da câmara até ao ponto contra o núcleo do prédio)
+    let hidden = false;
+    if (!t.ph) {
+      _ray.origin.copy(camera.position); _ray.direction.copy(t.p).sub(camera.position);
+      const dist = _ray.direction.length(); _ray.direction.normalize();
+      hidden = !!_ray.intersectBox(coreBox, _hit) && _hit.distanceTo(camera.position) < dist - 0.4;
+    }
+    if (_v.z > 1 || y < safeTop || y > safeBottom || x < 0 || x > innerWidth) hidden = true;
+    if (t.sx === null || (!t.vis && !t.el.classList.contains("on"))) { t.sx = x; t.sy = y; }
+    const k = 0.35; t.sx += (x - t.sx) * k; t.sy += (y - t.sy) * k;
+    if (Math.abs(x - t.sx) > 0.3 || Math.abs(y - t.sy) > 0.3) tagsMoving = true;
+    t.want = !hidden;
   }
-  // etiquetas que se tocam: a mais distante sobe uma linha
-  const vis = tags.filter((t) => !t.el.classList.contains("hide")).sort((a, b) => a.x - b.x);
-  vis.forEach((t, i) => { t.dy = 0; for (let j = 0; j < i; j++) { const o = vis[j]; if (Math.abs(o.x - t.x) < (mobile ? 74 : 110) && Math.abs((o.y - o.dy) - (t.y - t.dy)) < 30) t.dy = o.dy + 32; } });
-  for (const t of tags) t.el.style.transform = `translate(${t.x}px, ${t.y - (t.dy || 0)}px) translate(-50%, calc(-100% - 10px))`;
+  // prioridade: a selecionada, depois as disponíveis; esconde as que se sobrepõem
+  const order = [...tags].sort((a, b) => (b.u === selUnit) - (a.u === selUnit) || (a.u.st === "so") - (b.u.st === "so"));
+  const shown = [];
+  for (const t of order) {
+    let ok = t.want;
+    if (ok) for (const o of shown) if (Math.abs(o.sx - t.sx) < (o.w + t.w) / 2 + 6 && Math.abs(o.sy - t.sy) < (o.h + t.h) / 2 + 4) { ok = false; break; }
+    if (ok) shown.push(t);
+    if (ok !== t.vis) { t.vis = ok; t.el.classList.toggle("on", ok); }
+    t.el.classList.toggle("sel", t.u === selUnit);
+    // a etiqueta fica acima do ponto (seta fina a apontar para a fachada); arredondado ao píxel para não tremer
+    t.el.style.transform = `translate3d(${Math.round(t.sx - t.w / 2)}px, ${Math.round(t.sy - t.h - 10)}px, 0)`;
+  }
 }
 
 // planta do piso em SVG: 4 apartamentos (ou o penthouse inteiro), varandas à frente e atrás
@@ -489,9 +542,8 @@ function planSVG(f, sel) {
   const ph = f >= 13;
   const cell = (x, y, w, h, u) => {
     const on = u === sel;
-    return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${on ? "rgba(227,192,141,.9)" : STC[u.st] + "33"}" stroke="${on ? "#e3c08d" : STC[u.st]}" stroke-width="${on ? 0.8 : 0.4}"/>
-      <text x="${x + w / 2}" y="${y + h / 2 + 1.6}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="4.2" fill="${on ? "#1a120b" : "#f4ecd8"}">${ph ? "PH" + (f - 12) : u.id}</text>
-      ${ph ? "" : `<line x1="${x + w * 0.55}" y1="${y + 1}" x2="${x + w * 0.55}" y2="${y + h - 1}" stroke="${on ? "#1a120b55" : "#f4ecd822"}" stroke-width=".3"/>`}</g>`;
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${on ? "rgba(227,192,141,.92)" : STC[u.st] + "26"}" stroke="${on ? "#e3c08d" : STC[u.st] + "aa"}" stroke-width="${on ? 0.7 : 0.35}"/>
+      <text x="${x + w / 2}" y="${y + h / 2 + 1.5}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="4" fill="${on ? "#1a120b" : "#f4ecd8"}">${ph ? "PH" + (f - 12) : u.id}</text></g>`;
   };
   let inner = "";
   if (ph) inner = cell(4, 6, 52, 28, us[0]);
@@ -500,70 +552,98 @@ function planSVG(f, sel) {
     us.forEach((u) => { const [x, y] = by[u.q[0]]; inner += cell(x, y, 25, 13, u); });
   }
   return `<svg viewBox="0 0 60 40" aria-hidden="true">
-    <rect x="2" y="2" width="56" height="3" rx="1" fill="#f4ecd810"/><rect x="2" y="35" width="56" height="3" rx="1" fill="#f4ecd810"/>
-    <text x="30" y="4.4" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="1.9" fill="#f4ecd866">VARANDA · FRENTE RIO</text>
+    <rect x="2" y="1.6" width="56" height="3" rx="1" fill="#f4ecd80d"/><rect x="2" y="35.4" width="56" height="3" rx="1" fill="#f4ecd80d"/>
+    <text x="30" y="3.8" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="1.8" letter-spacing=".2" fill="#f4ecd866">FRENTE RIO</text>
     ${inner}</svg>`;
 }
 
-function renderSheet() {
+const picker = $(".picker");
+const EXT_HINT = mobile ? "Arraste para girar o edifício" : "Arraste para girar · toque num apartamento";
+$(".h-txt").textContent = EXT_HINT;
+function renderSheet(animate = true) {
   const f = selFloor, u = selUnit;
   const us = UNITS.filter((x) => x.f === f);
-  const chips = $(".sh-chips"); chips.innerHTML = "";
+  const box = $(".sh-units"); box.innerHTML = "";
   us.forEach((x) => {
     const c = document.createElement("button");
-    c.type = "button"; c.className = "chip-u"; c.setAttribute("role", "tab"); c.setAttribute("aria-selected", String(x === u));
-    c.innerHTML = `<i style="background:${STC[x.st]}"></i>${unitName(x)}`;
+    c.type = "button"; c.className = "un " + x.st; c.setAttribute("role", "tab"); c.setAttribute("aria-selected", String(x === u));
+    c.innerHTML = `<b><i style="background:${STC[x.st]}"></i>${unitName(x)}</b><small>${x.typ.split(" ")[0]} · ${x.area} m²</small>`;
     c.addEventListener("click", () => selectUnit(x));
-    chips.appendChild(c);
+    box.appendChild(c);
   });
   $(".sh-plan").innerHTML = planSVG(f, u);
+  const lbl = enterBtn.querySelector(".enter-l");
   if (!u) {
     const free = freeOn(f);
     $(".sh-k").textContent = floorName(f);
-    $(".sh-t").innerHTML = `${free ? free : "Nenhum"} <span class="serif">disponíve${free === 1 ? "l" : "is"}</span>`;
-    $(".sh-d").textContent = "Toque numa etiqueta no edifício ou num apartamento acima.";
+    $(".sh-t").innerHTML = free ? `${free} <span class="serif">disponíve${free === 1 ? "l" : "is"}</span>` : `Esgotado <span class="serif">neste piso</span>`;
     $(".sh-p").innerHTML = "";
-    enterBtn.disabled = true; enterBtn.querySelector("b").textContent = "Escolha";
-    return;
+    $(".sh-d").textContent = mobile ? "Escolha um apartamento acima ou no edifício." : "Escolha um apartamento acima ou toque numa etiqueta no edifício.";
+    enterBtn.disabled = true; lbl.textContent = "Escolha um apartamento";
+  } else {
+    $(".sh-k").textContent = `${floorName(f)} · apartamento ${unitName(u)}`;
+    $(".sh-t").innerHTML = `${u.typ} <span class="serif">${u.area} m²</span>`;
+    $(".sh-d").textContent = u.view;
+    $(".sh-p").innerHTML = `${u.st === "so" ? "" : eur.format(u.price)}<small class="st-badge-${u.st}">${STATUS[u.st]}</small>`;
+    enterBtn.disabled = u.st === "so";
+    lbl.textContent = u.st === "so" ? "Vendido · escolha outro" : "Entrar no apartamento";
   }
-  $(".sh-k").textContent = `${floorName(f)} · apartamento ${unitName(u)}`;
-  $(".sh-t").innerHTML = `${u.typ} <span class="serif">${u.area} m²</span>`;
-  $(".sh-d").textContent = u.view;
-  $(".sh-p").innerHTML = `${u.st === "so" ? "" : eur.format(u.price)}<small class="st-badge-${u.st}">${STATUS[u.st]}</small>`;
-  enterBtn.disabled = u.st === "so";
-  enterBtn.querySelector("b").textContent = u.st === "so" ? "Vendido" : "Entrar";
-  if (gsap && !reduce) gsap.fromTo(".sh-t, .sh-d, .sh-p", { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: .05, duration: .4, ease: "power3.out" });
+  if (animate && gsap && !reduce) gsap.fromTo(".sh-txt > *", { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: 0.04, duration: 0.55, ease: "power3.out", overwrite: true });
 }
 enterBtn.addEventListener("click", () => selUnit && selUnit.st !== "so" && enterUnit(selUnit));
 
-function selectFloor(f, quick) {
-  if (selFloor === f && !quick) return;
+// desliza o painel do telemóvel só com transform. (Um tween GSAP direto no painel faz o Chromium repor o scroll da barra de pisos; aqui escreve-se o transform à mão.)
+function slidePicker(from, to, dur, delay = 0) {
+  const o = { y: from };
+  picker.style.transform = `translate3d(0, ${from}px, 0)`;
+  gsap.to(o, { y: to, duration: dur, delay, ease: "expo.out", onUpdate: () => { picker.style.transform = `translate3d(0, ${o.y.toFixed(2)}px, 0)`; }, onComplete: () => { picker.style.transform = ""; } });
+}
+function showSheet() {
+  if (!sheet.hidden) return;
+  sheet.hidden = false;
+  if (gsap && !reduce) {
+    if (mobile) { // o painel cresce para cima: só transform (sem animar a altura)
+      const h = sheet.offsetHeight + 4;
+      slidePicker(h, 0, 0.8);
+      gsap.fromTo(sheet, { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.1, ease: "power2.out", clearProps: "opacity" });
+    } else gsap.fromTo(sheet, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out", clearProps: "opacity" });
+  }
+}
+function selectFloor(f) {
+  if (selFloor === f) return;
   selFloor = f; selUnit = null;
   liftTrack.querySelectorAll(".lf").forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.f === f)));
-  liftN.textContent = f >= 13 ? "PH" + (f - 12) : String(f).padStart(2, "0");
-  const free = freeOn(f); liftFree.textContent = free ? `${free} livre${free > 1 ? "s" : ""}` : "Esgotado";
+  liftN.textContent = floorShort(f);
+  const free = freeOn(f); liftFree.textContent = free ? `${free} livre${free > 1 ? "s" : ""}` : "Esgotado"; liftFree.classList.toggle("none", !free);
+  if (gsap && !reduce) gsap.fromTo(liftN, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out", overwrite: true });
+  centerRail(f);
   welcome.classList.add("gone");
-  sheet.hidden = false;
+  showSheet();
   buildTags(f); renderSheet(); paintFloors();
   controls.autoRotate = false;
+  frameFloor(f);
+  window.SFX?.play("select");
+}
+// câmara: o piso escolhido fica na zona livre do ecrã (acima do painel no telemóvel)
+function frameFloor(f, u) { const v = floorView(f, u); flyTo(v.pos, v.tgt, u ? 1.5 : 1.3); }
+function floorView(f, u) {
   const y = yOf(f) + FH / 2;
-  const dir = camera.position.clone().sub(controls.target).setY(0).normalize();
-  const dist = mobile ? 118 : 84;
-  // o piso fica um pouco acima do centro (o cartão ocupa a parte de baixo)
-  const side = mobile ? new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(7) : new THREE.Vector3();
-  flyTo(new THREE.Vector3(dir.x * dist, y + 6, dir.z * dist).add(side), new THREE.Vector3(0, y - (mobile ? 13 : 7), 0).add(side), quick ? 0.8 : 1.4);
-  if (!quick) window.SFX?.play("select");
+  let dir;
+  if (u) { const [sx, sz] = Q[u.q[0]]; const a = Math.atan2(sx * 0.9, sz); dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)); }
+  else dir = camera.position.clone().sub(controls.target).setY(0).normalize();
+  const dist = mobile ? 112 : 82;
+  const drop = mobile ? 15 : 7; // o alvo fica abaixo do piso → o piso sobe no ecrã
+  const pos = new THREE.Vector3(dir.x * dist, y + 8, dir.z * dist);
+  const tgt = new THREE.Vector3(u ? Q[u.q[0]][0] * 3 : 0, y - drop, u ? Q[u.q[0]][1] * 2 : 0);
+  return { pos, tgt };
 }
 function selectUnit(u) {
+  if (u.f !== selFloor) selectFloor(u.f);
+  if (selUnit === u) return;
   selUnit = u;
   renderSheet(); paintFloors();
   window.SFX?.play("click");
-  // a câmara vira-se para o lado do apartamento
-  const [sx, sz] = Q[u.q[0]];
-  const y = yOf(u.f) + FH / 2;
-  const angle = Math.atan2(sx * 0.9, sz);
-  const dist = mobile ? 110 : 76;
-  flyTo(new THREE.Vector3(Math.sin(angle) * dist, y + 6, Math.cos(angle) * dist), new THREE.Vector3(sx * 4, y - (mobile ? 12 : 6), sz * 3), 1.3);
+  frameFloor(u.f, u);
 }
 
 // tocar no edifício
@@ -577,7 +657,6 @@ canvas.addEventListener("pointerup", (e) => {
   const hit = ray.intersectObjects(pickables, false)[0];
   if (!hit) return;
   const { f, q } = hit.object.userData;
-  if (f !== selFloor) selectFloor(f, true);
   const u = UNITS.find((x) => x.f === f && x.q.includes(q));
   if (u) selectUnit(u);
 });
@@ -589,10 +668,10 @@ int.add(makeSky());
 if (window.__ENV) { /* já carregado */ }
 let interiorBuilt = false;
 const VIEWS = {
-  sala: { pos: [3.2, 1.6, -2.6], look: [-1.5, 1.1, 2.8] },
+  sala: { pos: [3.2, 1.6, 2.7], look: [-2.6, 0.8, -0.6] },
   cozinha: { pos: [-6.0, 1.62, 1.2], look: [-2.6, 0.95, -3.4] },
   quarto: { pos: [7.0, 1.6, 2.9], look: [8.6, 0.55, -3.6] },
-  varanda: { pos: [-0.5, 1.6, 4.2], look: [-3, 1.0, 60] },
+  varanda: { pos: [3.6, 1.6, 5.5], look: [-3.5, 1.0, 8.8] },
 };
 // ---- vida no apartamento: poeira na luz, cortinados e plantas a mexer
 const LIFE = { curtains: [], plants: [], dust: null };
@@ -619,12 +698,13 @@ function animateLife(t) {
   LIFE.plants.forEach((o, i) => { o.rotation.z = Math.sin(t * 0.8 + i * 2.1) * 0.012; });
 }
 
+const modelJobs = [];
 function buildInterior() {
   if (interiorBuilt) return; interiorBuilt = true;
   const sunI = new THREE.DirectionalLight(0xffcf9e, 4.2);
   sunI.position.set(sunDir.x * 30, sunDir.y * 30 + 6, Math.abs(sunDir.z) * 30 + 10);
   sunI.target.position.set(0, 0, 0);
-  sunI.castShadow = true; sunI.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+  sunI.castShadow = true; sunI.shadow.mapSize.set(2048, 2048);
   Object.assign(sunI.shadow.camera, { left: -12, right: 12, top: 10, bottom: -10, near: 1, far: 80 });
   sunI.shadow.bias = -0.0003; sunI.shadow.normalBias = 0.03;
   int.add(sunI, sunI.target);
@@ -642,7 +722,7 @@ function buildInterior() {
   const brass = new THREE.MeshStandardMaterial({ color: 0xc89b5a, metalness: 1, roughness: 0.25 });
   const rug = new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 });
   const frame = new THREE.MeshStandardMaterial({ color: 0x2a2622, metalness: 0.7, roughness: 0.35 });
-  const winGlass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, transmission: 1, thickness: 0.02, transparent: true, opacity: 0.12, depthWrite: false });
+  const winGlass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, transparent: true, opacity: 0.07, depthWrite: false, envMapIntensity: 0.6 }); // sem transmission: evita uma segunda passagem de render
   const B = (w, h, d, mat, x, y, z, rb = 0) => {
     const g = rb ? new RoundedBoxGeometry(w, h, d, 3, rb) : new THREE.BoxGeometry(w, h, d);
     const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; int.add(m); return m;
@@ -655,7 +735,7 @@ function buildInterior() {
   B(0.2, HH, 9.4, wall, 11.6, HH / 2, 0);
   B(18.4, HH, 0.2, wall, 2.5, HH / 2, -4.6);
   // parede do quarto com porta
-  B(0.15, HH, 5.2, wall, 4.6, HH / 2, -2.0); B(0.15, HH, 1.6, wall, 4.6, HH / 2, 3.9); B(0.15, 0.8, 2.2, wall, 4.6, HH - 0.4, 0.75);
+  B(0.15, HH, 5.2, wall, 4.6, HH / 2, -2.0); B(0.15, HH, 3.0, wall, 4.6, HH / 2, 3.1); B(0.15, HH - 2.3, 1.0, wall, 4.6, 2.3 + (HH - 2.3) / 2, 1.1); // porta 1,0 × 2,3 m
   // janela de chão ao teto (fachada) com caixilhos finos
   for (let x = -6.5; x <= 11.5; x += 2.25) B(0.06, HH, 0.12, frame, x, HH / 2, 4.6);
   B(18.2, 0.08, 0.14, frame, 2.5, 0.04, 4.6); B(18.2, 0.12, 0.14, frame, 2.5, HH - 0.06, 4.6);
@@ -664,22 +744,22 @@ function buildInterior() {
   B(18.4, 0.2, 2.6, new THREE.MeshStandardMaterial({ color: 0xe2dbd0, roughness: 0.8 }), 2.5, -0.1, 5.95);
   const rail = new THREE.Mesh(new THREE.BoxGeometry(18.4, 1.1, 0.04), new THREE.MeshPhysicalMaterial({ color: 0xcfe3e8, transparent: true, opacity: 0.18, roughness: 0, depthWrite: false }));
   rail.position.set(2.5, 0.55, 7.2); int.add(rail);
-  B(18.4, 0.05, 0.08, brass, 2.5, 1.1, 7.2);
+  B(18.4, 0.04, 0.06, new THREE.MeshStandardMaterial({ color: 0x2a2622, metalness: 0.6, roughness: 0.45 }), 2.5, 1.12, 7.2); // corrimão escuro e fino
   // vista: cidade e rio lá em baixo (o piso 7 fica ~28 m acima da rua)
-  const below = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ map: T("calcada", 400), color: 0x9a8a78, roughness: 1 })); below.rotation.x = -Math.PI / 2; below.position.y = -28; int.add(below);
-  const riv = new THREE.Mesh(new THREE.PlaneGeometry(4000, 1200), M.water); riv.rotation.x = -Math.PI / 2; riv.position.set(0, -27.9, 800); int.add(riv);
-  city(int, mobile ? 260 : 420, (p, s) => {
-    const x = (Math.random() - 0.5) * 1000, z = 55 + Math.random() * 560;
-    const far = z > 160;
-    if (far && Math.random() > 0.2) return false;
-    const h = 6 + Math.random() * 14;
-    p.set(x, -28 + h / 2, far ? 1050 + Math.random() * 40 : z); s.set(9 + Math.random() * 12, h, 9 + Math.random() * 12); return true;
-  });
+  const below = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ map: T("asfalto", 300), color: 0xc9bcab, roughness: 1, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 })); below.rotation.x = -Math.PI / 2; below.position.y = -28; int.add(below);
+  const riv = new THREE.Mesh(new THREE.PlaneGeometry(4000, 1200), M.water); riv.rotation.x = -Math.PI / 2; riv.position.set(0, -27.4, 800); int.add(riv);
+  { // quarteirões em grelha (ruas de 8 m) lá em baixo + a outra margem do rio ao fundo
+    const spots = [];
+    for (let gx = -12; gx <= 12; gx++) for (let gz = 0; gz < 9; gz++) if (Math.random() > 0.08) {
+      const h = 7 + Math.random() * 13, w = 12 + Math.random() * 3, d = 12 + Math.random() * 3;
+      spots.push([gx * 22 + (Math.random() - 0.5) * 2, -28 + h / 2, 52 + gz * 22 + (Math.random() - 0.5) * 2, w, h, d]);
+    }
+    for (let i = 0; i < 60; i++) { const h = 6 + Math.random() * 12; spots.push([-600 + i * 20 + Math.random() * 6, -28 + h / 2, 1050 + Math.random() * 40, 14, h, 14]); }
+    let si = 0; const n = Math.floor(spots.length / 3) * 3;
+    city(int, n, (p, sc) => { const q = spots[si++ % n]; p.set(q[0], q[1], q[2]); sc.set(q[3], q[4], q[5]); return true; });
+  }
   int.fog = new THREE.FogExp2(0xc99484, 0.0016);
   // SALA: sofá, mesa de centro em mármore, tapete, poltrona, candeeiro, quadro, planta
-  B(4.2, 0.02, 3, rug, -1.4, 0.011, 1.2).castShadow = false;
-  B(0.04, 1.6, 0.04, brass, -3.6, 0.8, -0.9); const shade = B(0.5, 0.35, 0.5, new THREE.MeshStandardMaterial({ color: 0xf6eadb, emissive: 0xffd9a8, emissiveIntensity: 0.7 }), -3.6, 1.65, -0.9);
-  shade.castShadow = false;
   B(1.5, 1.5, 0.04, new THREE.MeshStandardMaterial({ map: T("quadro1"), roughness: 0.85 }), 1.15, 1.8, -4.47); B(1.1, 1.1, 0.04, new THREE.MeshStandardMaterial({ map: T("quadro2"), roughness: 0.85 }), 3.15, 1.65, -4.47);
   [[1.15, 1.8, 1.5, 1.5], [3.15, 1.65, 1.1, 1.1]].forEach(([x, y, w, h]) => { B(w + 0.06, h + 0.06, 0.03, frame, x, y, -4.485); });
   // COZINHA: móveis em verde-escuro, ilha em mármore, bancos, pendentes
@@ -688,13 +768,12 @@ function buildInterior() {
   B(2.8, 0.88, 1.0, walnut, -3.6, 0.44, -1.9); B(3.0, 0.06, 1.15, marbleM, -3.6, 0.91, -1.9, 0.02);
   [-4.4, -3.6, -2.8].forEach((x) => { B(0.01, 0.9, 0.01, black, x, HH - 0.45, -1.9); const l = B(0.28, 0.2, 0.28, new THREE.MeshStandardMaterial({ color: 0x1b1b1d, emissive: 0xffc98a, emissiveIntensity: 0.4, metalness: 0.5, roughness: 0.4 }), x, HH - 0.95, -1.9, 0.06); l.castShadow = false; });
   // mesa de jantar
-  B(2.2, 0.06, 1.0, walnut, -4.6, 0.76, 2.2, 0.02); B(0.08, 0.74, 0.08, black, -5.5, 0.37, 2.2); B(0.08, 0.74, 0.08, black, -3.7, 0.37, 2.2);
+  B(2.2, 0.06, 1.0, walnut, -4.9, 0.76, 2.2, 0.02); B(0.08, 0.74, 0.08, black, -5.8, 0.37, 2.2); B(0.08, 0.74, 0.08, black, -4.0, 0.37, 2.2);
   // QUARTO: cama, cabeceira, mesas de cabeceira, candeeiros, banco
   B(2.0, 0.42, 2.2, linen, 8.6, 0.3, -2.9, 0.1); B(2.1, 0.14, 2.25, new THREE.MeshStandardMaterial({ color: 0xece5da, roughness: 1 }), 8.6, 0.58, -2.75, 0.07);
-  B(2.6, 1.3, 0.12, walnut, 8.6, 0.85, -4.45); B(0.7, 0.22, 0.45, new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 1 }), 8.1, 0.74, -3.75, 0.1); B(0.7, 0.22, 0.45, new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 1 }), 9.1, 0.74, -3.75, 0.1);
+  B(2.6, 1.3, 0.12, walnut, 8.6, 0.85, -4.45); B(0.7, 0.22, 0.45, new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 1 }), 8.1, 0.74, -3.97, 0.1); B(0.7, 0.22, 0.45, new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 1 }), 9.1, 0.74, -3.97, 0.1);
   B(0.5, 0.5, 0.42, walnut, 7.1, 0.25, -4.1, 0.03); B(0.5, 0.5, 0.42, walnut, 10.1, 0.25, -4.1, 0.03);
   [7.1, 10.1].forEach((x) => { const l = B(0.22, 0.3, 0.22, new THREE.MeshStandardMaterial({ color: 0xf6eadb, emissive: 0xffd9a8, emissiveIntensity: 0.6 }), x, 0.7, -4.1, 0.08); l.castShadow = false; });
-  B(2.4, 0.02, 1.6, rug, 8.6, 0.011, -1.2).castShadow = false;
 
   // ================= acabamentos e mobiliário de luxo =================
   const white = new THREE.MeshStandardMaterial({ color: 0xf6f3ee, roughness: 0.6 });
@@ -709,7 +788,8 @@ function buildInterior() {
 
   // rodapés brancos
   B(18.2, 0.1, 0.03, white, 2.5, 0.05, -4.48); B(0.03, 0.1, 9.2, white, -6.48, 0.05, 0); B(0.03, 0.1, 9.2, white, 11.48, 0.05, 0);
-  B(0.03, 0.1, 5.2, white, 4.52, 0.05, -2.0); B(0.03, 0.1, 5.2, white, 4.68, 0.05, -2.0);
+  B(0.03, 0.1, 5.2, white, 4.51, 0.05, -2.0); B(0.03, 0.1, 5.2, white, 4.69, 0.05, -2.0);
+  B(0.03, 0.1, 2.9, white, 4.51, 0.05, 3.1); B(0.03, 0.1, 2.9, white, 4.69, 0.05, 3.1);
   // teto: sanca com luz indireta (faixa luminosa) e focos embutidos
   B(10.8, 0.04, 0.06, glow(0xffd9a8, 1.6), -1.0, HH - 0.12, -4.4).castShadow = false;
   B(6.6, 0.04, 0.06, glow(0xffd9a8, 1.6), 8.1, HH - 0.12, -4.4).castShadow = false;
@@ -739,56 +819,127 @@ function buildInterior() {
   [[-4.35, -1.85, 0xd8762f], [-4.22, -1.95, 0xe3a03a], [-4.4, -1.98, 0xb83a2e]].forEach(([x, z, c]) => sph(0.06, ceramic(c), x, 1.03, z));
   B(0.5, 0.025, 0.3, walnut, -2.9, 0.955, -1.8, 0.01);
 
-  cyl(0.07, 0.3, ceramic(0x2f4a3c), -4.6, 0.94, 2.2, 18);
-  { const p = new THREE.PointLight(0xffc98a, 2.2, 4, 2); p.position.set(-4.6, HH - 1.5, 2.2); int.add(p); }
+  { const p = new THREE.PointLight(0xffc98a, 2.2, 4, 2); p.position.set(-4.9, HH - 1.5, 2.2); int.add(p); }
 
   // ---- QUARTO: roupeiro, espelho, manta, quadro, banco
   B(0.6, 2.6, 3.2, walnut, 11.25, 1.3, -0.4, 0.01);
   [-1.6, -0.8, 0.0, 0.8].forEach((z) => B(0.02, 2.4, 0.01, black, 10.94, 1.3, z));
   [-1.2, -0.4, 0.4].forEach((z) => B(0.02, 0.5, 0.02, brass, 10.93, 1.2, z));
-  B(0.04, 1.8, 0.7, mirror, 4.72, 1.15, 2.6); B(0.05, 1.86, 0.76, brass, 4.71, 1.15, 2.6);
+  B(0.03, 1.8, 0.7, mirror, 4.735, 1.15, 2.9); B(0.05, 1.86, 0.76, brass, 4.705, 1.15, 2.9);
   B(2.12, 0.04, 0.8, new THREE.MeshStandardMaterial({ color: 0xb8683f, roughness: 1 }), 8.6, 0.67, -2.05, 0.01);
   B(1.2, 0.8, 0.03, new THREE.MeshStandardMaterial({ map: T("quadro2"), roughness: 0.85 }), 8.6, 2.15, -4.38); B(1.26, 0.86, 0.02, frame, 8.6, 2.15, -4.4);
 
   // ================= mobiliário real (modelos 3D Poly Haven, CC0) =================
   const gl = new GLTFLoader(manager);
   const cache = {};
-  function model(name, x, z, { y = 0, rot = 0, scale = 1, onTop = false } = {}) {
-    (cache[name] ??= new Promise((res) => gl.load(`models/${name}/${name}_1k.gltf`, (g) => res(g.scene), undefined, () => res(null)))).then((src) => {
-      if (!src) return;
-      const o = src.clone(true);
+  // coloca um modelo com a base em y e o centro da caixa (Box3) em x,z; devolve a promessa (o arranque espera por todas)
+  function model(name, x, z, { y = 0, rot = 0, scale = 1, sway = false, part = null } = {}) {
+    const job = (cache[name] ??= new Promise((res) => gl.load(`models/${name}/${name}_1k.gltf`, (g) => res(g.scene), undefined, () => res(null)))).then((src) => {
+      if (!src) return null;
+      let o = src.clone(true);
+      if (part) { // alguns ficheiros trazem várias variantes lado a lado: fica só uma
+        const p = src.getObjectByName(part).clone(true); p.position.set(0, 0, 0);
+        o = new THREE.Group(); o.add(p);
+      }
+      o.name = name; o.userData.model = true;
       o.scale.setScalar(scale); o.rotation.y = rot;
       o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (m.material) m.material.envMapIntensity = 0.8; } });
       const bb = new THREE.Box3().setFromObject(o);
       o.position.set(x - (bb.min.x + bb.max.x) / 2, y - bb.min.y, z - (bb.min.z + bb.max.z) / 2);
-      int.add(o); kick?.();
-      if (/calathea|potted_plant/.test(name)) LIFE.plants.push(o);
+      int.add(o);
+      if (sway) LIFE.plants.push(o);
+      return o;
     });
+    modelJobs.push(job);
+    return job;
   }
+  // ---- tapetes (texturas reais + desenho em canvas), cada um à sua altura para não haver z-fighting
+  const fiber = (g, w, h, a = 0.18) => { for (let i = 0; i < w * h / 18; i++) { const v = Math.random(); g.fillStyle = v > 0.5 ? `rgba(255,250,240,${a * Math.random()})` : `rgba(40,25,15,${a * Math.random()})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); } };
+  const roundRugTex = canvasTex(1024, 1024, (g, w) => {
+    const c = w / 2; const ring = (r, col) => { g.fillStyle = col; g.beginPath(); g.arc(c, c, r, 0, Math.PI * 2); g.fill(); };
+    ring(c, "#6e5140"); ring(c * 0.95, "#e9dcc6"); ring(c * 0.9, "#b8865e"); ring(c * 0.885, "#efe4d2");
+    g.strokeStyle = "rgba(150,105,70,.55)"; g.lineWidth = 3;
+    for (let k = 0; k < 36; k++) { const a = (k / 36) * Math.PI * 2; g.beginPath(); g.moveTo(c + Math.cos(a) * c * 0.62, c + Math.sin(a) * c * 0.62); g.lineTo(c + Math.cos(a) * c * 0.84, c + Math.sin(a) * c * 0.84); g.stroke(); }
+    ring(c * 0.6, "#ddcbb0"); ring(c * 0.58, "#efe4d2"); ring(c * 0.18, "#c9a47e"); ring(c * 0.16, "#efe4d2");
+    fiber(g, w, w, 0.22);
+  });
+  roundRugTex.wrapS = roundRugTex.wrapT = THREE.ClampToEdgeWrapping;
+  const runnerTex = canvasTex(256, 1024, (g, w, h) => { // passadeira tipo kilim: riscas terracota / azul / cru
+    g.fillStyle = "#e8dcc8"; g.fillRect(0, 0, w, h);
+    const bands = ["#a4553a", "#2f3d4f", "#c9a27a", "#a4553a"];
+    for (let y = 40, i = 0; y < h - 40; y += 70, i++) { g.fillStyle = bands[i % bands.length]; g.fillRect(18, y, w - 36, i % 2 ? 10 : 26); }
+    g.strokeStyle = "#6e5140"; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
+    fiber(g, w, h, 0.25);
+  });
+  runnerTex.wrapS = runnerTex.wrapT = THREE.ClampToEdgeWrapping;
+  const rugMat = (map, extra = {}) => new THREE.MeshStandardMaterial({ map, roughness: 1, ...extra });
+  const rugBox = (w, d, mat, x, z, y) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, 0.012, d, 2, 0.005), mat); m.position.set(x, y, z); m.receiveShadow = true; int.add(m); return m; };
+  rugBox(3.6, 2.6, rug, -1.0, 0.9, 0.007);                                                  // sala
+  { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 0.012, 96), rugMat(roundRugTex)); m.position.set(-4.9, 0.008, 2.2); m.receiveShadow = true; int.add(m); } // jantar (redondo)
+  rugBox(0.8, 2.6, rugMat(runnerTex), -3.9, -3.15, 0.007).rotation.y = Math.PI / 2;         // passadeira da cozinha
+  rugBox(3.0, 2.2, rugMat(T("linho", 2), { color: 0xb9a58c }), 8.6, -2.35, 0.007);          // quarto, por baixo da cama
+
+  // ---- candeeiros de pé (latão + abajur de linho aceso)
+  const shadeMat = new THREE.MeshStandardMaterial({ color: 0xf6eadb, emissive: 0xffd9a8, emissiveIntensity: 0.85, roughness: 1, side: THREE.DoubleSide });
+  function floorLamp(x, z) {
+    cyl(0.16, 0.03, black, x, 0.015, z, 32);
+    cyl(0.012, 1.42, brass, x, 0.74, z, 10);
+    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.22, 0.3, 40, 1, true), shadeMat); s.position.set(x, 1.55, z); int.add(s);
+  }
+  floorLamp(-3.0, -0.2);
+  floorLamp(5.0, -2.5);
+  // ---- livros (lombadas de cores sóbrias)
+  const bookCols = [0x2f3d4f, 0xa4553a, 0xe8dcc8, 0x4b5b3c, 0x1d1d1f, 0xc9a27a];
+  function books(x, y, z, n, rot = 0, w = 0.26, d = 0.19) {
+    let yy = y;
+    for (let i = 0; i < n; i++) { const t = 0.03 + (i % 3) * 0.008; const b = B(w - i * 0.015, t, d - (i % 2) * 0.015, new THREE.MeshStandardMaterial({ color: bookCols[(i + n) % bookCols.length], roughness: 0.75 }), x, yy + t / 2, z); b.rotation.y = rot + (i % 2 ? 0.12 : -0.08); yy += t; }
+  }
+  books(-0.85, 0.39, 1.35, 3, 0.3);   // mesa de centro
+  books(2.45, 0.68, -4.22, 2, 1.5);   // aparador
+  books(6.75, 0, -2.5, 4, 0.4, 0.3, 0.22); // chão, junto à poltrona do quarto
+  // ---- manta enrolada no cesto
+  { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.42, 20), new THREE.MeshStandardMaterial({ map: T("linho", 1), color: 0xb8683f, roughness: 1 })); m.rotation.z = Math.PI / 2; m.rotation.y = 0.5; m.position.set(0.8, 0.17, 0.45); m.castShadow = true; int.add(m); }
+
+  // ---- modelos reais, colocados com Box3 longe de paredes, janelas e cortinados
   // SALA
-  model("sofa_03", -1.4, -0.75);
-  model("modern_coffee_table_01", -1.4, 0.75, { rot: Math.PI / 2 });
-  model("potted_plant_04", -1.75, 0.75, { y: 0.39, scale: 1.4 });
-  model("mid_century_lounge_chair", 1.15, 1.65, { rot: -2.3 });
-  model("side_table_01", 0.55, -0.75);
-  model("ceramic_vase_03", 0.55, -0.75, { y: 0.55 });
+  model("sofa_03", -1.2, -0.2);
+  model("modern_coffee_table_01", -1.2, 1.25, { rot: Math.PI / 2 });
+  model("potted_plant_04", -1.55, 1.25, { y: 0.39, scale: 1.4 });
+  model("mid_century_lounge_chair", -2.6, 2.05, { rot: 2.2 });
+  model("side_table_01", 0.75, -0.2);
+  model("ceramic_vase_03", 0.75, -0.2, { y: 0.55 });
+  model("wicker_basket_01", 0.8, 0.45, { scale: 1.5, rot: 0.5 });
+  model("potted_plant_02", 3.6, 3.55, { scale: 1.35, sway: true });
   model("modern_wooden_cabinet", 2.1, -4.22);
   model("ceramic_vase_01", 1.25, -4.22, { y: 0.68 });
   model("ceramic_vase_03", 1.55, -4.2, { y: 0.68, scale: 0.8 });
-  model("calathea_orbifolia_01", 3.7, 3.7, { scale: 1.9 });
-  model("calathea_orbifolia_01", -6.0, 3.8, { scale: 2.4, rot: 1.2 });
+  model("standing_picture_frame_01", 3.0, -4.2, { y: 0.68, scale: 1.5, rot: -Math.PI / 2 - 0.25 });
   // COZINHA: bancos altos na ilha
   [-4.5, -3.6, -2.7].forEach((x) => model("bar_chair_round_01", x, -1.0, { rot: Math.PI }));
-  // JANTAR: cadeiras e candeeiro suspenso
-  [[-5.2, 1.45, 0], [-4.0, 1.45, 0], [-5.2, 2.95, Math.PI], [-4.0, 2.95, Math.PI]].forEach(([x, z, r]) => model("dining_chair_02", x, z, { rot: r }));
-  model("modern_ceiling_lamp_01", -4.6, 2.2, { y: HH - 0.95 });
+  // JANTAR: cadeiras afastadas da mesa, jarra de latão, candeeiro suspenso, planta no canto
+  [[-5.5, 1.38, 0], [-4.3, 1.38, 0], [-5.5, 3.02, Math.PI], [-4.3, 3.02, Math.PI]].forEach(([x, z, r]) => model("dining_chair_02", x, z, { rot: r }));
+  model("brass_vase_01", -4.9, 2.2, { y: 0.79, scale: 0.55 });
+  model("modern_ceiling_lamp_01", -4.9, 2.2, { y: HH - 0.95 });
+  model("calathea_orbifolia_01", -5.6, 3.78, { scale: 1.6, part: "calathea_orbifolia_01_a", sway: true });
   // QUARTO
-  model("Ottoman_01", 8.6, -1.35);
-  model("calathea_orbifolia_01", 5.4, -4.0, { scale: 1.6 });
+  model("throw_pillows_01", 8.6, -3.36, { y: 0.65 });
+  model("Ottoman_01", 8.6, -1.28);
+  model("mid_century_lounge_chair", 5.7, -3.6, { rot: 0.6 });
+  model("potted_plant_02", 10.7, 3.7, { scale: 1.2, rot: 2, sway: true });
+  model("side_table_tall_01", 5.4, 3.9);
+  model("brass_vase_01", 5.4, 3.9, { y: 0.76, scale: 0.7 });
+  model("wicker_basket_01", 10.3, -1.0, { scale: 1.4, rot: 1.4 });
+  // VARANDA
+  model("potted_plant_02", -4.8, 6.4, { scale: 1.3, rot: 1, sway: true });
+  model("potted_plant_02", 9.6, 6.4, { scale: 1.1, rot: 3, sway: true });
   if (!reduce) int.add(makeDust());
   // luz quente interior (lâmpadas escondidas no teto)
   [[-1.5, 0], [-4, -2], [8.5, -2]].forEach(([x, z]) => { const p = new THREE.PointLight(0xffd2a0, 3.5, 7, 2); p.position.set(x, HH - 0.3, z); int.add(p); });
 }
+
+// o interior constrói-se já no arranque (atrás do ecrã de carregamento)
+buildInterior();
+const interiorReady = Promise.all(modelJobs);
 
 // ---------------------------------------------------------------- modos
 let mode = "ext";
@@ -799,118 +950,241 @@ function lookFrom(v) {
   const dir = look.clone().sub(pos).normalize();
   return { pos, target: pos.clone().add(dir.multiplyScalar(0.15)) };
 }
-// ---- PLANTA: vista de cima com o nome de cada divisão (toque para ir lá)
+// orientação de uma câmara em pos a olhar para target (sem mexer na câmara real)
+const _dummy = new THREE.PerspectiveCamera();
+function quatLooking(pos, target, up = new THREE.Vector3(0, 1, 0)) { _dummy.up.copy(up); _dummy.position.copy(pos); _dummy.lookAt(target); return _dummy.quaternion.clone(); }
+// transição de câmara com o OrbitControls desligado: posição + orientação (slerp), sem saltos
+let camLock = false, camTw = null;
+function camTween(toPos, toQuat, dur, onDone) {
+  camTw?.kill(); gsap?.killTweensOf(camera.position); gsap?.killTweensOf(controls.target);
+  camLock = true; controls.enabled = false;
+  const p0 = camera.position.clone(), q0 = camera.quaternion.clone();
+  const done = () => { camera.position.copy(toPos); camera.quaternion.copy(toQuat); camTw = null; onDone?.(); kick(); };
+  if (!gsap || reduce || dur <= 0) { done(); return; }
+  const o = { k: 0 };
+  camTw = gsap.to(o, { k: 1, duration: dur, ease: "power3.inOut", onUpdate: () => { camera.position.lerpVectors(p0, toPos, o.k); camera.quaternion.slerpQuaternions(q0, toQuat, o.k); kick(); }, onComplete: done });
+}
+
+// ---- PLANTA: vista de cima com o nome de cada divisão (toque para ir lá). Controlo próprio: arrastar = deslocar, pinça/roda = zoom.
 const ROOMS = [
-  { id: "sala", name: "Sala de estar", dim: "6,0 × 5,0 m", p: [-1.2, 0, 0.9] },
-  { id: "cozinha", name: "Cozinha", dim: "5,2 × 3,0 m", p: [-3.8, 0, -2.6] },
-  { id: "sala", name: "Jantar", dim: "3,0 × 2,5 m", p: [-4.6, 0, 2.3] },
-  { id: "quarto", name: "Quarto", dim: "7,0 × 9,2 m", p: [8.2, 0, -0.6] },
-  { id: "varanda", name: "Varanda", dim: "18 × 2,6 m", p: [2.5, 0, 5.95] },
+  { id: "sala", name: "Sala de estar", dim: "6,0 × 5,0 m", p: [-1.0, 0, 0.9] },
+  { id: "cozinha", name: "Cozinha", dim: "5,2 × 3,0 m", p: [-3.8, 0, -2.9] },
+  { id: "sala", name: "Jantar", dim: "3,0 × 2,5 m", p: [-4.9, 0, 2.6] },
+  { id: "quarto", name: "Quarto", dim: "7,0 × 9,2 m", p: [8.1, 0, 0.4] },
+  { id: "varanda", name: "Varanda", dim: "18 × 2,6 m", p: [2.5, 0, 6.0] },
 ];
-let planMode = false, hiddenTop = [];
+const PLAN_BOUNDS = { x0: -6.6, x1: 11.6, z0: -4.6, z1: 7.2 };
+const plan = { on: false, ready: false, cx: 0, cz: 0, h: 20, tcx: 0, tcz: 0, th: 20, hMin: 5, hMax: 24, fit: null, q: new THREE.Quaternion(), R: new THREE.Vector3(), U: new THREE.Vector3() };
+let hiddenTop = [];
 const planBox = document.createElement("div"); planBox.className = "plan-tags"; planBox.hidden = true; document.body.appendChild(planBox);
-const planCard = document.createElement("div"); planCard.className = "plan-card"; planCard.hidden = true;
-planCard.innerHTML = `<span class="mono">Planta</span><b class="pc-t"></b><small>Toque numa divisão para entrar nela</small>`; document.body.appendChild(planCard);
+const planZoom = $(".plan-zoom");
 ROOMS.forEach((r) => {
   const b = document.createElement("button"); b.type = "button"; b.className = "plan-tag";
   b.innerHTML = `<b>${r.name}</b><small>${r.dim}</small>`;
   b.addEventListener("click", () => setRoom(r.id)); r.el = b; planBox.appendChild(b);
 });
+const pxWorld = (h) => (2 * h * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / innerHeight; // metros por píxel ao nível do chão
+function planClamp() {
+  plan.th = THREE.MathUtils.clamp(plan.th, plan.hMin, plan.hMax);
+  if (!plan.fit) return;
+  // o deslocamento só vai até a borda do apartamento chegar à borda do ecrã (+1,5 m de folga): nunca se perde a planta
+  const B = PLAN_BOUNDS, aw = B.x1 - B.x0, ad = B.z1 - B.z0, k = pxWorld(plan.th), m = 1.5;
+  const extR = Math.abs(plan.R.x) * aw + Math.abs(plan.R.z) * ad, extU = Math.abs(plan.U.x) * aw + Math.abs(plan.U.z) * ad;
+  const limR = Math.max(0, (extR - innerWidth * k) / 2) + m, limU = Math.max(0, (extU - innerHeight * k) / 2) + m;
+  const dx = plan.tcx - plan.fit.cx, dz = plan.tcz - plan.fit.cz;
+  const r = THREE.MathUtils.clamp(dx * plan.R.x + dz * plan.R.z, -limR, limR), u = THREE.MathUtils.clamp(dx * plan.U.x + dz * plan.U.z, -limU, limU);
+  plan.tcx = plan.fit.cx + plan.R.x * r + plan.U.x * u; plan.tcz = plan.fit.cz + plan.R.z * r + plan.U.z * u;
+}
+function planPan(dx, dy) { // dx, dy em píxeis (o conteúdo segue o dedo)
+  const k = pxWorld(plan.h);
+  plan.tcx += -plan.R.x * dx * k + plan.U.x * dy * k;
+  plan.tcz += -plan.R.z * dx * k + plan.U.z * dy * k;
+  planClamp(); kick();
+}
+function planZoomAt(f, sx = innerWidth / 2, sy = innerHeight / 2) { // f < 1 aproxima; o ponto sob o dedo/rato fica parado
+  const ox = sx - innerWidth / 2, oy = sy - innerHeight / 2;
+  const k0 = pxWorld(plan.th);
+  const wx = plan.tcx + (plan.R.x * ox - plan.U.x * oy) * k0, wz = plan.tcz + (plan.R.z * ox - plan.U.z * oy) * k0;
+  plan.th = THREE.MathUtils.clamp(plan.th * f, plan.hMin, plan.hMax);
+  const k1 = pxWorld(plan.th);
+  plan.tcx = wx - (plan.R.x * ox - plan.U.x * oy) * k1; plan.tcz = wz - (plan.R.z * ox - plan.U.z * oy) * k1;
+  planClamp(); kick();
+}
+function planFit() { if (!plan.fit) return; plan.tcx = plan.fit.cx; plan.tcz = plan.fit.cz; plan.th = plan.fit.h; kick(); }
+function planStep() { // amortecimento suave em direção ao alvo
+  if (!plan.ready) return false;
+  const a = 0.24;
+  plan.cx += (plan.tcx - plan.cx) * a; plan.cz += (plan.tcz - plan.cz) * a; plan.h += (plan.th - plan.h) * a;
+  camera.position.set(plan.cx, plan.h, plan.cz); camera.quaternion.copy(plan.q);
+  return Math.abs(plan.tcx - plan.cx) + Math.abs(plan.tcz - plan.cz) + Math.abs(plan.th - plan.h) > 0.002;
+}
+// gestos (ponteiros: rato, caneta, dedos)
+const touches = new Map();
+let gesture = null;
+function gestureState() {
+  const ps = [...touches.values()];
+  const cx = ps.reduce((s, p) => s + p.x, 0) / ps.length, cy = ps.reduce((s, p) => s + p.y, 0) / ps.length;
+  const d = ps.length > 1 ? Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) : 0;
+  return { cx, cy, d, n: ps.length };
+}
+canvas.addEventListener("pointerdown", (e) => {
+  if (!plan.on) return;
+  canvas.setPointerCapture?.(e.pointerId);
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); gesture = gestureState();
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (!plan.on || !touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const g = gestureState();
+  if (!plan.ready || !gesture || g.n !== gesture.n) { gesture = g; return; }
+  if (g.n > 1 && gesture.d > 10 && g.d > 10) planZoomAt(gesture.d / g.d, g.cx, g.cy);
+  planPan(g.cx - gesture.cx, g.cy - gesture.cy);
+  gesture = g;
+});
+const endTouch = (e) => { touches.delete(e.pointerId); gesture = touches.size ? gestureState() : null; };
+canvas.addEventListener("pointerup", endTouch); canvas.addEventListener("pointercancel", endTouch);
+canvas.addEventListener("wheel", (e) => {
+  if (!plan.on) return;
+  e.preventDefault();
+  if (!plan.ready) return;
+  const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  planZoomAt(Math.exp(THREE.MathUtils.clamp(dy, -120, 120) * 0.0022), e.clientX, e.clientY);
+}, { passive: false });
+planZoom.addEventListener("click", (e) => {
+  const z = e.target.closest(".pz")?.dataset.z; if (!z) return;
+  if (z === "fit") planFit(); else planZoomAt(z === "in" ? 0.72 : 1.38);
+});
+
 function enterPlan() {
-  planMode = true; kick();
+  if (plan.on) return;
+  plan.on = true; plan.ready = false; touches.clear(); gesture = null;
+  controls.enabled = false; camLock = true; kick();
   intPanel.querySelectorAll(".room").forEach((b) => b.setAttribute("aria-selected", String(b.hasAttribute("data-plan"))));
   // esconde tudo o que está acima de 1,9 m (teto, luzes, pendentes, móveis altos de parede)
   hiddenTop = [];
   int.traverse((o) => {
-    if (!o.isMesh || !o.visible || o === LIFE.dust) return;
+    if (!o.isMesh || !o.visible || o === LIFE.dust || o.userData.keepPlan) return;
     const bb = new THREE.Box3().setFromObject(o);
     if (bb.min.y > 1.9 && bb.max.y < 3.4) { o.visible = false; hiddenTop.push(o); }
   });
+  // enquadramento: no telemóvel (retrato) o apartamento roda 90° para ocupar o ecrã
   const portrait = innerHeight > innerWidth;
-  const ex = portrait ? 12.6 : 19.2, ey = portrait ? 19.2 : 12.6; // largura e altura no ecrã (m)
+  const ex = portrait ? 11.8 : 18.2, ey = portrait ? 18.2 : 11.8; // largura e altura no ecrã (m)
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const d = Math.max(ey / 2 / t, ex / 2 / (t * camera.aspect)) * (portrait ? 1.08 : 1.3);
-  const center = new THREE.Vector3(2.5, 0, portrait ? 1.3 : 2.4);
-  camera.up.set(portrait ? 1 : 0, 0, portrait ? 0 : -1);
-  const to = center.clone().add(new THREE.Vector3(0, d, 0.001));
-  $(".h-txt").textContent = "Planta do apartamento";
-  planCard.querySelector(".pc-t").textContent = $(".unit-t").textContent;
-  if (!gsap || reduce) { camera.position.copy(to); camera.lookAt(center); }
-  else gsap.to(camera.position, { x: to.x, y: to.y, z: to.z, duration: 1.4, ease: "power3.inOut", onUpdate: () => camera.lookAt(center), onComplete: () => camera.lookAt(center) });
-  setTimeout(() => { planBox.hidden = false; }, reduce ? 0 : 900);
+  const reserve = mobile ? 1.22 : 1.3; // folga para a barra de baixo e o topo
+  const h = Math.max(ey / 2 / t, ex / 2 / (t * camera.aspect)) * reserve;
+  const up = portrait ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, -1);
+  plan.q.copy(quatLooking(new THREE.Vector3(0, 10, 0), new THREE.Vector3(0, 0, 0), up));
+  plan.R.set(1, 0, 0).applyQuaternion(plan.q); plan.U.set(0, 1, 0).applyQuaternion(plan.q);
+  const cx = 2.5, cz = 1.3;
+  // desloca um pouco o centro para o apartamento ficar acima da barra inferior
+  const shift = pxWorld(h) * (mobile ? 46 : 40);
+  plan.fit = { cx: cx - plan.U.x * shift, cz: cz - plan.U.z * shift, h };
+  plan.hMax = h * 1.15; plan.hMin = Math.max(3.2, h * 0.28);
+  Object.assign(plan, { cx: plan.fit.cx, cz: plan.fit.cz, h, tcx: plan.fit.cx, tcz: plan.fit.cz, th: h });
+  $(".h-txt").textContent = mobile ? "Arraste para mover · pinça para zoom" : "Arraste para mover · roda do rato para zoom";
+  $(".hint").style.opacity = "1";
+  camTween(new THREE.Vector3(plan.cx, h, plan.cz), plan.q, 1.4, () => {
+    plan.ready = true; planBox.hidden = false; planZoom.hidden = false;
+    requestAnimationFrame(() => planBox.classList.add("on"));
+  });
   document.body.classList.add("in-plan");
   window.SFX?.play("whoosh");
 }
-function leavePlan() {
-  if (!planMode) return;
-  planMode = false; planBox.hidden = true; planCard.hidden = true; document.body.classList.remove("in-plan");
+// sai da planta: volta a mostrar tudo; com destino, a câmara desce suavemente até lá antes de devolver o controlo ao OrbitControls
+function leavePlan(dest) {
+  if (!plan.on) return false;
+  plan.on = false; plan.ready = false; touches.clear(); gesture = null;
+  planBox.classList.remove("on"); planBox.hidden = true; planZoom.hidden = true; document.body.classList.remove("in-plan");
   hiddenTop.forEach((o) => { o.visible = true; }); hiddenTop = [];
   camera.up.set(0, 1, 0);
   $(".h-txt").textContent = "Arraste para olhar à volta";
+  const release = () => { camLock = false; controls.enabled = true; controls.update(); kick(); };
+  if (dest) camTween(dest.pos, quatLooking(dest.pos, dest.target), 1.5, () => { controls.target.copy(dest.target); release(); });
+  else { camTw?.kill(); camTw = null; release(); }
+  return true;
 }
 const _pv = new THREE.Vector3();
 function updatePlanTags() {
-  if (!planMode || planBox.hidden) return;
-  ROOMS.forEach((r) => { _pv.set(...r.p).project(camera); r.el.style.transform = `translate(${(_pv.x + 1) / 2 * innerWidth}px, ${(1 - _pv.y) / 2 * innerHeight}px) translate(-50%, -50%)`; });
+  if (!plan.on || planBox.hidden) return;
+  const top = 120, bottom = (document.querySelector(".dock-bar")?.getBoundingClientRect().top ?? innerHeight) - 34;
+  ROOMS.forEach((r) => {
+    _pv.set(...r.p).project(camera);
+    const x = (_pv.x + 1) / 2 * innerWidth, y = (1 - _pv.y) / 2 * innerHeight;
+    r.el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0) translate(-50%, -50%)`;
+    r.el.classList.toggle("off", y < top || y > bottom || x < 40 || x > innerWidth - 40); // não fica por baixo das barras
+  });
 }
 
 function setRoom(name, instant) {
-  leavePlan();
   const v = lookFrom(VIEWS[name]);
   intPanel.querySelectorAll(".room").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.room === name)));
+  if (plan.on) { leavePlan(instant ? null : v); if (!instant) return; }
+  camTw?.kill(); camTw = null; camLock = false; controls.enabled = true;
   gsap?.killTweensOf(camera.position); gsap?.killTweensOf(controls.target);
-  if (instant || !gsap || reduce) { camera.position.copy(v.pos); controls.target.copy(v.target); return; }
+  if (instant || !gsap || reduce) { camera.position.copy(v.pos); controls.target.copy(v.target); controls.update(); kick(); return; }
   // atravessa a casa a andar: posição e olhar juntos
-  gsap.to(camera.position, { x: v.pos.x, y: v.pos.y, z: v.pos.z, duration: 1.6, ease: "power2.inOut" });
-  gsap.to(controls.target, { x: v.target.x, y: v.target.y, z: v.target.z, duration: 1.6, ease: "power2.inOut" });
+  gsap.to(camera.position, { x: v.pos.x, y: v.pos.y, z: v.pos.z, duration: 1.6, ease: "power3.inOut" });
+  gsap.to(controls.target, { x: v.target.x, y: v.target.y, z: v.target.z, duration: 1.6, ease: "power3.inOut" });
 }
 function fade(cb) {
   kick();
   const veil = document.createElement("div");
   Object.assign(veil.style, { position: "fixed", inset: "0", zIndex: "40", background: "#0a0a0b", opacity: "0", pointerEvents: "none" });
   document.body.appendChild(veil);
-  const ins = veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 1 : 550, fill: "forwards", easing: "ease-in" });
-  ins.onfinish = () => { cb(); veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 1 : 750, fill: "forwards", easing: "ease-out" }).onfinish = () => veil.remove(); };
+  const ins = veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 1 : 550, fill: "forwards", easing: "cubic-bezier(.7,0,.84,0)" });
+  ins.onfinish = () => { cb(); kick(); requestAnimationFrame(() => requestAnimationFrame(() => { veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 1 : 800, fill: "forwards", easing: "cubic-bezier(.16,1,.3,1)" }).onfinish = () => veil.remove(); })); };
+}
+function setInteriorCamera() {
+  controls.autoRotate = false; controls.enableZoom = false; controls.enablePan = false;
+  controls.minDistance = 0.15; controls.maxDistance = 0.15; controls.rotateSpeed = -0.35;
+  controls.minPolarAngle = THREE.MathUtils.degToRad(55); controls.maxPolarAngle = THREE.MathUtils.degToRad(115);
+  camera.fov = mobile ? 70 : 62; camera.near = 0.1; camera.far = 3000; camera.updateProjectionMatrix();
+}
+function setExteriorCamera() {
+  camera.fov = mobile ? 50 : 38; camera.near = 2; camera.far = 5000; camera.updateProjectionMatrix();
+  extCameraDefaults(); controls.autoRotate = false;
 }
 function enterUnit(u) {
+  if (mode !== "ext") return;
   welcome.classList.add("gone");
-  window.SFX?.play("enter");
+  window.SFX?.play("whoosh");
   const label = u.f >= 13 ? `Penthouse ${u.f - 12}` : `Fração ${u.id}`;
   $(".unit-k").textContent = `${label} · piso ${u.f}`;
   $(".unit-t").textContent = `${u.typ} · ${u.area} m² · ${u.view}`;
-  // zoom até à fachada antes de entrar
+  // aproxima-se da fachada antes de entrar
   const [sx, sz] = Q[u.q[0]];
   const y = yOf(u.f) + FH / 2;
   flyTo(new THREE.Vector3(sx * 9, y + 0.5, sz * (D / 2 + 14)), new THREE.Vector3(sx * 7, y, sz * D / 2), 1.1);
   setTimeout(() => fade(() => {
     savedExt.pos.copy(camera.position); savedExt.target.copy(controls.target);
-    buildInterior();
     mode = "int";
-    sheet.hidden = true; $(".lift").hidden = true; tagsBox.hidden = true; intPanel.hidden = false;
+    sheet.hidden = true; $(".lift").hidden = true; picker.classList.add("off"); tagsBox.hidden = true; intPanel.hidden = false;
     $(".step-lbl").textContent = "Interior";
     $(".h-txt").textContent = "Arraste para olhar à volta";
     $(".hint").style.opacity = "1";
     renderer.toneMappingExposure = 0.78;
-    controls.autoRotate = false; controls.enableZoom = false; controls.enablePan = false;
-    controls.minDistance = 0.15; controls.maxDistance = 0.15; controls.rotateSpeed = -0.35;
-    controls.minPolarAngle = THREE.MathUtils.degToRad(55); controls.maxPolarAngle = THREE.MathUtils.degToRad(115);
-    camera.fov = mobile ? 70 : 62; camera.near = 0.05; camera.far = 3000; camera.updateProjectionMatrix();
+    setInteriorCamera();
     setRoom("sala", true);
+    if (gsap && !reduce) gsap.fromTo(".dock-bar, .dock-head, .cta-small", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.06, delay: 0.25, ease: "expo.out", clearProps: "transform,opacity" });
   }), reduce ? 0 : 900);
 }
 function exitUnit() {
+  if (mode !== "int") return;
   fade(() => {
     leavePlan();
     mode = "ext";
-    intPanel.hidden = true; sheet.hidden = false; $(".lift").hidden = false; tagsBox.hidden = false;
+    intPanel.hidden = true; sheet.hidden = !selFloor; $(".lift").hidden = false; picker.classList.remove("off"); tagsBox.hidden = false;
+    tags.forEach((t) => { t.vis = false; t.el.classList.remove("on"); });
     $(".step-lbl").textContent = "Exterior";
-    $(".h-txt").textContent = "Arraste para girar · toque num apartamento";
+    $(".h-txt").textContent = EXT_HINT;
     renderer.toneMappingExposure = 0.68;
-    camera.fov = mobile ? 50 : 38; camera.near = 2; camera.far = 5000; camera.updateProjectionMatrix();
-    extCameraDefaults(); controls.autoRotate = false;
-    camera.position.copy(savedExt.pos); controls.target.copy(savedExt.target);
-    const dir = camera.position.clone().sub(controls.target).normalize();
-    camera.position.copy(controls.target).add(dir.multiplyScalar(mobile ? 95 : 80));
+    setExteriorCamera();
+    // volta a enquadrar o piso escolhido: começa perto da fachada e recua suavemente
+    const v = selFloor ? floorView(selFloor, selUnit) : { pos: savedExt.pos.clone(), tgt: savedExt.target.clone() };
+    controls.target.copy(v.tgt); camera.position.copy(v.tgt).add(v.pos.clone().sub(v.tgt).multiplyScalar(0.6));
+    controls.update();
+    flyTo(v.pos, v.tgt, 1.8);
   });
 }
 intPanel.querySelectorAll(".room[data-room]").forEach((b) => b.addEventListener("click", () => setRoom(b.dataset.room)));
@@ -974,18 +1248,20 @@ function setScene(sc) {
 // ---------------------------------------------------------------- ciclo
 function resize() { kick(); blurPass.uniforms.uRes.value.set(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
 addEventListener("resize", resize);
-let running = true;
-document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) requestAnimationFrame(loop); });
+let running = true, started = false;
+document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running && started) requestAnimationFrame(loop); });
 let lastCam = "", idle = 0, lastLife = 0;
 function kick() { idle = 0; lastCam = ""; }
 function loop() {
   if (!running) return;
   requestAnimationFrame(loop);
   const now = performance.now();
-  const moved = planMode ? false : controls.update();
-  const sig = camera.position.toArray().map((v) => v.toFixed(3)).join() + controls.target.toArray().map((v) => v.toFixed(3)).join();
-  const alive = mode === "int" && !reduce && !planMode;
-  if (sig === lastCam && !moved && !alive) { if (++idle > 3) return; } else idle = 0;
+  let moved = false;
+  if (plan.on) moved = planStep();
+  else if (!camLock) moved = controls.update();
+  const sig = camera.position.toArray().map((v) => v.toFixed(3)).join() + camera.quaternion.toArray().map((v) => v.toFixed(4)).join();
+  const alive = mode === "int" && !reduce && !plan.on;
+  if (sig === lastCam && !moved && !alive && !tagsMoving) { if (++idle > 3) return; } else idle = 0;
   if (alive && mobile && now - lastLife < 33) return;
   lastLife = now;
   if (mode === "int") animateLife(now / 1000);
@@ -995,14 +1271,47 @@ function loop() {
   setScene(mode === "ext" ? ext : int);
   composer.render();
 }
-setBoot(0.85);
-// compila os shaders antes de mostrar (evita o "solavanco" do primeiro quadro)
-texReady.then(() => { renderer.compile(ext, camera); requestAnimationFrame(start); });
-function start() {
-  setBoot(1);
-  loop();
-  setTimeout(() => $(".boot").classList.add("done"), 350);
-  // entrada cinematográfica: a câmara aproxima-se do edifício
-  if (gsap && !reduce) gsap.from(camera.position, { x: 200, y: 120, z: 330, duration: 3.2, ease: "power3.out" });
+
+// ---------------------------------------------------------------- arranque: tudo carregado e compilado antes de mostrar
+const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+async function warmUp() {
+  await Promise.all([texReady, interiorReady]);
+  setBoot(0.88, "A preparar a luz e as sombras");
+  await frame();
+  // exterior: compila e desenha um quadro (sobe texturas e sombras para a GPU)
+  const par = renderer.extensions.has("KHR_parallel_shader_compile");
+  if (par) await renderer.compileAsync(ext, camera); else renderer.compile(ext, camera);
+  setScene(ext); composer.render();
+  setBoot(0.93, "A preparar o interior");
+  await frame();
+  // interior: mesma coisa, com a câmara do interior (assim ao entrar nada aparece aos poucos)
+  const saved = { p: camera.position.clone(), q: camera.quaternion.clone(), t: controls.target.clone(), exp: renderer.toneMappingExposure };
+  setInteriorCamera();
+  const v = lookFrom(VIEWS.sala); camera.position.copy(v.pos); camera.lookAt(v.target);
+  if (par) await renderer.compileAsync(int, camera); else renderer.compile(int, camera);
+  renderer.toneMappingExposure = 0.78;
+  setScene(int); composer.render();
+  setBoot(0.97);
+  await frame();
+  // vista de cima (planta): os objetos altos escondidos não mudam shaders, mas a sombra sim — um quadro chega
+  camera.position.set(2.5, 22, 1.3); camera.lookAt(2.5, 0, 1.3); composer.render();
+  setExteriorCamera();
+  camera.position.copy(saved.p); camera.quaternion.copy(saved.q); controls.target.copy(saved.t); renderer.toneMappingExposure = saved.exp;
+  setBoot(1, "Pronto");
 }
-window.__tour = { int, camera, controls, selectFloor, enterUnit: (id) => enterUnit(UNITS.find((u) => u.id === id)), setRoom, exitUnit, UNITS };
+warmUp().then(() => setTimeout(start, reduce ? 0 : 650));
+function start() {
+  started = true;
+  loop();
+  const boot = $(".boot");
+  if (gsap && !reduce) gsap.to(".boot-in", { y: -14, opacity: 0, duration: 0.6, ease: "power3.in", onComplete: () => boot.classList.add("done") });
+  else boot.classList.add("done");
+  // entrada cinematográfica: a câmara aproxima-se do edifício
+  if (gsap && !reduce) {
+    gsap.from(camera.position, { x: 200, y: 120, z: 330, duration: 3.4, delay: 0.2, ease: "expo.out" });
+    gsap.from(".tbar > *, .lift, .welcome", { y: 18, opacity: 0, duration: 1.1, stagger: 0.07, delay: 0.5, ease: "expo.out", clearProps: "opacity,transform" });
+    if (mobile) slidePicker(160, 0, 1.2, 0.7);
+  }
+  setTimeout(() => { if (mode === "ext") $(".hint").style.opacity = "0"; }, 7000);
+}
+window.__tour = { int, ext, camera, controls, renderer, selectFloor, selectUnit: (id) => selectUnit(UNITS.find((u) => u.id === id)), enterUnit: (id) => enterUnit(UNITS.find((u) => u.id === id)), setRoom, exitUnit, enterPlan, leavePlan, plan, UNITS, get mode() { return mode; }, get ready() { return started; } };

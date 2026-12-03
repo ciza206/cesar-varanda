@@ -7,7 +7,7 @@
   <meta name="description" content="Portfólio de César Varanda: editor de vídeo, sites com motion, aplicações, escritórios de agentes de IA, tours virtuais imobiliários e vendas. Disponível para trabalhar em Portugal.">
   <meta name="theme-color" content="#0a0a0b">
   <meta property="og:title" content="César Varanda: vídeo, web, IA e vendas">
-  <meta property="og:description" content="Sete demonstrações reais do que faço. Disponível para trabalhar em Portugal.">
+  <meta property="og:description" content="Veja o meu trabalho em 1 minuto: tour 3D, sites, apps, agentes de IA e vídeo. Disponível para trabalhar em Portugal.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/og.jpg">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -22,15 +22,20 @@
 <body class="is-loading">
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- abertura -->
+  <!-- abertura: o nome desenha-se, o contador corre e a cortina dourada sobe -->
   <div class="loader" aria-hidden="true">
-    <div class="loader-top mono"><span>Portfólio</span><span>2026</span></div>
-    <div class="loader-name"><span class="ln-a">César</span> <span class="ln-b serif">Varanda</span></div>
-    <div class="loader-bottom">
-      <span class="mono">A preparar o ecrã</span>
-      <span class="loader-count"><span class="lc-num">000</span></span>
+    <div class="ld-ink"></div>
+    <div class="ld-top mono"><span>Portfólio</span><span class="ld-skip">Toque para saltar</span></div>
+    <svg class="ld-name" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet">
+      <text class="ld-a" x="500" y="150" text-anchor="middle">César</text>
+      <text class="ld-b" x="500" y="262" text-anchor="middle">Varanda</text>
+    </svg>
+    <div class="ld-bottom">
+      <span class="mono ld-msg">A preparar o ecrã</span>
+      <span class="ld-count"><span class="lc-num">000</span><small>%</small></span>
     </div>
-    <div class="loader-bar"><i></i></div>
+    <div class="ld-bar"><i></i></div>
+    <div class="ld-gold"></div>
   </div>
 
   <!-- cursor (só computador) -->
@@ -73,21 +78,22 @@
           </h1>
           <p class="hero-lead" data-reveal>Faço vídeos, sites, aplicações e escritórios de inteligência artificial — <span class="em">e sei vender aquilo que crio.</span></p>
           <div class="hero-ctas" data-reveal>
-            <a class="btn btn-primary" data-magnetic href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20o%20seu%20portf%C3%B3lio." target="_blank" rel="noopener">
-              Falar no WhatsApp <span class="arr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
-            </a>
-            <a class="btn btn-ghost" data-magnetic href="#habilidades">Ver o meu trabalho</a>
+            <button class="play-btn" type="button" data-stories="0" data-sfx="select">
+              <span class="pb-ring" aria-hidden="true"><img src="assets/cesar-600.webp" alt="" width="600" height="642"><i class="pb-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg></i></span>
+              <span class="pb-txt"><b>Ver o meu trabalho em 1 minuto</b><small>7 histórias curtas · toque para avançar</small></span>
+            </button>
+            <a class="btn btn-ghost hero-wa" data-magnetic href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20o%20seu%20portf%C3%B3lio." target="_blank" rel="noopener">Falar no WhatsApp</a>
           </div>
         </div>
         <div class="hero-meta mono" aria-hidden="true"><span>24 anos</span><span>TI · IA · Vendas</span><span class="hm-scroll">Rolar <i></i></span></div>
       </div>
-      <div class="menu" aria-label="O que eu faço">
-        <span class="menu-k mono">O que eu faço <i>↓</i></span>
-        <div class="menu-chips"></div>
+      <!-- destaques no estilo das histórias: cada círculo abre a história desse serviço -->
+      <div class="bubbles" aria-label="Escolha um serviço para ver">
+        <div class="bubbles-row"></div>
       </div>
     </section>
 
-    <!-- faixa em movimento -->
+<!-- faixa em movimento -->
     <div class="marquee" aria-hidden="true">
       <div class="mq-track">
         <span>Editor de vídeo</span><i>✦</i><span class="serif">Sites com motion</span><i>✦</i><span>Aplicações</span><i>✦</i><span class="serif">Agentes de IA</span><i>✦</i><span>Tour virtual 3D</span><i>✦</i><span class="serif">Vendas</span><i>✦</i>
@@ -95,16 +101,17 @@
       </div>
     </div>
 
-    <!-- HABILIDADES -->
+    <!-- O QUE EU FAÇO -->
     <section id="habilidades" class="skills" aria-labelledby="skills-title">
       <div class="wrap skills-head">
         <span class="mono sec-tag">(01) — O que eu faço</span>
-        <h2 id="skills-title" class="sec-title" data-split>Sete serviços. <span class="serif">Sete trabalhos</span> para ver.</h2>
-        <p class="sec-sub">Cada cartão abre uma demonstração real, feita por mim. Toque no que mais lhe interessa.</p>
+        <h2 id="skills-title" class="sec-title" data-split>O que eu sei fazer, <span class="serif">com exemplos reais.</span></h2>
+        <div class="skills-sub">
+          <p class="sec-sub">Cada cartão abre uma demonstração feita por mim, a funcionar no seu telemóvel. Toque no que mais lhe interessa.</p>
+          <button class="btn btn-ghost sk-play" type="button" data-stories="0" data-sfx="select"><span class="sk-dot" aria-hidden="true">▶</span> Ou veja tudo em 1 minuto</button>
+        </div>
       </div>
-
-      <!-- vitrine: os 7 trabalhos à vista de uma vez -->
-      <div class="wrap"><div class="bento"></div></div>
+      <div class="wrap"><ol class="services"></ol></div>
     </section>
 
     <!-- PERCURSO -->
@@ -167,6 +174,39 @@
       </footer>
     </section>
   </main>
+
+  <!-- histórias (ecrã inteiro) -->
+  <div class="stories" role="dialog" aria-modal="true" aria-label="O meu trabalho em histórias" hidden>
+    <div class="st-backdrop"></div>
+    <button class="st-arrow st-prev" type="button" aria-label="História anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3 5 8l5 5"/></svg></button>
+    <div class="st-frame">
+      <div class="st-media"></div>
+      <div class="st-shade" aria-hidden="true"></div>
+      <div class="st-bars" aria-hidden="true"></div>
+      <div class="st-head">
+        <span class="st-ava"><img src="assets/cesar-600.webp" alt="" width="600" height="642"></span>
+        <span class="st-who"><b>César Varanda</b><small class="st-tag"></small></span>
+        <span class="st-paused mono" aria-hidden="true">Pausa</span>
+        <button class="st-close" type="button" aria-label="Fechar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg></button>
+      </div>
+      <div class="st-tap st-tap-l" aria-hidden="true"></div>
+      <div class="st-tap st-tap-r" aria-hidden="true"></div>
+      <div class="st-body" aria-live="polite"></div>
+      <div class="st-hint" aria-hidden="true"><span><i class="sh-hand"></i>Toque à direita para avançar</span><small>Manter pressionado para pausar · deslizar para baixo para fechar</small></div>
+    </div>
+    <button class="st-arrow st-next" type="button" aria-label="História seguinte"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3 5 5-5 5"/></svg></button>
+  </div>
+
+  <!-- transição para as demonstrações -->
+  <div class="veil" aria-hidden="true" hidden>
+    <div class="veil-gold"></div>
+    <div class="veil-ink">
+      <div class="veil-k mono"></div>
+      <div class="veil-t"></div>
+      <div class="veil-bar"><i></i></div>
+      <div class="veil-n mono"></div>
+    </div>
+  </div>
 
   <div class="toast" role="status" aria-live="polite"></div>
 

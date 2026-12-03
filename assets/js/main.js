@@ -1,69 +1,94 @@
-/* César Varanda: animações do site principal (GSAP + ScrollTrigger + Lenis). */
+/* César Varanda: site principal.
+   Abertura animada · histórias em ecrã inteiro ("Ver o meu trabalho em 1 minuto") · "O que eu faço" com
+   pré-visualizações em vídeo · transição para as demonstrações · animações de rolagem (GSAP + ScrollTrigger + Lenis). */
 (function () {
-  const SKILLS = [
-    { n: "01", tag: "Vídeo", t: "Editor de vídeo", t2: "& videomaker", d: "Edição, ritmo e cor: vídeos que prendem nos primeiros segundos.", href: "video/", art: "art-video", a: "#ff6a3d", b: "#ff2e63" },
-    { n: "02", tag: "Imobiliário", t: "Vídeos automáticos", t2: "para imobiliárias", d: "Fotos de um imóvel transformadas num vídeo com transições, pronto para o anúncio.", href: "imobiliaria-video/", art: "art-home", a: "#ffb21e", b: "#ff5f1f" },
-    { n: "03", tag: "Web", t: "Sites com", t2: "motion", d: "Sites com animação de scroll ao nível de estúdio. Demonstração: Café Varanda, em Alfama.", href: "cafe-varanda/", art: "art-web", a: "#ff3d8b", b: "#8b3dff" },
-    { n: "04", tag: "Apps", t: "Aplicações", t2: "à medida", d: "Protótipo clicável: app de igreja com cultos, presença, pedidos de oração e ministérios.", href: "app-igreja/", art: "art-app", a: "#2f6bff", b: "#22d3ee" },
-    { n: "05", tag: "IA", t: "Escritórios de", t2: "agentes de IA", d: "Uma equipa de agentes de IA num escritório virtual. Demonstração segura: só para ver.", href: "hub-agentes/", art: "art-ai", a: "#3dff9a", b: "#00b894", dark: true },
-    { n: "06", tag: "3D", t: "Tour virtual", t2: "imobiliário", d: "Escolher o andar e a fração, ver a disponibilidade e passear lá dentro.", href: "tour-3d/", art: "art-3d", a: "#9b5cff", b: "#ec4899" },
-    { n: "07", tag: "Vendas", t: "Vendedor", t2: "com empatia", d: "Comunicação, negociação e fecho, com inteligência emocional.", href: "vendas/", art: "art-sell", a: "#ffe03d", b: "#ff8a1f", dark: true },
+  const WA = "https://wa.me/5591988799224?text=" + encodeURIComponent("Olá César, vi o seu portfólio.");
+  const WA_SELL = "https://wa.me/5591988799224?text=" + encodeURIComponent("Olá César, vi o seu portfólio e gostava de falar sobre vendas.");
+  // os serviços, pela ordem das histórias. v = nome do clipe em assets/previews/<v>-p.mp4 (vertical) e <v>-l.mp4 (horizontal).
+  const S = [
+    { id: "tour", tag: "Tour virtual 3D", short: "Tour 3D", proj: "Miradouro Residences", href: "tour-3d/", v: "tour",
+      t: 'Mostro um prédio <span class="serif">antes de estar construído.</span>',
+      d: "O cliente escolhe o andar, vê que apartamentos estão livres e passeia lá dentro, no telemóvel ou no computador." },
+    { id: "web", tag: "Sites com motion", short: "Sites", proj: "Café Varanda", href: "cafe-varanda/", v: "cafe",
+      t: 'Faço sites que fazem as pessoas <span class="serif">parar de rolar.</span>',
+      d: "Animação que acompanha o dedo, carregamento rápido e um botão claro para reservar. Exemplo: o Café Varanda, em Alfama." },
+    { id: "app", tag: "Aplicações", short: "Apps", proj: "Nova Esperança", href: "app-igreja/", v: "igreja",
+      t: 'Crio aplicações que <span class="serif">qualquer pessoa sabe usar.</span>',
+      d: "Protótipo de uma app para uma igreja: cultos, pedidos de oração, grupos e avisos, tudo na palma da mão." },
+    { id: "ia", tag: "Agentes de IA", short: "IA", proj: "Hub de Agentes", href: "hub-agentes/", v: "hub",
+      t: 'Monto uma equipa de IA <span class="serif">que trabalha por si.</span>',
+      d: "Um escritório virtual onde cada agente tem uma função. Pede-se uma tarefa por mensagem, como no WhatsApp. Demonstração segura." },
+    { id: "video", tag: "Edição de vídeo", short: "Vídeo", proj: "Showreel", href: "video/", v: "video",
+      t: 'Edito vídeos que prendem <span class="serif">nos primeiros segundos.</span>',
+      d: "Corte, ritmo, cor e legendas para redes sociais e anúncios. Veja o meu showreel." },
+    { id: "imob", tag: "Vídeos para imobiliárias", short: "Imobiliária", proj: "Do bruto ao Reel", href: "imobiliaria-video/", v: "imobiliaria",
+      t: 'Transformo os vídeos de uma casa <span class="serif">num Reel pronto a publicar.</span>',
+      d: "Os clipes soltos do imóvel viram um Reel com cortes no ritmo, cor tratada e títulos animados, pronto para o anúncio." },
+    { id: "sell", tag: "Vendas com empatia", short: "Vendas", skill: true,
+      t: 'Sei ouvir, entender <span class="serif">e fechar uma venda.</span>',
+      d: "Tenho formação em Inteligência Emocional: primeiro percebo o que a pessoa precisa, depois mostro o valor e conduzo a conversa até ao sim." },
   ];
-  const ARROW = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+  const DEMOS = S.filter((s) => !s.skill);
+  const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+  const SELL = `<div class="sell" aria-hidden="true"><div class="s"><em>01</em>Ouvir<small>com atenção</small></div><div class="s"><em>02</em>Entender<small>a necessidade</small></div><div class="s"><em>03</em>Propor valor<small>sem pressão</small></div><div class="s"><em>04</em>Fechar<small>com confiança</small></div></div>`;
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const narrow = matchMedia("(max-width: 860px)").matches;
   const hasGsap = !!window.gsap;
+  const sfx = (n) => window.SFX?.play(n);
+  const $ = (s, r = document) => r.querySelector(s);
   if (!hasGsap) document.documentElement.classList.add("no-js");
+  const poster = (s, o = "p") => s.v ? `assets/previews/${s.v}-${o}.webp` : s.img;
+  const clip = (s, o = "p") => s.v ? `assets/previews/${s.v}-${o}.mp4` : null;
 
-  // ---------- conteúdo: uma cena por habilidade ----------
-  const PREVIEW = {
-    "art-video": `<div class="pv-video"><div class="shot"></div><div class="tl"><div><b style="flex:2"></b><b style="flex:3"></b><b style="flex:1.5"></b><b style="flex:2.5"></b></div><div><b style="flex:1"></b><b style="flex:4"></b><b style="flex:2"></b></div><div><b style="flex:6"></b><b style="flex:2"></b></div></div><i class="head"></i></div>`,
-    "art-home": `<div class="pv-home"><div class="before"><i><span class="lbl">ANTES</span></i><i></i><i></i></div><div class="after"><span class="lbl">DEPOIS</span></div></div>`,
-    "art-web": `<div class="pv-web"><div class="page">${'<div class="blk">Café Varanda</div><div class="blk">Alfama</div><div class="blk">Terraço · Lisboa</div>'.repeat(2)}</div></div>`,
-    "art-app": `<div class="pv-app"><div class="phone"><b></b><i></i><i></i><i></i><i></i><u></u></div></div>`,
-    "art-ai": `<div class="pv-ai"><div class="desk" style="left:8%;top:16%"><span>PESQUISA</span></div><div class="desk" style="left:40%;top:16%"><span>VÍDEO</span></div><div class="desk" style="left:72%;top:16%;width:20%"><span>VENDAS</span></div><div class="desk" style="left:24%;top:56%"><span>SITES</span></div><div class="desk" style="left:58%;top:56%"><span>FAZ-TUDO</span></div><i class="bot" style="left:20%;top:40%"></i><i class="bot" style="left:52%;top:42%"></i><i class="bot" style="left:70%;top:78%"></i><span class="status">● 3 agentes a trabalhar · modo demonstração</span></div>`,
-    "art-3d": `<div class="pv-3d"><div class="tower"><i class="face"></i><i class="face"></i><i class="face"></i><i class="face"></i></div><span class="tag">7.º andar · disponível</span></div>`,
-    "art-sell": `<div class="pv-sell"><div class="step"><em>01</em>Ouvir</div><div class="step"><em>02</em>Entender a necessidade</div><div class="step"><em>03</em>Propor valor</div><div class="step"><em>04</em>Fechar</div></div>`,
-  };
-  const DOMAIN = { "art-video": "showreel · césar varanda", "art-home": "antes → depois", "art-web": "cafevaranda.pt (demo)", "art-app": "app da igreja (demo)", "art-ai": "escritório de agentes (demo)", "art-3d": "miradouro residences (demo)", "art-sell": "comunicação · negociação · fecho" };
-  // ---------- vitrine (bento): os 7 trabalhos de uma vez, com imagens reais ----------
-  const ICON = { "art-video": "🎬", "art-home": "🏠", "art-web": "🌐", "art-app": "📱", "art-ai": "🤖", "art-3d": "🏢", "art-sell": "🤝" };
-  const SHOT = { "art-web": "assets/work/cafe.webp", "art-3d": "assets/work/tour.webp", "art-ai": "assets/work/hub.webp", "art-sell": "assets/work/vendas.webp", "art-app": "assets/work/app.webp", "art-home": "assets/work/imobiliaria.webp" };
-  const ORDER = ["art-3d", "art-web", "art-video", "art-app", "art-ai", "art-home", "art-sell"]; // o mais impressionante primeiro
-  const LABEL = { "art-video": "Vídeo", "art-home": "Imobiliário", "art-web": "Sites", "art-app": "Apps", "art-ai": "IA", "art-3d": "3D", "art-sell": "Vendas" };
-  const bento = document.querySelector(".bento");
-  const chipsBox = document.querySelector(".menu-chips");
-  ORDER.forEach((art, k) => {
-    const s = SKILLS.find((x) => x.art === art);
-    if (chipsBox) {
-      const c = document.createElement("a");
-      const skillOnly = art === "art-sell"; // vendas: é uma habilidade, sem página de demonstração
-      c.className = "mchip" + (skillOnly ? " skill" : ""); c.href = skillOnly ? "#cartao-vendas" : s.href; c.style.setProperty("--c", s.a); if (!skillOnly) c.dataset.sfx = "enter";
-      c.innerHTML = `<span>${ICON[art]}</span>${LABEL[art]}`;
-      chipsBox.appendChild(c);
-    }
-    if (!bento) return;
-    const skillOnly = art === "art-sell";
-    const t = document.createElement(skillOnly ? "div" : "a");
-    t.className = `tile t${k + 1}` + (skillOnly ? " skill" : "");
-    if (skillOnly) t.id = "cartao-vendas"; else { t.href = s.href; t.dataset.sfx = "enter"; }
-    t.style.setProperty("--a", s.a); t.style.setProperty("--b", s.b);
-    const media = art === "art-video"
-      ? `<video class="tm" muted loop playsinline preload="none" poster="video/showreel-poster.webp" data-src="video/showreel.mp4"></video>`
-      : skillOnly ? `<div class="tm pv">${PREVIEW[art]}</div>`
-      : SHOT[art] ? `<img class="tm" src="${SHOT[art]}" alt="" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'tm pv',innerHTML:this.dataset.pv}))" data-pv='${PREVIEW[art].replace(/'/g, "&#39;")}'>`
-      : `<div class="tm pv">${PREVIEW[art]}</div>`;
-    t.innerHTML = `<div class="tm-wrap">${media}</div><span class="t-shade"></span>
-      <span class="t-top"><span class="t-n"></span><span class="t-tag">${ICON[art]} ${s.tag}</span></span>
-      <span class="t-bot"><b class="t-t">${s.t} <span class="serif">${s.t2}</span></b><span class="t-d">${s.d}</span>${skillOnly ? `<span class="t-go skill-k">Habilidade · Inteligência emocional</span>` : `<span class="t-go">Ver demonstração <i>${ARROW}</i></span>`}</span>`;
-    bento.appendChild(t);
+  // ---------- círculos (destaques) por baixo do hero ----------
+  const row = $(".bubbles-row");
+  if (row) {
+    row.insertAdjacentHTML("beforebegin", '<span class="bubbles-k mono">Toque num círculo para ver <i>●</i></span>');
+    S.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "bubble"; b.dataset.stories = i; b.dataset.sfx = "select";
+      b.innerHTML = `<span class="bb-ring">${s.skill ? '<span class="bb-fill" aria-hidden="true">🤝</span>' : `<img src="${poster(s)}" alt="" width="160" height="160" loading="lazy" decoding="async">`}</span><span>${s.short}</span>`;
+      b.setAttribute("aria-label", `Ver: ${s.tag}`);
+      row.appendChild(b);
+    });
+  }
+
+  // ---------- O que eu faço: cartões com pré-visualização em vídeo ----------
+  const list = $(".services");
+  const orient = narrow ? "p" : "l";
+  if (list) S.forEach((s, i) => {
+    const li = document.createElement("li");
+    const n = String(i + 1).padStart(2, "0");
+    const media = s.skill ? SELL
+      : s.v ? `<video muted loop playsinline preload="none" poster="${poster(s, orient)}" data-src="${clip(s, orient)}"></video>`
+      : `<img class="kb" src="${s.img}" alt="" loading="lazy" decoding="async">`;
+    const inner = `<div class="svc-copy">
+        <span class="svc-k mono"><span class="n">${n}</span>${s.tag}</span>
+        <h3 class="svc-t">${s.t}</h3>
+        <p class="svc-d">${s.d}</p>
+        ${s.skill ? `<span class="svc-skill-k">Habilidade, sem demonstração · <a href="${WA_SELL}" target="_blank" rel="noopener">Falar comigo</a></span>` : `<span class="svc-go">Ver exemplo ao vivo <span class="arr">${ARROW}</span></span>`}
+      </div>
+      <div class="svc-media">${s.skill ? "" : '<span class="svc-live"><i></i>Pré-visualização</span><span class="svc-tap">Tocar para abrir</span>'}${media}</div>`;
+    li.innerHTML = s.skill ? `<div class="svc skill">${inner}</div>` : `<a class="svc" href="${s.href}" data-sfx="enter" aria-label="${s.tag}: ver exemplo ao vivo">${inner}</a>`;
+    list.appendChild(li);
   });
-  // o vídeo do showreel só carrega quando o cartão aparece
-  document.querySelectorAll(".tile video[data-src]").forEach((v) => new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; v.src = v.dataset.src; v.play().catch(() => {}); o.disconnect(); }, { rootMargin: "200px" }).observe(v));
+
+  // vídeos e animações dos cartões: só correm quando estão à vista
+  let storiesOpen = false;
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const m = e.target; m._vis = e.isIntersecting;
+    const v = m.querySelector("video");
+    m.classList.toggle("paused-anim", !e.isIntersecting);
+    if (!v) return;
+    if (e.isIntersecting && !storiesOpen) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+  }), { rootMargin: "80px 0px" });
+  document.querySelectorAll(".svc-media").forEach((m) => io.observe(m));
+  const cardVideos = (play) => document.querySelectorAll(".svc-media").forEach((m) => { const v = m.querySelector("video"); if (!v) return; if (play && m._vis) v.play().catch(() => {}); else v.pause(); });
 
   // ---------- aviso rápido e copiar e-mail ----------
-  const toastEl = document.querySelector(".toast");
+  const toastEl = $(".toast");
   let toastT;
   const toast = (msg) => { if (!toastEl) return; toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("show"), 2200); };
   document.querySelectorAll(".copy-mail").forEach((b) => b.addEventListener("click", async () => {
@@ -71,42 +96,210 @@
     try { await navigator.clipboard.writeText(mail); toast("E-mail copiado ✓"); } catch { location.href = "mailto:" + mail; }
   }));
 
-  // ---------- transição de entrada: a janela cresce até encher o ecrã ----------
-  function go(href, fromEl) {
-    const sk = SKILLS.find((k) => k.href === href) || SKILLS[0];
-    try { sessionStorage.setItem("cv-enter", JSON.stringify({ a: sk.a, b: sk.b, dark: !!sk.dark, t: sk.t, t2: sk.t2, n: sk.n })); } catch { /* ok */ }
-    if (!window.gsap || reduce) { location.href = href; return; }
-    const r = (fromEl || document.body).getBoundingClientRect();
-    const layer = document.createElement("div");
-    layer.className = "zoom-layer" + (sk.dark ? " dark" : "");
-    layer.style.background = `radial-gradient(120% 90% at 80% 10%, ${sk.b}, transparent 60%), linear-gradient(140deg, ${sk.a}, ${sk.b})`;
-    layer.innerHTML = `<div class="zl-txt"><span class="zl-k">A entrar · ${sk.n} / 07</span><span class="zl-t">${sk.t} <span class="serif">${sk.t2}</span></span></div>`;
-    Object.assign(layer.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: "22px" });
-    document.body.appendChild(layer);
+  // ---------- transição para as demonstrações: cortina dourada + nome do projeto + barra ----------
+  const veil = $(".veil");
+  let lenis = null;
+  function go(href) {
+    const s = DEMOS.find((x) => x.href === href) || { tag: "Demonstração", proj: "" };
+    const n = DEMOS.indexOf(s) + 1;
+    try { sessionStorage.setItem("cv-enter", JSON.stringify({ t: s.tag, p: s.proj, n, of: DEMOS.length })); } catch { /* ok */ }
+    if (!hasGsap || reduce || !veil) { location.href = href; return; }
     lenis?.stop();
+    veil.hidden = false;
+    $(".veil-k", veil).textContent = `A abrir · ${String(n).padStart(2, "0")} / ${String(DEMOS.length).padStart(2, "0")}`;
+    $(".veil-t", veil).innerHTML = `${s.tag}<span class="serif">${s.proj}</span>`;
+    const num = $(".veil-n", veil), bar = $(".veil-bar i", veil), c = { v: 0 };
+    const content = veil.querySelectorAll(".veil-k, .veil-t, .veil-bar, .veil-n");
     gsap.timeline({ onComplete: () => { location.href = href; } })
-      .to(layer, { left: 0, top: 0, width: innerWidth, height: innerHeight, borderRadius: 0, duration: .95, ease: "expo.inOut" })
-      .fromTo(layer.querySelector(".zl-txt"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: "power3.out" }, "-=.35")
-      .to({}, { duration: .25 });
+      .set(content, { opacity: 0, y: 24 })
+      .fromTo(".veil-gold", { y: 0, yPercent: 101 }, { yPercent: 0, duration: .55, ease: "power4.inOut" })
+      .fromTo(".veil-ink", { y: 0, yPercent: 101 }, { yPercent: 0, duration: .6, ease: "power4.inOut" }, .1)
+      .to(content, { opacity: 1, y: 0, duration: .45, stagger: .05, ease: "power3.out" }, .45)
+      .to(c, { v: 100, duration: .7, ease: "power2.inOut", onUpdate: () => { bar.style.transform = `scaleX(${c.v / 100})`; num.textContent = String(Math.round(c.v)).padStart(3, "0") + "%"; } }, .5);
   }
-  // voltar do histórico: tira a camada que tinha ficado
-  addEventListener("pageshow", (e) => { if (e.persisted) { document.querySelectorAll(".zoom-layer").forEach((x) => x.remove()); lenis?.start(); } });
+  addEventListener("pageshow", (e) => { if (!e.persisted) return; if (veil) veil.hidden = true; if (!storiesOpen) lenis?.start(); });
   document.addEventListener("click", (e) => {
-    const a = e.target.closest("a.tile, .mchip:not(.skill)");
-    if (!a || e.metaKey || e.ctrlKey) return;
+    const a = e.target.closest("a.svc, a[data-go]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    go(a.getAttribute("href"), a);
+    go(a.getAttribute("href"));
   });
 
-  if (!hasGsap) { document.body.classList.remove("is-loading"); document.querySelector(".loader")?.remove(); return; }
+  // ================================================================
+  // HISTÓRIAS: ecrã inteiro, como no Instagram/WhatsApp
+  // ================================================================
+  const ST = $(".stories");
+  const stories = (() => {
+    if (!ST) return { open() {} };
+    const frame = $(".st-frame", ST), media = $(".st-media", ST), body = $(".st-body", ST), barsBox = $(".st-bars", ST), hint = $(".st-hint", ST);
+    const DUR = 6500;
+    barsBox.innerHTML = S.map(() => "<span><i></i></span>").join("");
+    const bars = [...barsBox.querySelectorAll("i")];
+    let i = 0, t = 0, last = 0, raf = 0, held = false, hintOn = false, pushed = false, opener = null;
+    const seen = new Set();
+    const paused = () => held || hintOn || document.hidden;
+    const paintBars = () => bars.forEach((b, k) => { b.style.transform = `scaleX(${k < i ? 1 : k > i ? 0 : Math.min(1, t / DUR)})`; });
+
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(64, now - (last || now)); last = now;
+      ST.classList.toggle("paused", held);
+      if (paused()) return;
+      t += dt;
+      bars[i].style.transform = `scaleX(${Math.min(1, t / DUR)})`;
+      if (t >= DUR) next(true);
+    }
+    function render(k, dir) {
+      const s = S[k];
+      $(".st-tag", ST).textContent = s.tag;
+      // fundo: vídeo em movimento (ou imagem / animação da habilidade)
+      const old = [...media.children];
+      let el;
+      if (s.skill) { media.insertAdjacentHTML("beforeend", SELL); el = media.lastElementChild; }
+      else if (s.v) {
+        el = document.createElement("video");
+        Object.assign(el, { muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto", poster: poster(s) });
+        el.setAttribute("muted", ""); el.setAttribute("playsinline", "");
+        el.src = clip(s); media.appendChild(el); el.play().catch(() => {});
+      } else { el = new Image(); el.src = s.img; el.alt = ""; el.className = "kb"; media.appendChild(el); }
+      if (hasGsap && !reduce && old.length) {
+        gsap.fromTo(el, { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: .55, ease: "power3.out", onComplete: () => old.forEach((o) => { o.pause?.(); o.removeAttribute?.("src"); o.remove(); }) });
+      } else old.forEach((o) => { o.pause?.(); o.remove(); });
+      // texto + botão
+      const n = `${String(k + 1).padStart(2, "0")} / ${String(S.length).padStart(2, "0")}`;
+      body.innerHTML = `<span class="sb-k mono"><span class="n">${n}</span>${s.tag}</span>
+        <h2 class="sb-t">${s.t}</h2>
+        <p class="sb-d">${s.d}</p>
+        ${s.skill ? `<span class="sb-skill">Habilidade · Inteligência emocional</span><a class="sb-go ghost" href="${WA_SELL}" target="_blank" rel="noopener">Falar comigo no WhatsApp <span class="arr">${ARROW}</span></a>`
+          : `<a class="sb-go" href="${s.href}" data-go data-sfx="enter">Ver o exemplo ao vivo <span class="arr">${ARROW}</span></a>`}`;
+      if (hasGsap && !reduce) gsap.from(body.children, { y: dir < 0 ? -16 : 22, opacity: 0, duration: .55, stagger: .06, ease: "power3.out" });
+      $(".st-prev", ST).disabled = k === 0;
+      // pré-carrega o seguinte
+      const nx = S[k + 1]; if (nx && !nx.skill) { const im = new Image(); im.src = poster(nx); }
+      seen.add(k); document.querySelectorAll(`.bubble[data-stories="${k}"]`).forEach((b) => b.classList.add("seen"));
+    }
+    function show(k, dir = 1) {
+      i = Math.max(0, Math.min(S.length - 1, k)); t = 0; paintBars(); render(i, dir);
+    }
+    function next(auto) { if (i < S.length - 1) { show(i + 1, 1); sfx(auto ? "tick" : "whoosh"); } else close(); }
+    function prev() { if (i > 0) { show(i - 1, -1); sfx("whoosh"); } else { t = 0; paintBars(); } }
+
+    function open(k = 0, from) {
+      opener = from || document.activeElement;
+      if (storiesOpen) { show(k); return; }
+      storiesOpen = true;
+      ST.hidden = false;
+      document.documentElement.classList.add("st-vlock");
+      lenis?.stop(); cardVideos(false);
+      try { history.pushState({ stories: 1 }, "", "#historias"); pushed = true; } catch { pushed = false; }
+      show(k);
+      last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+      if (hasGsap && !reduce) {
+        gsap.fromTo(".st-backdrop", { opacity: 0 }, { opacity: 1, duration: .35 });
+        gsap.fromTo(frame, { y: 40, scale: .94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .55, ease: "expo.out" });
+      }
+      $(".st-close", ST).focus({ preventScroll: true });
+      let shown = false; try { shown = localStorage.getItem("cv-st-hint") === "1"; } catch { /* ok */ }
+      if (!shown) {
+        hintOn = true; try { localStorage.setItem("cv-st-hint", "1"); } catch { /* ok */ }
+        if (hasGsap) gsap.to(hint, { opacity: 1, duration: .35, delay: .35 }); else hint.style.opacity = 1;
+        setTimeout(hideHint, 2600);
+      }
+    }
+    function hideHint() { if (!hintOn) return; hintOn = false; last = 0; if (hasGsap) gsap.to(hint, { opacity: 0, duration: .3 }); else hint.style.opacity = 0; }
+    function close(fromPop) {
+      if (!storiesOpen) return;
+      storiesOpen = false; held = false; hideHint();
+      cancelAnimationFrame(raf);
+      const done = () => {
+        ST.hidden = true; frame.style.transform = "";
+        media.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); });
+        media.innerHTML = "";
+        document.documentElement.classList.remove("st-vlock");
+        lenis?.start(); cardVideos(true);
+        opener?.focus?.({ preventScroll: true });
+      };
+      if (hasGsap && !reduce) {
+        gsap.to(".st-backdrop", { opacity: 0, duration: .3 });
+        gsap.to(frame, { y: 60, scale: .94, opacity: 0, duration: .35, ease: "power3.in", onComplete: done });
+      } else done();
+      sfx("whoosh");
+      if (pushed && !fromPop) { pushed = false; history.back(); }
+      pushed = false;
+    }
+    addEventListener("popstate", () => { if (storiesOpen) { pushed = false; close(true); } });
+    if (location.hash === "#historias") history.replaceState(null, "", location.pathname + location.search);
+
+    // gestos: toque (esq./dir.), manter = pausa, deslizar para baixo = fechar, deslizar para o lado = mudar
+    let p0 = null, holdT = 0, drag = "";
+    frame.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("a, button") || e.button > 0) return;
+      p0 = { x: e.clientX, y: e.clientY, t: performance.now() }; drag = "";
+      frame.setPointerCapture?.(e.pointerId);
+      clearTimeout(holdT); holdT = setTimeout(() => { held = true; }, 200);
+    });
+    frame.addEventListener("pointermove", (e) => {
+      if (!p0) return;
+      const dx = e.clientX - p0.x, dy = e.clientY - p0.y;
+      if (!drag && Math.hypot(dx, dy) > 10) { drag = Math.abs(dy) > Math.abs(dx) ? "y" : "x"; clearTimeout(holdT); held = true; }
+      if (drag === "y" && dy > 0) frame.style.transform = `translateY(${dy * .9}px) scale(${1 - Math.min(dy, 400) / 2200})`;
+    });
+    const end = (e, cancel) => {
+      if (!p0) return;
+      clearTimeout(holdT);
+      const dx = e.clientX - p0.x, dy = e.clientY - p0.y, dt = performance.now() - p0.t, wasHeld = held && !drag;
+      p0 = null; held = false;
+      if (cancel) { frame.style.transform = ""; return; }
+      if (drag === "y") {
+        if (dy > 90) close();
+        else if (hasGsap) gsap.to(frame, { y: 0, scale: 1, duration: .4, ease: "power3.out", clearProps: "transform" }); else frame.style.transform = "";
+        return;
+      }
+      if (drag === "x") { if (Math.abs(dx) > 50) (dx < 0 ? next() : prev()); return; }
+      if (hintOn) { hideHint(); return; }
+      if (wasHeld || dt > 260) return; // foi uma pausa, não um toque
+      const r = frame.getBoundingClientRect();
+      if (e.clientX - r.left < r.width * .32) prev(); else next();
+    };
+    frame.addEventListener("pointerup", (e) => end(e));
+    frame.addEventListener("pointercancel", (e) => end(e, true));
+    frame.addEventListener("contextmenu", (e) => e.preventDefault());
+    $(".st-close", ST).addEventListener("click", () => close());
+    $(".st-prev", ST).addEventListener("click", prev);
+    $(".st-next", ST).addEventListener("click", () => next());
+    $(".st-backdrop", ST).addEventListener("click", () => close());
+    addEventListener("keydown", (e) => {
+      if (!storiesOpen) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); hideHint(); next(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); hideHint(); prev(); }
+      else if (e.key === "Escape") { e.preventDefault(); close(); }
+      else if (e.key === " " && !e.target.closest?.("a, button")) { e.preventDefault(); held = !held; ST.classList.toggle("paused", held); }
+      else if (e.key === "Tab") { // mantém o foco dentro das histórias
+        const f = [...ST.querySelectorAll("a[href], button:not([disabled])")].filter((x) => x.offsetParent);
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    document.addEventListener("visibilitychange", () => { last = 0; });
+    return { open, close, get index() { return i; } };
+  })();
+  window.__stories = stories;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-stories]");
+    if (!b) return;
+    e.preventDefault();
+    stories.open(+b.dataset.stories || 0, b);
+  });
+
+  if (!hasGsap) { document.body.classList.remove("is-loading"); $(".loader")?.remove(); return; }
   gsap.registerPlugin(ScrollTrigger);
   // telemóvel: a barra de endereço a aparecer/desaparecer não deve recalcular tudo (era a causa dos "saltos")
   ScrollTrigger.config({ ignoreMobileResize: true });
   const lite = !fine || innerWidth < 860; // modo leve: telemóvel e tablet
 
-  // ---------- rolagem suave ----------
-  let lenis = null;
-  if (!reduce && window.Lenis) {
+  // ---------- rolagem suave (só computador; no telemóvel a rolagem é nativa) ----------
+  if (!reduce && window.Lenis && !lite) {
     lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: false });
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -114,7 +307,7 @@
     lenis.stop();
   }
   document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
-    const id = a.getAttribute("href"); const el = document.querySelector(id);
+    const id = a.getAttribute("href"); const el = id.length > 1 && document.querySelector(id);
     if (!el) return; e.preventDefault();
     if (lenis) lenis.scrollTo(el, { offset: id === "#topo" ? 0 : -20, duration: 1.4 }); else el.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   }));
@@ -139,67 +332,98 @@
     return el.querySelectorAll(".w > span");
   }
 
-  // ---------- abertura ----------
-  const loader = document.querySelector(".loader");
-  const num = document.querySelector(".lc-num");
-  const bar = document.querySelector(".loader-bar i");
+  // ================================================================
+  // ABERTURA: o nome desenha-se, o contador corre, a cortina dourada passa
+  // ================================================================
+  const loader = $(".loader");
+  const num = $(".lc-num");
+  const bar = $(".ld-bar i");
   const heroWords = document.querySelectorAll(".ht-word");
   const heroReveal = document.querySelectorAll(".hero [data-reveal]");
-  const photo = document.querySelector(".hero-photo");
+  const photo = $(".hero-photo");
+  let quick = false;
+  try { quick = !!sessionStorage.getItem("cv-seen"); sessionStorage.setItem("cv-seen", "1"); } catch { /* ok */ }
   gsap.set(heroWords, { yPercent: 110 });
   gsap.set(heroReveal, { y: 24, opacity: 0 });
   gsap.set(photo, { clipPath: "inset(100% 0% 0% 0%)", scale: 1.08, transformOrigin: "50% 100%" });
-  gsap.set(".hero-meta", { opacity: 0 });
-  gsap.set(".loader-name > span", { yPercent: 0 });
+  gsap.set([".hero-meta", ".bubbles"], { opacity: 0 });
 
-  const ready = Promise.all([
-    document.fonts ? document.fonts.ready : Promise.resolve(),
-    new Promise((r) => { const img = document.querySelector(".hero-photo img"); if (!img || img.complete) r(); else { img.onload = img.onerror = r; } }),
-    new Promise((r) => setTimeout(r, reduce ? 0 : 1300)),
-  ]);
+  const paint = (v) => { num.textContent = String(Math.round(v)).padStart(3, "0"); bar.style.transform = `scaleX(${v / 100})`; };
   const counter = { v: 0 };
-  const countTw = gsap.to(counter, { v: 92, duration: reduce ? .01 : 1.6, ease: "power2.out", onUpdate: () => { num.textContent = String(Math.round(counter.v)).padStart(3, "0"); bar.style.transform = `scaleX(${counter.v / 100})`; } });
-  ready.then(() => {
-    countTw.kill();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const fontsOk = Promise.race([document.fonts ? Promise.all([document.fonts.load('800 100px "Archivo"'), document.fonts.load('italic 400 100px "Instrument Serif"')]) : Promise.resolve(), wait(700)]);
+  const imgOk = new Promise((r) => { const img = $(".hero-photo img"); if (!img || img.complete) r(); else { img.onload = img.onerror = r; } });
+  let exited = false;
+  // o SVG do nome ajusta-se ao texto (ocupa a largura toda no telemóvel)
+  function fitName() {
+    const svg = $(".ld-name"); if (!svg) return;
+    try { const b = svg.getBBox(); if (b.width) svg.setAttribute("viewBox", `${b.x - 10} ${b.y - 10} ${b.width + 20} ${b.height + 20}`); } catch { /* ok */ }
+  }
+  function revealHero() {
+    document.body.classList.remove("is-loading"); lenis?.start();
     gsap.timeline()
-      .to(counter, { v: 100, duration: .35, ease: "power1.out", onUpdate: () => { num.textContent = String(Math.round(counter.v)).padStart(3, "0"); bar.style.transform = `scaleX(${counter.v / 100})`; } })
-      .to(".loader-name > span", { yPercent: -120, opacity: 0, duration: .6, stagger: .06, ease: "power3.in" }, "+=.1")
-      .to(loader, { clipPath: "inset(0 0 100% 0)", duration: 1, ease: "expo.inOut" }, "-=.25")
-      .add(() => { document.body.classList.remove("is-loading"); lenis?.start(); }, "-=.6")
-      .to(heroWords, { yPercent: 0, duration: 1.25, stagger: .09, ease: "expo.out" }, "-=.55")
-      .to(photo, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 1.5, ease: "expo.out" }, "<.05")
-      .to(heroReveal, { y: 0, opacity: 1, duration: 1, stagger: .08, ease: "power3.out" }, "<.25")
-      .to(".hero-meta", { opacity: 1, duration: .8 }, "<.2")
-      .add(() => { loader.remove(); window.SFX?.play("chime"); });
-  });
+      .to(heroWords, { yPercent: 0, duration: 1.2, stagger: .09, ease: "expo.out" })
+      .to(photo, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 1.4, ease: "expo.out" }, "<.05")
+      .to(heroReveal, { y: 0, opacity: 1, duration: .9, stagger: .07, ease: "power3.out" }, "<.2")
+      .to([".hero-meta", ".bubbles"], { opacity: 1, duration: .7 }, "<.2")
+      .from(".bubble", { y: 18, opacity: 0, duration: .6, stagger: .05, ease: "power3.out" }, "<");
+  }
+  function exit() {
+    if (exited) return; exited = true;
+    gsap.killTweensOf(counter);
+    const tl = gsap.timeline({ onComplete: () => { loader.remove(); sfx("chime"); } });
+    if (!quick) tl.to(counter, { v: 100, duration: .2, ease: "none", onUpdate: () => paint(counter.v) });
+    tl.to(".ld-gold", { yPercent: 0, duration: quick ? .45 : .5, ease: "power4.in" })
+      .set([".ld-ink", ".ld-top", ".ld-name", ".ld-bottom", ".ld-bar"], { autoAlpha: 0 })
+      .add(revealHero, "+=.02")
+      .to(".ld-gold", { yPercent: -101, duration: .62, ease: "power4.inOut" }, "<");
+  }
+  if (reduce) { loader.remove(); revealHero(); }
+  else {
+    gsap.set(".ld-gold", { y: 0, yPercent: 101, visibility: "visible" });
+    fontsOk.then(fitName);
+    loader.addEventListener("pointerdown", exit);
+    addEventListener("keydown", function k() { if (!exited) exit(); removeEventListener("keydown", k); });
+    setTimeout(() => loader.classList.add("can-skip"), 600);
+    setTimeout(exit, 4000); // nunca prende ninguém
+    if (quick) {
+      gsap.set([".ld-a", ".ld-b"], { strokeDashoffset: 0, fillOpacity: 1, strokeOpacity: 0 });
+      paint(100);
+      fontsOk.then(() => setTimeout(exit, 250));
+    } else fontsOk.then(() => {
+      gsap.timeline()
+        .to(".ld-a", { strokeDashoffset: 0, duration: 1.05, ease: "power2.inOut" })
+        .to(".ld-b", { strokeDashoffset: 0, duration: 1, ease: "power2.inOut" }, .2)
+        .to(".ld-a", { fillOpacity: 1, strokeOpacity: 0, duration: .45, ease: "power1.out" }, .85)
+        .to(".ld-b", { fillOpacity: 1, strokeOpacity: 0, duration: .45, ease: "power1.out" }, 1);
+      gsap.to(counter, { v: 92, duration: 1.3, ease: "power2.inOut", onUpdate: () => paint(counter.v) });
+      Promise.all([imgOk, wait(1450)]).then(exit);
+    });
+  }
 
-  // ---------- nome vivo: letras que respiram e reagem ao rato/dedo ----------
-  const nameWords = document.querySelectorAll(".ht-word");
+  // ---------- nome vivo: letras que respiram e reagem ao rato ----------
   const letters = [];
-  nameWords.forEach((w, wi) => {
+  heroWords.forEach((w, wi) => {
     const txt = w.textContent; w.textContent = "";
-    [...txt].forEach((ch) => { const sp = document.createElement("span"); sp.className = "ch"; sp.textContent = ch; sp.style.setProperty("--i", letters.length); w.appendChild(sp); letters.push({ el: sp, wi, i: letters.length, prox: 0 }); });
+    [...txt].forEach((ch) => { const sp = document.createElement("span"); sp.className = "ch"; sp.textContent = ch; sp.style.setProperty("--i", letters.length); w.appendChild(sp); letters.push({ el: sp, wi, prox: 0 }); });
   });
   if (!reduce && !lite) {
     const ptr = { x: -9999, y: -9999 };
-    const hero = document.querySelector(".hero-panel");
+    const hero = $(".hero-panel");
     hero.addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; });
     hero.addEventListener("pointerleave", () => { ptr.x = ptr.y = -9999; });
     let boxes = [], lastMeasure = 0;
     gsap.ticker.add((t) => {
-      if (scrollY > innerHeight) return; // fora do ecrã: não gasta
+      if (scrollY > innerHeight || storiesOpen) return; // fora do ecrã: não gasta
       const now = performance.now();
       if (now - lastMeasure > 500) { boxes = letters.map((l) => l.el.getBoundingClientRect()); lastMeasure = now; }
       letters.forEach((l, k) => {
         const b = boxes[k]; if (!b) return;
         const d = Math.hypot(ptr.x - (b.left + b.width / 2), ptr.y - (b.top + b.height / 2));
-        const target = Math.max(0, 1 - d / 260);
-        l.prox += (target - l.prox) * 0.12;
+        l.prox += (Math.max(0, 1 - d / 260) - l.prox) * 0.12;
         if (l.wi === 0) {
           const wave = Math.sin(t * 1.6 + k * 0.8);
-          const wdth = 112 + wave * 9 + l.prox * 12;
-          const wght = 780 + wave * 70 + l.prox * 120;
-          l.el.style.fontVariationSettings = `"wdth" ${wdth.toFixed(1)}, "wght" ${wght.toFixed(0)}`;
+          l.el.style.fontVariationSettings = `"wdth" ${(112 + wave * 9 + l.prox * 12).toFixed(1)}, "wght" ${(780 + wave * 70 + l.prox * 120).toFixed(0)}`;
           l.el.style.transform = `translateY(${(-l.prox * 10).toFixed(2)}%)`;
         } else {
           const fl = Math.sin(t * 1.1 + k * 0.65) * 3.2;
@@ -209,33 +433,32 @@
     });
   }
 
-  // ---------- hero: parallax ao sair ----------
-  gsap.to(".hero-photo", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".hero-panel", start: "top top", end: "bottom top", scrub: true } });
-  gsap.to(".hero-copy", { yPercent: -18, opacity: .2, ease: "none", scrollTrigger: { trigger: ".hero-panel", start: "center center", end: "bottom top", scrub: true } });
-  gsap.from(".hero-steps li", { y: 30, opacity: 0, stagger: .1, duration: .9, ease: "power3.out", scrollTrigger: { trigger: ".hero-steps", start: "top 92%" } });
+  // ---------- hero: parallax ao sair (só computador) ----------
+  if (!lite) {
+    gsap.to(".hero-photo", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".hero-panel", start: "top top", end: "bottom top", scrub: true } });
+    gsap.to(".hero-copy", { yPercent: -14, opacity: .25, ease: "none", scrollTrigger: { trigger: ".hero-panel", start: "center center", end: "bottom top", scrub: true } });
+  }
 
-  // ---------- faixa que acelera com a rolagem ----------
-  const track = document.querySelector(".mq-track");
+  // ---------- faixa em movimento ----------
+  const track = $(".mq-track");
   if (track && !reduce) {
     const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: "none", repeat: -1 });
+    new IntersectionObserver(([e]) => (e.isIntersecting ? loop.play() : loop.pause())).observe(track);
     let dir = 1;
-    if (!lite) ScrollTrigger.create({
-      onUpdate: (self) => {
-        const v = self.getVelocity();
-        if (v) dir = v > 0 ? 1 : -1;
+    if (!lite) {
+      ScrollTrigger.create({ onUpdate: (self) => {
+        const v = self.getVelocity(); if (v) dir = v > 0 ? 1 : -1;
         gsap.to(loop, { timeScale: dir * (1 + Math.min(Math.abs(v) / 600, 5)), duration: .3, overwrite: true });
-        gsap.to(track, { skewX: gsap.utils.clamp(-8, 8, -v / 300), duration: .4, overwrite: "auto" });
-      },
-    });
-    if (!lite) ScrollTrigger.addEventListener("scrollEnd", () => { gsap.to(loop, { timeScale: dir, duration: 1 }); gsap.to(track, { skewX: 0, duration: .8 }); });
+      } });
+      ScrollTrigger.addEventListener("scrollEnd", () => gsap.to(loop, { timeScale: dir, duration: 1 }));
+    }
   }
 
   // ---------- títulos palavra a palavra ----------
   document.querySelectorAll("[data-split]").forEach((el) => {
     const words = splitWords(el);
-    gsap.from(words, { yPercent: 115, duration: 1.1, stagger: .05, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 85%" } });
+    gsap.from(words, { yPercent: 115, duration: 1.1, stagger: .05, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 88%" } });
   });
-
   // frase do percurso: as palavras acendem com a rolagem
   document.querySelectorAll("[data-words]").forEach((el) => {
     const walk = (node) => [...node.childNodes].forEach((ch) => {
@@ -248,66 +471,43 @@
     walk(el);
     gsap.to(el.querySelectorAll(".wd"), { opacity: 1, stagger: .1, ease: "none", scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true } });
   });
-
-  // revelações simples
   gsap.utils.toArray("[data-reveal]").filter((el) => !el.closest(".hero")).forEach((el) => {
     gsap.from(el, { y: 30, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 90%" } });
   });
+  gsap.from(".skills-sub", { y: 24, opacity: 0, duration: .9, ease: "power3.out", scrollTrigger: { trigger: ".skills-sub", start: "top 92%" } });
 
-  // ---------- colunas inclinadas ----------
-  const mm = gsap.matchMedia();
+  // ---------- cartões dos serviços: entram ao aparecer ----------
+  gsap.utils.toArray(".svc").forEach((c) => {
+    gsap.from(c, { y: 60, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: c, start: "top 92%" } });
+    gsap.from(c.querySelector(".svc-media"), { scale: .94, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: c, start: "top 92%" } });
+  });
+
+  // ---------- colunas inclinadas do percurso ----------
   [[".tc-a", -22], [".tc-b", 10], [".tc-c", -34]].forEach(([sel, end], i) => {
-    gsap.fromTo(sel, { yPercent: i === 1 ? -16 : 4 }, { yPercent: end, ease: "none", scrollTrigger: { trigger: ".tilt-cols", start: "top bottom", end: "bottom top", scrub: .6 } });
+    gsap.fromTo(sel, { yPercent: i === 1 ? -16 : 4 }, { yPercent: end, ease: "none", scrollTrigger: { trigger: ".tilt-cols", start: "top bottom", end: "bottom top", scrub: lite ? true : .6 } });
   });
 
   // ---------- contacto ----------
   gsap.from(".ct-line > span", { yPercent: 110, duration: 1.2, stagger: .1, ease: "expo.out", scrollTrigger: { trigger: ".contact-title", start: "top 85%" } });
 
   // ---------- navegação: some ao descer, volta ao subir ----------
-  const nav = document.querySelector(".nav");
+  const nav = $(".nav");
   ScrollTrigger.create({ start: 80, end: "max", onUpdate: (self) => { nav.classList.toggle("scrolled", self.scroll() > 80); nav.classList.toggle("hide", self.direction === 1 && self.scroll() > 600); } });
-
-  // ---------- vitrine: cartões entram em cascata ----------
-  gsap.from(".tile", { y: 70, opacity: 0, duration: 1.1, stagger: .08, ease: "expo.out", scrollTrigger: { trigger: ".bento", start: "top 85%" } });
-  gsap.from(".mchip", { y: 16, opacity: 0, duration: .7, stagger: .05, ease: "power3.out", delay: reduce ? 0 : 3.2 });
-  // reflexo que segue o rato nos cartões (computador)
-  if (fine) document.querySelectorAll(".tile").forEach((t) => t.addEventListener("pointermove", (e) => { const r = t.getBoundingClientRect(); t.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%"); t.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%"); }));
-
-  // ---------- cenas: a seguinte sobe por cima, a anterior afunda e escurece ----------
-  const scenes = gsap.utils.toArray(".scene");
-  const liveIO = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)), { threshold: 0.15 });
-  scenes.forEach((sc) => liveIO.observe(sc));
-  gsap.set(".scene-card", { transformPerspective: 1400 });
-  scenes.forEach((sc, i) => {
-    const card = sc.querySelector(".scene-card");
-    // título e texto entram quando a cena chega
-    const words = splitWords(sc.querySelector(".sc-title"));
-    gsap.from(words, { yPercent: 115, duration: 1.1, stagger: .05, ease: "expo.out", scrollTrigger: { trigger: sc, start: "top 60%" } });
-    gsap.from(sc.querySelectorAll(".sc-desc, .sc-enter, .sc-top"), { y: 24, opacity: 0, duration: .9, stagger: .08, ease: "power3.out", scrollTrigger: { trigger: sc, start: "top 55%" } });
-    gsap.from(sc.querySelector(".sc-win"), { y: 80, rotateX: 18, opacity: 0, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: sc, start: "top 65%" } });
-    gsap.from(sc.querySelector(".sc-num"), { xPercent: -30, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: sc, start: "top 60%" } });
-    ScrollTrigger.create({ trigger: sc, start: "top 70%", onEnter: () => window.SFX?.play("whoosh"), onEnterBack: () => window.SFX?.play("whoosh") });
-    if (i === scenes.length - 1 || reduce) return;
-    // enquanto a próxima sobe, esta encolhe, inclina e escurece
-    if (!lite) gsap.to(card, { scale: .9, rotateX: 4, yPercent: -2, ease: "none", scrollTrigger: { trigger: scenes[i + 1], start: "top bottom", end: "top top", scrub: true } });
-    gsap.to(sc.querySelector(".scene-shade"), { opacity: .55, ease: "none", scrollTrigger: { trigger: scenes[i + 1], start: "top bottom", end: "top top", scrub: true } });
-  });
 
   // ---------- cursor e botões magnéticos (só computador) ----------
   if (fine && !reduce) {
     document.body.classList.add("has-cursor");
-    const cur = document.querySelector(".cursor");
-    const lbl = document.createElement("span"); lbl.className = "c-lbl"; lbl.textContent = "Abrir"; cur.appendChild(lbl);
+    const cur = $(".cursor");
+    const lbl = document.createElement("span"); lbl.className = "c-lbl"; cur.appendChild(lbl);
     const xTo = gsap.quickTo(cur, "x", { duration: .35, ease: "power3" }), yTo = gsap.quickTo(cur, "y", { duration: .35, ease: "power3" });
     gsap.set(cur, { opacity: 0 });
     let shown = false;
     addEventListener("pointermove", (e) => { if (!shown) { shown = true; gsap.set(cur, { x: e.clientX, y: e.clientY }); gsap.to(cur, { opacity: 1, duration: .3 }); } xTo(e.clientX); yTo(e.clientY); });
     document.addEventListener("pointerleave", () => { shown = false; gsap.to(cur, { opacity: 0, duration: .2 }); });
     document.addEventListener("pointerover", (e) => {
-      const onCard = e.target.closest(".tile");
-      const card = onCard;
-      cur.classList.toggle("on-card", !!onCard);
-      lbl.textContent = onCard ? "Entrar" : "";
+      const card = e.target.closest("a.svc");
+      cur.classList.toggle("on-card", !!card);
+      lbl.textContent = card ? "Abrir" : "";
       cur.classList.toggle("on-link", !card && !!e.target.closest("a, button"));
     });
     document.querySelectorAll("[data-magnetic]").forEach((el) => {

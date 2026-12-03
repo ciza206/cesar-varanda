@@ -1,61 +1,75 @@
-// Demonstração 02: das fotos ao vídeo. Revela as fotos, "monta" o vídeo e mostra-o no telemóvel.
+// Demonstração 02: dos vídeos brutos ao anúncio. Clipes brutos a correr, "montagem" e o Reel no telemóvel.
 // Só se animam transform e opacity; nada preso ao scroll de forma contínua (sem scrub), para não travar o dedo.
+// Os vídeos só carregam perto do ecrã e pausam fora dele, para poupar bateria e dados no telemóvel.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const gsap = window.gsap, ST = window.ScrollTrigger;
   document.documentElement.classList.add("js");
+  const sfx = (n) => { try { window.SFX?.play(n); } catch { /* sem som */ } };
+  const play = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => { /* bloqueado: fica o poster */ }); };
+  const load = (v) => { if (v.dataset.on) return; v.dataset.on = "1"; v.src = v.dataset.src; v.preload = "auto"; v.load(); };
 
-  const video = $(".vid"), render = $(".render"), pct = $(".r-pct"), bar = $(".r-bar i");
+  // ---------------------------------------------------------------- vídeos "ambiente" (pré-visualização + clipes brutos)
+  // carregam ao aproximar-se e tocam só quando visíveis
+  const ambient = [$(".hm-vid"), ...$$(".ph video")];
+  const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { load(e.target); near.unobserve(e.target); } }), { rootMargin: "400px 0px" });
+  const vis = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target, li = v.closest(".ph");
+    if (e.isIntersecting && !reduce) { load(v); play(v); li && li.classList.add("on"); }
+    else { v.pause(); li && li.classList.remove("on"); }
+  }), { threshold: 0.25 });
+  ambient.forEach((v) => { near.observe(v); vis.observe(v); });
+  if (reduce) ambient.forEach((v) => { v.controls = v.classList.contains("hm-vid"); });
+
+  // ---------------------------------------------------------------- Reel no telemóvel
+  const video = $(".vid"), render = $(".render"), pct = $(".r-pct"), bar = $(".r-bar i"), prog = $(".prog i");
   const stage = $(".stage"), flyers = $(".flyers"), phone = $(".phone");
   const steps = $$(".proc li");
-  const sndBtn = $(".snd"), fsBtn = $(".fs"), againBtn = $(".again");
-  const sfx = (n) => { try { window.SFX?.play(n); } catch { /* sem som */ } };
+  const playBtn = $(".play"), fsBtn = $(".fs"), againBtn = $(".again");
+  let ready = false, inView = false, userPaused = false;
 
-  // ---------------------------------------------------------------- vídeo (carregado só quando se aproxima)
-  let loaded = false, ready = false, inView = false;
-  function loadVideo() {
-    if (loaded) return; loaded = true;
-    video.src = video.dataset.src;
-    video.preload = "auto";
-    video.load();
-  }
-  function tryPlay() { const p = video.play(); if (p && p.catch) p.catch(() => { /* bloqueado: fica o poster, um toque inicia */ }); }
   if (!reduce) video.autoplay = true;
-  new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) loadVideo(); }), { rootMargin: "900px 0px" }).observe(stage);
+  new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) load(video); }), { rootMargin: "900px 0px" }).observe(stage);
   new IntersectionObserver((es) => es.forEach((e) => {
     inView = e.isIntersecting;
     if (!ready) return;
-    if (inView) tryPlay(); else video.pause();
+    if (inView && !userPaused) play(video); else video.pause();
   }), { threshold: 0.15 }).observe(phone);
 
-  // tocar no ecrã: reproduz / pausa
-  $(".screen").addEventListener("click", () => { if (!ready) return; if (video.paused) tryPlay(); else video.pause(); });
-
-  // som
-  function setSoundUI() {
-    const on = !video.muted;
-    sndBtn.setAttribute("aria-pressed", String(on));
-    sndBtn.querySelector("span").textContent = on ? "Som ligado" : "Ativar som";
-    sndBtn.setAttribute("aria-label", on ? "Desligar o som do vídeo" : "Ativar o som do vídeo");
+  function syncPlayUI() {
+    const paused = video.paused;
+    playBtn.classList.toggle("paused", paused);
+    playBtn.querySelector("span").textContent = paused ? "Reproduzir" : "Pausar";
+    playBtn.setAttribute("aria-label", paused ? "Reproduzir o vídeo" : "Pausar o vídeo");
   }
-  sndBtn.addEventListener("click", () => {
-    loadVideo();
-    video.muted = !video.muted;
-    if (!video.muted && video.paused) tryPlay();
-    setSoundUI();
-  });
-  setSoundUI();
+  video.addEventListener("play", syncPlayUI);
+  video.addEventListener("pause", syncPlayUI);
+  syncPlayUI();
+  function toggle() {
+    if (!ready) return;
+    sfx("click");
+    if (video.paused) { userPaused = false; play(video); } else { userPaused = true; video.pause(); }
+  }
+  playBtn.addEventListener("click", toggle);
+  $(".screen").addEventListener("click", toggle);
 
-  // ecrã inteiro (no iPhone usa o leitor nativo)
+  // barra de progresso: lê o tempo do vídeo só enquanto toca (transform, sem layout)
+  let raf = 0;
+  function tick() {
+    if (video.duration) prog.style.transform = `scaleX(${video.currentTime / video.duration})`;
+    raf = video.paused ? 0 : requestAnimationFrame(tick);
+  }
+  video.addEventListener("play", () => { if (!raf) raf = requestAnimationFrame(tick); });
+
   fsBtn.setAttribute("aria-label", "Ver o vídeo em ecrã inteiro");
   fsBtn.addEventListener("click", () => {
-    loadVideo();
+    load(video);
     if (video.requestFullscreen) video.requestFullscreen().catch(() => {});
     else if (video.webkitRequestFullscreen) video.webkitRequestFullscreen();
     else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-    tryPlay();
+    play(video);
   });
 
   // ---------------------------------------------------------------- sem animação (movimento reduzido ou sem GSAP)
@@ -73,21 +87,21 @@
   // ---------------------------------------------------------------- 1. abertura
   gsap.from(".h1 .ln > span", { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.09, delay: 0.35 });
   gsap.from(".hero .chip, .lead, .hero-cta", { y: 24, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, delay: 0.6 });
-  gsap.from(".fan", { y: 60, opacity: 0, duration: 1.1, ease: "power3.out", stagger: 0.1, delay: 0.7 });
-  gsap.from(".fan-phone", { x: 40, opacity: 0, duration: 1.2, ease: "power3.out", delay: 1.0 });
+  gsap.fromTo(".hm-frame", { y: 60, opacity: 0, scale: 0.94, rotation: -1.5 }, { y: 0, opacity: 1, scale: 1, rotation: 0, duration: 1.3, ease: "expo.out", delay: 0.65 });
+  gsap.from(".hm-cap", { opacity: 0, y: 10, duration: 0.8, ease: "power3.out", delay: 1.1 });
 
-  // ---------------------------------------------------------------- 2. antes: fotos em cascata
+  // ---------------------------------------------------------------- 2. antes: clipes em cascata
   const tiles = $$(".ph");
   gsap.set(tiles, { opacity: 0, y: 46, scale: 0.94, rotation: (i) => (i % 2 ? 2.5 : -2.5) });
   ST.batch(tiles, {
     start: "top 92%", once: true,
-    onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, scale: 1, rotation: 0, duration: 0.9, ease: "power3.out", stagger: 0.09, overwrite: true }),
+    onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, scale: 1, rotation: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, overwrite: true }),
   });
   $$(".sec-head, .after-txt").forEach((el) => gsap.from(el.children, { y: 30, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.07,
     scrollTrigger: { trigger: el, start: "top 86%", once: true } }));
 
-  // ---------------------------------------------------------------- 3. montagem: as fotos voam para o telemóvel
-  const srcs = tiles.map((t) => t.querySelector("img").getAttribute("src"));
+  // ---------------------------------------------------------------- 3. montagem: os clipes voam para o telemóvel
+  const srcs = tiles.map((t) => t.querySelector("video").getAttribute("poster"));
   const flys = srcs.map((s) => { const im = new Image(); im.src = s; im.alt = ""; im.className = "fly"; im.decoding = "async"; flyers.appendChild(im); return im; });
   let tl = null;
 
@@ -102,7 +116,7 @@
 
   function run() {
     if (tl) tl.kill();
-    ready = false; video.pause();
+    ready = false; userPaused = false; video.pause();
     const pos = scatter(), state = { p: 0 };
     steps.forEach((s) => s.classList.remove("on"));
     gsap.set(render, { opacity: 1, display: "grid" });
@@ -112,10 +126,10 @@
     tl = gsap.timeline({ defaults: { ease: "power3.out" } });
     tl.to(flys, { opacity: 1, scale: 1, duration: 0.5, stagger: 0.06 })
       .add(() => sfx("whoosh"), "+=0.1")
-      .to(flys, { x: 0, y: 0, rotation: 0, scale: 0.32, duration: 0.75, ease: "power3.in", stagger: 0.16 }, "<")
-      .to(flys, { opacity: 0, duration: 0.18, ease: "none", stagger: 0.16 }, "<0.6")
+      .to(flys, { x: 0, y: 0, rotation: 0, scale: 0.32, duration: 0.75, ease: "power3.in", stagger: 0.14 }, "<")
+      .to(flys, { opacity: 0, duration: 0.18, ease: "none", stagger: 0.14 }, "<0.6")
       .to(phone, { scale: 1.025, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.out" }, "<0.05")
-      .to(state, { p: 100, duration: 3.2, ease: "power1.inOut",
+      .to(state, { p: 100, duration: 3, ease: "power1.inOut",
         onUpdate: () => {
           const p = Math.round(state.p);
           pct.textContent = p + "%";
@@ -125,14 +139,14 @@
       .add(() => {
         ready = true;
         try { video.currentTime = 0; } catch { /* ainda sem dados */ }
-        if (inView) tryPlay();
+        if (inView) play(video);
         sfx("chime");
       })
       .to(render, { opacity: 0, duration: 0.7, ease: "power2.out" })
       .set(render, { display: "none" });
   }
 
-  ST.create({ trigger: stage, start: "top 72%", once: true, onEnter: () => { loadVideo(); run(); } });
+  ST.create({ trigger: stage, start: "top 72%", once: true, onEnter: () => { load(video); run(); } });
   againBtn.addEventListener("click", () => { sfx("click"); run(); });
 
   // ---------------------------------------------------------------- 4/5. passos e CTA

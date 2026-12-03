@@ -1,45 +1,66 @@
-/* Entrada animada nas demonstrações: continua a transição que começou no portfólio.
-   A cortina na cor do serviço cobre o ecrã e sobe, revelando a página. Voltar faz o caminho inverso.
+/* Transição de entrada/saída das demonstrações (igual à abertura do portfólio):
+   chegar → o painel escuro com o nome do projeto e a barra cheia sobe, seguido por uma cortina dourada, e revela a página;
+   voltar (links com data-back) → a cortina dourada e o painel descem, a barra enche e só então troca de página.
    Sem bibliotecas (Web Animations API), para servir em qualquer página de demonstração. */
 (function () {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let data = null;
   try { data = JSON.parse(sessionStorage.getItem("cv-enter") || "null"); sessionStorage.removeItem("cv-enter"); } catch { /* ok */ }
+  const EASE = "cubic-bezier(.77,0,.18,1)";
+  const pad = (n) => String(n).padStart(2, "0");
+  const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  function layer(d, txt) {
-    const el = document.createElement("div");
-    el.setAttribute("aria-hidden", "true");
-    Object.assign(el.style, {
-      position: "fixed", inset: "0", zIndex: "200", display: "grid", placeItems: "center", textAlign: "center",
-      background: `radial-gradient(120% 90% at 80% 10%, ${d.b}, transparent 60%), linear-gradient(140deg, ${d.a}, ${d.b})`,
-      color: d.dark ? "#0a0a0b" : "#fff", fontFamily: "Archivo, sans-serif",
-    });
-    el.innerHTML = txt;
-    document.body.appendChild(el);
-    return el;
+  function build(k, t, p, pct) {
+    const root = document.createElement("div");
+    root.className = "cv-veil"; root.setAttribute("aria-hidden", "true");
+    Object.assign(root.style, { position: "fixed", inset: "0", zIndex: "9999", pointerEvents: "none" });
+    const gold = document.createElement("div");
+    const ink = document.createElement("div");
+    Object.assign(gold.style, { position: "absolute", inset: "0", background: "linear-gradient(180deg, var(--ember-2, #f0d6ad), var(--ember, #e3c08d) 55%, var(--ember-deep, #9c7444))" });
+    Object.assign(ink.style, { position: "absolute", inset: "0", display: "grid", placeContent: "center", justifyItems: "center", gap: "16px", padding: "24px", textAlign: "center",
+      background: "radial-gradient(80% 60% at 50% 45%, #17120c, #0a0a0b 70%)", color: "#f4ecd8", fontFamily: "Archivo, 'Helvetica Neue', Arial, sans-serif" });
+    ink.innerHTML = `<div class="cvv-c" style="display:grid;justify-items:center;gap:16px">
+      <div style="font:12px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ember,#e3c08d)">${esc(k)}</div>
+      <div style="font-size:clamp(42px,8vw,120px);font-weight:800;font-stretch:114%;letter-spacing:-.05em;line-height:.9">${esc(t)}<span style="display:block;font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:100%;letter-spacing:-.02em;color:var(--ember,#e3c08d)">${esc(p)}</span></div>
+      <div style="position:relative;width:min(280px,60vw);height:2px;margin-top:14px;background:rgba(255,255,255,.1);overflow:hidden;border-radius:2px"><i class="cvv-bar" style="position:absolute;inset:0;background:var(--ember,#e3c08d);transform-origin:0 50%;transform:scaleX(${pct})"></i></div>
+      <div class="cvv-n" style="font:12px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:rgba(244,236,216,.5)">${pct ? "100%" : "000%"}</div></div>`;
+    root.append(gold, ink);
+    document.body.appendChild(root);
+    return { root, gold, ink, c: ink.firstElementChild };
   }
-  const title = (d) => `<div><div style="font:12px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.85">${d.k}</div>
-    <div style="margin-top:10px;font-size:clamp(40px,7vw,110px);font-weight:800;font-stretch:114%;letter-spacing:-.05em;line-height:.9">${d.t || ""} <span style="display:block;font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:100%">${d.t2 || ""}</span></div></div>`;
 
-  // chegada: a cortina sobe
+  // chegada: o painel sobe e a cortina dourada passa
   if (data && !reduce) {
-    const el = layer(data, title({ ...data, k: `A entrar · ${data.n} / 07` }));
+    const n = data.n ? `A entrar · ${pad(data.n)} / ${pad(data.of || 6)}` : "A entrar";
+    const v = build(n, data.t || "", data.p || data.t2 || "", 1);
     const main = document.querySelector("main") || document.body.firstElementChild;
-    main?.animate([{ transform: "translateY(60px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1100, delay: 380, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
-    el.firstElementChild.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-40px)" }], { duration: 450, delay: 150, easing: "ease-in", fill: "forwards" });
-    el.animate([{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 100% 0)" }], { duration: 1000, delay: 300, easing: "cubic-bezier(.77,0,.18,1)", fill: "forwards" }).onfinish = () => el.remove();
+    main?.animate([{ transform: "translateY(50px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1000, delay: 420, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+    v.c.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-30px)" }], { duration: 380, delay: 120, easing: "ease-in", fill: "forwards" });
+    v.ink.animate([{ transform: "translateY(0)" }, { transform: "translateY(-101%)" }], { duration: 800, delay: 260, easing: EASE, fill: "forwards" });
+    v.gold.animate([{ transform: "translateY(0)" }, { transform: "translateY(-101%)" }], { duration: 800, delay: 360, easing: EASE, fill: "forwards" }).onfinish = () => v.root.remove();
+    setTimeout(() => v.root.remove(), 2500); // nunca fica por cima
   }
 
-  // voltar ao portfólio: a cortina desce e só depois troca de página
+  // voltar ao portfólio: a cortina desce, a barra enche e só depois troca de página
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-back]");
-    if (!a || reduce || e.metaKey || e.ctrlKey) return;
+    if (!a || reduce || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    const d = data || { a: "#ff6a3d", b: "#ff2e63" };
-    const el = layer({ a: "#0a0a0b", b: "#18120f" }, title({ k: "A voltar", t: "César", t2: "Varanda" }));
-    el.style.color = "#f4ecd8";
-    el.animate([{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 750, easing: "cubic-bezier(.77,0,.18,1)", fill: "forwards" }).onfinish = () => { location.href = a.href; };
-    void d;
+    window.SFX?.play("whoosh");
+    const v = build("A voltar · Portfólio", "César", "Varanda", 0);
+    const bar = v.ink.querySelector(".cvv-bar"), num = v.ink.querySelector(".cvv-n");
+    v.gold.style.transform = v.ink.style.transform = "translateY(101%)";
+    v.c.style.opacity = "0";
+    v.gold.animate([{ transform: "translateY(101%)" }, { transform: "translateY(0)" }], { duration: 550, easing: EASE, fill: "forwards" });
+    v.ink.animate([{ transform: "translateY(101%)" }, { transform: "translateY(0)" }], { duration: 600, delay: 100, easing: EASE, fill: "forwards" });
+    v.c.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: 420, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" });
+    const t0 = performance.now() + 450;
+    const step = (now) => {
+      const k = Math.max(0, Math.min(1, (now - t0) / 450));
+      bar.style.transform = `scaleX(${k})`; num.textContent = String(Math.round(k * 100)).padStart(3, "0") + "%";
+      if (k < 1) requestAnimationFrame(step); else location.href = a.href;
+    };
+    requestAnimationFrame(step);
   });
-  addEventListener("pageshow", (e) => { if (e.persisted) document.querySelectorAll("body > div[aria-hidden][style*='z-index: 200']").forEach((x) => x.remove()); });
+  addEventListener("pageshow", (e) => { if (e.persisted) document.querySelectorAll(".cv-veil").forEach((x) => x.remove()); });
 })();
