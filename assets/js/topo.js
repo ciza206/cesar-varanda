@@ -44,6 +44,16 @@
   canvas.parentElement.addEventListener("pointermove", (e) => { const r = canvas.getBoundingClientRect(); m.tx = e.clientX - r.left; m.ty = e.clientY - r.top; });
   canvas.parentElement.addEventListener("pointerleave", () => { m.tx = m.ty = -999; });
 
+  // cores das linhas: lidas do CSS (--topo-line = "r,g,b" das linhas, --topo-hot = cor da linha destacada)
+  let LINE = "11,27,43", HOT = "rgba(14,116,144,.5)";
+  function readColors() {
+    const cs = getComputedStyle(canvas);
+    LINE = cs.getPropertyValue("--topo-line").trim() || LINE;
+    HOT = cs.getPropertyValue("--topo-hot").trim() || HOT;
+  }
+  readColors();
+  addEventListener("palette", readColors);
+
   function draw(t) {
     m.x += (m.tx - m.x) * .08; m.y += (m.ty - m.y) * .08;
     const s = 0.0042, z = t * 0.00006;
@@ -59,7 +69,7 @@
       const iso = 0.12 + L * 0.072;
       const hot = L === 7;
       ctx.beginPath();
-      ctx.strokeStyle = hot ? "rgba(255,106,61,.55)" : `rgba(244,236,216,${0.05 + (L % 3 === 0 ? .07 : 0)})`;
+      ctx.strokeStyle = hot ? HOT : `rgba(${LINE},${0.05 + (L % 3 === 0 ? .06 : 0)})`;
       ctx.lineWidth = hot ? 1.4 : 1;
       for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
         const a = field[j * cols + i], b = field[j * cols + i + 1], c = field[(j + 1) * cols + i + 1], d = field[(j + 1) * cols + i];

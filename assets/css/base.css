@@ -64,8 +64,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .btn .arr { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; transition: transform .5s var(--ease); }
 .btn .arr svg { width: 16px; height: 16px; }
 .btn:hover .arr { transform: rotate(-45deg); }
-.btn-primary { background: var(--ember); color: var(--ink); box-shadow: 0 14px 40px -12px rgba(var(--ember-rgb),.65); }
-.btn-primary .arr { background: var(--ink); color: var(--ember); }
+.btn-primary { background: var(--ember); color: var(--on-accent, var(--ink)); box-shadow: 0 14px 40px -12px rgba(var(--ember-rgb),.65); }
+.btn-primary .arr { background: var(--on-accent, var(--ink)); color: var(--ember); }
 .btn-ghost { border: 1px solid var(--line-2); background: rgba(10,10,11,.35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: 0 22px; }
 .btn-ghost:hover { border-color: var(--ember); color: var(--ember-2); }
 
@@ -86,6 +86,26 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   --gl-deep: #06040d; --gl-burnt: #3a1470; --gl-main: #a855f7; --gl-hi: #f3e8ff; --gl-acc1: #ec4899; --gl-acc2: #22d3ee; }
 :root[data-pal="esmeralda"] { --ember: #2ee59d; --ember-2: #74f0bd; --ember-deep: #0f9e67; --ember-rgb: 46,229,157; --gold: #e9ff70;
   --gl-deep: #030806; --gl-burnt: #0b4a35; --gl-main: #2ee59d; --gl-hi: #eafff5; --gl-acc1: #e9ff70; --gl-acc2: #0ea5e9; }
+
+/* ciano: tema CLARO (fundo gelo, texto azul-marinho, destaque ciano). Predefinição do site principal.
+   Nota: aqui --ink é o FUNDO (claro) e --cream o TEXTO (escuro), para o resto do CSS continuar a funcionar.
+   --ember = ciano vivo para preencher botões (texto escuro por cima: --on-accent); --accent-text = ciano escuro
+   legível sobre branco (contraste ≥ 4.5:1). */
+:root[data-pal="ciano"] {
+  --ink: #f4fbfd; --ink-2: #eaf7fb; --ink-3: #dcf2f8; --surface: #ffffff;
+  --cream: #0b1b2b; --cream-2: rgba(11,27,43,.68); --cream-3: rgba(11,27,43,.5);
+  --line: rgba(11,27,43,.08); --line-2: rgba(11,27,43,.15);
+  --ember: #22d3ee; --ember-2: #67e8f9; --ember-deep: #0891b2; --ember-rgb: 34,211,238; --gold: #22d3ee;
+  --accent-text: #0e7490; --on-accent: #0b1b2b;
+  --gl-deep: #f4fbfd; --gl-burnt: #c4effa; --gl-main: #5fdff3; --gl-hi: #ffffff; --gl-acc1: #a5f3fc; --gl-acc2: #bcdcff;
+  color-scheme: light;
+}
+:root[data-pal="ciano"] ::selection { background: #a5f3fc; color: #0b1b2b; }
+:root[data-pal="ciano"] :focus-visible { outline-color: #0e7490; }
+:root[data-pal="ciano"] .chip { background: rgba(255,255,255,.7); border-color: var(--line-2); color: var(--cream-2); }
+:root[data-pal="ciano"] .btn-ghost { background: rgba(255,255,255,.6); border-color: var(--line-2); }
+:root[data-pal="ciano"] .btn-ghost:hover { border-color: #0e7490; color: #0e7490; }
+:root[data-pal="ciano"] .grain { display: none; }
 
 /* grão animado: só em computador (no telemóvel é estático e mais leve) */
 @media (max-width: 860px), (hover: none) {

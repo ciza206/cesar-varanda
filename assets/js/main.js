@@ -1,91 +1,194 @@
-/* César Varanda: site principal.
-   Abertura animada · histórias em ecrã inteiro ("Ver o meu trabalho em 1 minuto") · "O que eu faço" com
-   pré-visualizações em vídeo · transição para as demonstrações · animações de rolagem (GSAP + ScrollTrigger + Lenis). */
+/* César Varanda: site principal (tema claro "ciano").
+   Abertura animada · montra "O que eu faço" (um serviço de cada vez, num ecrã de dispositivo) ·
+   histórias em ecrã inteiro ("Ver o meu trabalho em 1 minuto") · transição para as demonstrações ·
+   animações de rolagem (GSAP + ScrollTrigger + Lenis só no computador). */
 (function () {
   const WA = "https://wa.me/5591988799224?text=" + encodeURIComponent("Olá César, vi o seu portfólio.");
   const WA_SELL = "https://wa.me/5591988799224?text=" + encodeURIComponent("Olá César, vi o seu portfólio e gostava de falar sobre vendas.");
-  // os serviços, pela ordem das histórias. v = nome do clipe em assets/previews/<v>-p.mp4 (vertical) e <v>-l.mp4 (horizontal).
+
+  // ---------------------------------------------------------------
+  // SERVIÇOS (montra e histórias usam a mesma lista, pela mesma ordem)
+  //   name  = nome curto · line = uma linha (máx. ~8 palavras)
+  //   dev   = moldura: "browser" (sites), "phone" (apps / reels), "wide" (tour / vídeo), "sell" (vendas, sem página)
+  //   v     = clipe em assets/previews/<v>-p.mp4 (vertical) e <v>-l.mp4 (horizontal), com <v>-p/-l.webp
+  //   href  = página da demonstração · proj = nome que aparece na cortina de transição
+  //
+  // TOUR REALISTA: ainda em produção. Para o ligar quando estiver pronto, no item "realista" abaixo:
+  //   1) mudar  ready: false  →  ready: true   (o href "tour-realista/" já está posto)
+  //   2) opcional: quando houver pré-visualizações em assets/previews/realista-p.mp4 / realista-l.mp4 (+ .webp),
+  //      mudar  v: null  →  v: "realista"   (sem isso mostra a imagem do tour 3D, esbatida)
+  // ---------------------------------------------------------------
   const S = [
-    { id: "tour", tag: "Tour virtual 3D", short: "Tour 3D", proj: "Miradouro Residences", href: "tour-3d/", v: "tour",
-      t: 'Mostro um prédio <span class="serif">antes de estar construído.</span>',
-      d: "O cliente escolhe o andar, vê que apartamentos estão livres e passeia lá dentro, no telemóvel ou no computador." },
-    { id: "web", tag: "Sites com motion", short: "Sites", proj: "Café Varanda", href: "cafe-varanda/", v: "cafe",
-      t: 'Faço sites que fazem as pessoas <span class="serif">parar de rolar.</span>',
-      d: "Animação que acompanha o dedo, carregamento rápido e um botão claro para reservar. Exemplo: o Café Varanda, em Alfama." },
-    { id: "app", tag: "Aplicações", short: "Apps", proj: "Nova Esperança", href: "app-igreja/", v: "igreja",
-      t: 'Crio aplicações que <span class="serif">qualquer pessoa sabe usar.</span>',
-      d: "Protótipo de uma app para uma igreja: cultos, pedidos de oração, grupos e avisos, tudo na palma da mão." },
-    { id: "ia", tag: "Agentes de IA", short: "IA", proj: "Hub de Agentes", href: "hub-agentes/", v: "hub",
-      t: 'Monto uma equipa de IA <span class="serif">que trabalha por si.</span>',
-      d: "Um escritório virtual onde cada agente tem uma função. Pede-se uma tarefa por mensagem, como no WhatsApp. Demonstração segura." },
-    { id: "video", tag: "Edição de vídeo", short: "Vídeo", proj: "Showreel", href: "video/", v: "video",
-      t: 'Edito vídeos que prendem <span class="serif">nos primeiros segundos.</span>',
-      d: "Corte, ritmo, cor e legendas para redes sociais e anúncios. Veja o meu showreel." },
-    { id: "imob", tag: "Vídeos para imobiliárias", short: "Imobiliária", proj: "Do bruto ao Reel", href: "imobiliaria-video/", v: "imobiliaria",
-      t: 'Transformo os vídeos de uma casa <span class="serif">num Reel pronto a publicar.</span>',
-      d: "Os clipes soltos do imóvel viram um Reel com cortes no ritmo, cor tratada e títulos animados, pronto para o anúncio." },
-    { id: "sell", tag: "Vendas com empatia", short: "Vendas", skill: true,
-      t: 'Sei ouvir, entender <span class="serif">e fechar uma venda.</span>',
-      d: "Tenho formação em Inteligência Emocional: primeiro percebo o que a pessoa precisa, depois mostro o valor e conduzo a conversa até ao sim." },
+    { id: "sites", name: "Sites", line: "Sites rápidos, bonitos e fáceis de usar.", dev: "browser", v: "cafe", href: "cafe-varanda/", proj: "Café Varanda" },
+    { id: "apps", name: "Aplicativos", line: "Aplicativos que qualquer pessoa sabe usar.", dev: "phone", v: "igreja", href: "app-igreja/", proj: "Nova Esperança" },
+    { id: "tour", name: "Tour virtual", line: "Visite o imóvel antes de existir.", dev: "wide", variants: [
+      { key: "maquete", label: "Tour 3D", v: "tour", href: "tour-3d/", proj: "Miradouro Residences", ready: true },
+      { key: "realista", label: "Tour realista", v: null, href: "tour-realista/", proj: "Tour realista", ready: false },
+    ] },
+    { id: "ia", name: "Agentes de IA", line: "Uma equipa de IA que trabalha por si.", dev: "browser", v: "hub", href: "hub-agentes/", proj: "Hub de Agentes" },
+    { id: "video", name: "Edição de vídeo", line: "Vídeos que prendem nos primeiros segundos.", dev: "wide", v: "video", href: "video/", proj: "Showreel" },
+    { id: "imob", name: "Vídeo imobiliário", line: "Do vídeo bruto ao Reel pronto.", dev: "phone", v: "imobiliaria", href: "imobiliaria-video/", proj: "Do bruto ao Reel" },
+    { id: "sell", name: "Vendas", line: "Ouvir, entender e fechar com empatia.", dev: "sell", skill: true },
   ];
-  const DEMOS = S.filter((s) => !s.skill);
+  // o que o serviço mostra agora (no tour: a variante escolhida)
+  const pick = (s, vi = 0) => (s.variants ? { ...s, ...s.variants[vi] } : { ...s, ready: !s.skill });
+  // todas as demonstrações com página (para a cortina: "A abrir · 03 / 07")
+  const DEMOS = [];
+  S.forEach((s) => (s.variants || [s]).forEach((m) => { if (m.href && (m.ready !== false)) DEMOS.push({ href: m.href, tag: s.variants ? m.label : s.name, proj: m.proj }); }));
+
   const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
-  const SELL = `<div class="sell" aria-hidden="true"><div class="s"><em>01</em>Ouvir<small>com atenção</small></div><div class="s"><em>02</em>Entender<small>a necessidade</small></div><div class="s"><em>03</em>Propor valor<small>sem pressão</small></div><div class="s"><em>04</em>Fechar<small>com confiança</small></div></div>`;
+  const SELL = `<div class="sell" aria-hidden="true"><div class="s"><em>01</em>Ouvir</div><div class="s"><em>02</em>Entender</div><div class="s"><em>03</em>Propor valor</div><div class="s"><em>04</em>Fechar</div></div>`;
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const narrow = matchMedia("(max-width: 860px)").matches;
   const hasGsap = !!window.gsap;
   const sfx = (n) => window.SFX?.play(n);
   const $ = (s, r = document) => r.querySelector(s);
   if (!hasGsap) document.documentElement.classList.add("no-js");
-  const poster = (s, o = "p") => s.v ? `assets/previews/${s.v}-${o}.webp` : s.img;
-  const clip = (s, o = "p") => s.v ? `assets/previews/${s.v}-${o}.mp4` : null;
-
-  // ---------- círculos (destaques) por baixo do hero ----------
-  const row = $(".bubbles-row");
-  if (row) {
-    row.insertAdjacentHTML("beforebegin", '<span class="bubbles-k mono">Toque num círculo para ver <i>●</i></span>');
-    S.forEach((s, i) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "bubble"; b.dataset.stories = i; b.dataset.sfx = "select";
-      b.innerHTML = `<span class="bb-ring">${s.skill ? '<span class="bb-fill" aria-hidden="true">🤝</span>' : `<img src="${poster(s)}" alt="" width="160" height="160" loading="lazy" decoding="async">`}</span><span>${s.short}</span>`;
-      b.setAttribute("aria-label", `Ver: ${s.tag}`);
-      row.appendChild(b);
-    });
-  }
-
-  // ---------- O que eu faço: cartões com pré-visualização em vídeo ----------
-  const list = $(".services");
-  const orient = narrow ? "p" : "l";
-  if (list) S.forEach((s, i) => {
-    const li = document.createElement("li");
-    const n = String(i + 1).padStart(2, "0");
-    const media = s.skill ? SELL
-      : s.v ? `<video muted loop playsinline preload="none" poster="${poster(s, orient)}" data-src="${clip(s, orient)}"></video>`
-      : `<img class="kb" src="${s.img}" alt="" loading="lazy" decoding="async">`;
-    const inner = `<div class="svc-copy">
-        <span class="svc-k mono"><span class="n">${n}</span>${s.tag}</span>
-        <h3 class="svc-t">${s.t}</h3>
-        <p class="svc-d">${s.d}</p>
-        ${s.skill ? `<span class="svc-skill-k">Habilidade, sem demonstração · <a href="${WA_SELL}" target="_blank" rel="noopener">Falar comigo</a></span>` : `<span class="svc-go">Ver exemplo ao vivo <span class="arr">${ARROW}</span></span>`}
-      </div>
-      <div class="svc-media">${s.skill ? "" : '<span class="svc-live"><i></i>Pré-visualização</span><span class="svc-tap">Tocar para abrir</span>'}${media}</div>`;
-    li.innerHTML = s.skill ? `<div class="svc skill">${inner}</div>` : `<a class="svc" href="${s.href}" data-sfx="enter" aria-label="${s.tag}: ver exemplo ao vivo">${inner}</a>`;
-    list.appendChild(li);
-  });
-
-  // vídeos e animações dos cartões: só correm quando estão à vista
+  const poster = (v, o = "p") => `assets/previews/${v}-${o}.webp`;
+  const clip = (v, o = "p") => `assets/previews/${v}-${o}.mp4`;
   let storiesOpen = false;
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    const m = e.target; m._vis = e.isIntersecting;
-    const v = m.querySelector("video");
-    m.classList.toggle("paused-anim", !e.isIntersecting);
-    if (!v) return;
-    if (e.isIntersecting && !storiesOpen) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
-  }), { rootMargin: "80px 0px" });
-  document.querySelectorAll(".svc-media").forEach((m) => io.observe(m));
-  const cardVideos = (play) => document.querySelectorAll(".svc-media").forEach((m) => { const v = m.querySelector("video"); if (!v) return; if (play && m._vis) v.play().catch(() => {}); else v.pause(); });
+  let lenis = null;
+
+  // ================================================================
+  // MONTRA: lista de serviços + um dispositivo com a pré-visualização
+  // ================================================================
+  const show = (() => {
+    const root = $(".show");
+    if (!root) return { pause() {}, resume() {} };
+    const tabs = $(".sh-tabs", root), stage = $(".sh-stage", root), copy = $(".sh-copy", root);
+    const DEV = { browser: $(".dv-browser", stage), phone: $(".dv-phone", stage), wide: $(".dv-wide", stage), sell: $(".dv-sell", stage) };
+    const DUR = 7000;
+    const vi = S.map(() => 0);           // variante escolhida por serviço
+    let cur = -1, curDev = null, visible = false, auto = !reduce, t = 0, last = 0, raf = 0, paused = false;
+
+    tabs.innerHTML = S.map((s, k) => `<button class="sh-tab" type="button" role="tab" id="sh-t-${s.id}" aria-selected="false" tabindex="-1" data-k="${k}"><span class="n mono">${String(k + 1).padStart(2, "0")}</span><span class="nm">${s.name}</span><i class="pr" aria-hidden="true"></i></button>`).join("");
+    const T = [...tabs.children];
+    const orient = (dev) => (dev === "phone" ? "p" : "l");
+
+    // coloca o vídeo (ou a imagem de "em produção") no ecrã do dispositivo, com dissolvência
+    function setMedia(dev, m, animate) {
+      const scr = DEV[dev]?.querySelector(".dv-scr");
+      if (!scr) return;
+      const old = [...scr.children];
+      let el;
+      if (m.v) {
+        el = document.createElement("video");
+        Object.assign(el, { muted: true, loop: true, playsInline: true, preload: "none", poster: poster(m.v, orient(dev)) });
+        el.setAttribute("muted", ""); el.setAttribute("playsinline", "");
+        el.dataset.src = clip(m.v, orient(dev));
+        if (visible && !storiesOpen) { el.src = el.dataset.src; el.play().catch(() => {}); }
+      } else {
+        el = document.createElement("div");
+        el.className = "dv-soon";
+        el.innerHTML = `<img src="${poster(S.find((x) => x.id === "tour").variants[0].v, orient(dev))}" alt="" decoding="async">`;
+      }
+      scr.appendChild(el);
+      const drop = () => old.forEach((o) => { if (o.tagName === "VIDEO") { o.pause(); o.removeAttribute("src"); o.load(); } o.remove(); });
+      if (animate && hasGsap && !reduce && old.length) gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: .5, ease: "power2.out", onComplete: drop });
+      else drop();
+    }
+
+    // esvazia o ecrã de uma moldura que saiu (o vídeo deixa de tocar e de gastar dados)
+    function clearScr(dev) {
+      const scr = DEV[dev]?.querySelector(".dv-scr"); if (!scr) return;
+      scr.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); });
+      scr.innerHTML = "";
+    }
+
+    function renderCopy(s, m, dir, animate) {
+      const vars = s.variants ? `<div class="sh-vars" role="group" aria-label="Tipo de tour">${s.variants.map((x, k) =>
+        `<button type="button" class="sh-var${k === vi[S.indexOf(s)] ? " on" : ""}" data-v="${k}" aria-pressed="${k === vi[S.indexOf(s)]}">${x.label}${x.ready ? "" : '<small>Em produção</small>'}</button>`).join("")}</div>` : "";
+      const cta = s.skill
+        ? `<a class="sh-go" href="${WA_SELL}" target="_blank" rel="noopener" data-sfx="select">Falar no WhatsApp <span class="arr">${ARROW}</span></a>`
+        : m.ready
+          ? `<a class="sh-go" href="${m.href}" data-go data-sfx="enter">Ver exemplo ao vivo <span class="arr">${ARROW}</span></a>`
+          : `<span class="sh-soon">Em produção — brevemente</span>`;
+      copy.innerHTML = `<h3 class="sh-name">${s.name}</h3><p class="sh-line">${s.line}</p>${vars}<div class="sh-cta">${cta}</div>`;
+      copy.setAttribute("aria-labelledby", T[S.indexOf(s)].id);
+      if (animate && hasGsap && !reduce) gsap.from(copy.children, { x: 26 * dir, opacity: 0, duration: .6, stagger: .05, ease: "power3.out" });
+    }
+
+    function go(k, dir = 1, animate = true) {
+      k = (k + S.length) % S.length;
+      const s = S[k], m = pick(s, vi[k]);
+      const sameSvc = k === cur;
+      cur = k; t = 0;
+      T.forEach((b, j) => { b.classList.toggle("on", j === k); b.setAttribute("aria-selected", String(j === k)); b.tabIndex = j === k ? 0 : -1; b.querySelector(".pr").style.transform = `scaleX(${j === k && !auto ? 1 : 0})`; });
+      // a pílula ativa fica à vista na barra (telemóvel)
+      const b = T[k];
+      if (tabs.scrollWidth > tabs.clientWidth + 2) tabs.scrollTo({ left: b.offsetLeft - (tabs.clientWidth - b.offsetWidth) / 2, behavior: animate && !reduce ? "smooth" : "auto" });
+      // moldura: se muda de tipo, uma sai e a outra entra (transform/opacity)
+      const nd = s.dev;
+      if (nd !== curDev) {
+        const od = curDev, out = od && DEV[od], inn = DEV[nd];
+        if (out) out.querySelectorAll("video").forEach((v) => v.pause());
+        if (hasGsap) gsap.killTweensOf(inn); // voltar depressa a uma moldura que ainda estava a sair
+        if (animate && hasGsap && !reduce && out) {
+          gsap.to(out, { opacity: 0, scale: .92, x: -30 * dir, duration: .45, ease: "power3.in", onComplete: () => { if (curDev !== od) { out.classList.remove("on"); clearScr(od); } gsap.set(out, { clearProps: "transform" }); } });
+          inn.classList.add("on");
+          gsap.fromTo(inn, { opacity: 0, scale: .9, x: 40 * dir }, { opacity: 1, scale: 1, x: 0, duration: .8, delay: .2, ease: "expo.out" });
+        } else {
+          Object.entries(DEV).forEach(([k, d]) => { d.classList.toggle("on", d === inn); d.style.opacity = d === inn ? 1 : 0; if (d !== inn) clearScr(k); });
+        }
+        curDev = nd;
+        if (nd !== "sell") setMedia(nd, m, false);
+      } else if (nd !== "sell") setMedia(nd, m, animate);
+      stage.classList.toggle("is-link", !!m.ready && !s.skill);
+      stage.dataset.href = m.ready && !s.skill ? m.href : "";
+      if (!sameSvc || !animate) renderCopy(s, m, dir, animate);
+      else renderCopy(s, m, 0, false);
+    }
+    function stopAuto() { if (!auto) return; auto = false; T.forEach((b, j) => { b.querySelector(".pr").style.transform = `scaleX(${j === cur ? 1 : 0})`; }); }
+
+    // avanço automático lento, só com a secção à vista e até a pessoa mexer
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(64, now - (last || now)); last = now;
+      if (!auto || !visible || storiesOpen || document.hidden || paused) return;
+      t += dt;
+      T[cur].querySelector(".pr").style.transform = `scaleX(${Math.min(1, t / DUR)})`;
+      if (t >= DUR) go(cur + 1, 1);
+    }
+
+    tabs.addEventListener("click", (e) => {
+      const b = e.target.closest(".sh-tab"); if (!b) return;
+      stopAuto(); const k = +b.dataset.k; if (k !== cur) { go(k, k > cur ? 1 : -1); sfx("tick"); }
+    });
+    tabs.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return; e.preventDefault(); stopAuto(); go(cur + d, d); T[cur].focus();
+    });
+    copy.addEventListener("click", (e) => {
+      const b = e.target.closest(".sh-var"); if (!b) return;
+      stopAuto(); const k = +b.dataset.v; if (k === vi[cur]) return;
+      vi[cur] = k; go(cur, k ? 1 : -1); sfx("tick");
+    });
+    // deslizar no ecrã muda de serviço; tocar abre o exemplo
+    let p0 = null;
+    stage.addEventListener("pointerdown", (e) => { if (e.button > 0) return; p0 = { x: e.clientX, y: e.clientY }; });
+    stage.addEventListener("pointerup", (e) => {
+      if (!p0) return;
+      const dx = e.clientX - p0.x, dy = e.clientY - p0.y; p0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { stopAuto(); go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); sfx("whoosh"); return; }
+      if (Math.hypot(dx, dy) < 8 && stage.dataset.href) { stopAuto(); window.__go?.(stage.dataset.href); }
+    });
+    stage.addEventListener("pointercancel", () => { p0 = null; });
+    if (fine) { root.addEventListener("pointerenter", () => { paused = true; }); root.addEventListener("pointerleave", () => { paused = false; }); }
+
+    // vídeos só carregam e tocam com a montra à vista
+    const play = () => root.querySelectorAll(".dv.on video").forEach((v) => { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.play().catch(() => {}); });
+    const stop = () => root.querySelectorAll("video").forEach((v) => v.pause());
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      root.classList.toggle("paused-anim", !visible);
+      if (visible && !storiesOpen) play(); else stop();
+    }, { rootMargin: "120px 0px" }).observe(root);
+
+    go(0, 1, false);
+    raf = requestAnimationFrame(tick);
+    return { pause() { stop(); }, resume() { if (visible) play(); }, go, get index() { return cur; } };
+  })();
 
   // ---------- aviso rápido e copiar e-mail ----------
   const toastEl = $(".toast");
@@ -96,9 +199,8 @@
     try { await navigator.clipboard.writeText(mail); toast("E-mail copiado ✓"); } catch { location.href = "mailto:" + mail; }
   }));
 
-  // ---------- transição para as demonstrações: cortina dourada + nome do projeto + barra ----------
+  // ---------- transição para as demonstrações: cortina ciano + nome do projeto + barra ----------
   const veil = $(".veil");
-  let lenis = null;
   function go(href) {
     const s = DEMOS.find((x) => x.href === href) || { tag: "Demonstração", proj: "" };
     const n = DEMOS.indexOf(s) + 1;
@@ -117,26 +219,26 @@
       .to(content, { opacity: 1, y: 0, duration: .45, stagger: .05, ease: "power3.out" }, .45)
       .to(c, { v: 100, duration: .7, ease: "power2.inOut", onUpdate: () => { bar.style.transform = `scaleX(${c.v / 100})`; num.textContent = String(Math.round(c.v)).padStart(3, "0") + "%"; } }, .5);
   }
+  window.__go = go;
   addEventListener("pageshow", (e) => { if (!e.persisted) return; if (veil) veil.hidden = true; if (!storiesOpen) lenis?.start(); });
   document.addEventListener("click", (e) => {
-    const a = e.target.closest("a.svc, a[data-go]");
+    const a = e.target.closest("a[data-go]");
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     go(a.getAttribute("href"));
   });
 
   // ================================================================
-  // HISTÓRIAS: ecrã inteiro, como no Instagram/WhatsApp
+  // HISTÓRIAS: ecrã inteiro, como no Instagram/WhatsApp (título + uma linha + botão)
   // ================================================================
   const ST = $(".stories");
   const stories = (() => {
     if (!ST) return { open() {} };
     const frame = $(".st-frame", ST), media = $(".st-media", ST), body = $(".st-body", ST), barsBox = $(".st-bars", ST), hint = $(".st-hint", ST);
-    const DUR = 6500;
+    const DUR = 6000;
     barsBox.innerHTML = S.map(() => "<span><i></i></span>").join("");
     const bars = [...barsBox.querySelectorAll("i")];
     let i = 0, t = 0, last = 0, raf = 0, held = false, hintOn = false, pushed = false, opener = null;
-    const seen = new Set();
     const paused = () => held || hintOn || document.hidden;
     const paintBars = () => bars.forEach((b, k) => { b.style.transform = `scaleX(${k < i ? 1 : k > i ? 0 : Math.min(1, t / DUR)})`; });
 
@@ -150,49 +252,48 @@
       if (t >= DUR) next(true);
     }
     function render(k, dir) {
-      const s = S[k];
-      $(".st-tag", ST).textContent = s.tag;
-      // fundo: vídeo em movimento (ou imagem / animação da habilidade)
+      const s = S[k], m = pick(s);
+      // fundo: vídeo em movimento (ou a animação das vendas)
       const old = [...media.children];
       let el;
       if (s.skill) { media.insertAdjacentHTML("beforeend", SELL); el = media.lastElementChild; }
-      else if (s.v) {
+      else {
         el = document.createElement("video");
-        Object.assign(el, { muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto", poster: poster(s) });
+        Object.assign(el, { muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto", poster: poster(m.v) });
         el.setAttribute("muted", ""); el.setAttribute("playsinline", "");
-        el.src = clip(s); media.appendChild(el); el.play().catch(() => {});
-      } else { el = new Image(); el.src = s.img; el.alt = ""; el.className = "kb"; media.appendChild(el); }
+        el.src = clip(m.v); media.appendChild(el); el.play().catch(() => {});
+      }
       if (hasGsap && !reduce && old.length) {
         gsap.fromTo(el, { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: .55, ease: "power3.out", onComplete: () => old.forEach((o) => { o.pause?.(); o.removeAttribute?.("src"); o.remove(); }) });
       } else old.forEach((o) => { o.pause?.(); o.remove(); });
-      // texto + botão
-      const n = `${String(k + 1).padStart(2, "0")} / ${String(S.length).padStart(2, "0")}`;
-      body.innerHTML = `<span class="sb-k mono"><span class="n">${n}</span>${s.tag}</span>
-        <h2 class="sb-t">${s.t}</h2>
-        <p class="sb-d">${s.d}</p>
-        ${s.skill ? `<span class="sb-skill">Habilidade · Inteligência emocional</span><a class="sb-go ghost" href="${WA_SELL}" target="_blank" rel="noopener">Falar comigo no WhatsApp <span class="arr">${ARROW}</span></a>`
-          : `<a class="sb-go" href="${s.href}" data-go data-sfx="enter">Ver o exemplo ao vivo <span class="arr">${ARROW}</span></a>`}`;
+      // título + uma linha + botão
+      let cta;
+      if (s.skill) cta = `<a class="sb-go" href="${WA_SELL}" target="_blank" rel="noopener">Falar no WhatsApp <span class="arr">${ARROW}</span></a>`;
+      else if (s.variants) cta = s.variants.map((x, j) => x.ready
+        ? `<a class="sb-go${j ? " ghost" : ""}" href="${x.href}" data-go data-sfx="enter">Ver ${x.label.toLowerCase().replace("tour 3d", "tour 3D")} <span class="arr">${ARROW}</span></a>`
+        : `<span class="sb-soon">${x.label} · em produção</span>`).join("");
+      else cta = `<a class="sb-go" href="${m.href}" data-go data-sfx="enter">Ver exemplo ao vivo <span class="arr">${ARROW}</span></a>`;
+      body.innerHTML = `<h2 class="sb-t">${s.name}</h2><p class="sb-d">${s.line}</p>${cta}`;
       if (hasGsap && !reduce) gsap.from(body.children, { y: dir < 0 ? -16 : 22, opacity: 0, duration: .55, stagger: .06, ease: "power3.out" });
       $(".st-prev", ST).disabled = k === 0;
       // pré-carrega o seguinte
-      const nx = S[k + 1]; if (nx && !nx.skill) { const im = new Image(); im.src = poster(nx); }
-      seen.add(k); document.querySelectorAll(`.bubble[data-stories="${k}"]`).forEach((b) => b.classList.add("seen"));
+      const nx = S[k + 1]; if (nx && !nx.skill) { const im = new Image(); im.src = poster(pick(nx).v); }
     }
-    function show(k, dir = 1) {
+    function showK(k, dir = 1) {
       i = Math.max(0, Math.min(S.length - 1, k)); t = 0; paintBars(); render(i, dir);
     }
-    function next(auto) { if (i < S.length - 1) { show(i + 1, 1); sfx(auto ? "tick" : "whoosh"); } else close(); }
-    function prev() { if (i > 0) { show(i - 1, -1); sfx("whoosh"); } else { t = 0; paintBars(); } }
+    function next(auto) { if (i < S.length - 1) { showK(i + 1, 1); sfx(auto ? "tick" : "whoosh"); } else close(); }
+    function prev() { if (i > 0) { showK(i - 1, -1); sfx("whoosh"); } else { t = 0; paintBars(); } }
 
     function open(k = 0, from) {
       opener = from || document.activeElement;
-      if (storiesOpen) { show(k); return; }
+      if (storiesOpen) { showK(k); return; }
       storiesOpen = true;
       ST.hidden = false;
       document.documentElement.classList.add("st-vlock");
-      lenis?.stop(); cardVideos(false);
+      lenis?.stop(); show.pause();
       try { history.pushState({ stories: 1 }, "", "#historias"); pushed = true; } catch { pushed = false; }
-      show(k);
+      showK(k);
       last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
       if (hasGsap && !reduce) {
         gsap.fromTo(".st-backdrop", { opacity: 0 }, { opacity: 1, duration: .35 });
@@ -203,7 +304,7 @@
       if (!shown) {
         hintOn = true; try { localStorage.setItem("cv-st-hint", "1"); } catch { /* ok */ }
         if (hasGsap) gsap.to(hint, { opacity: 1, duration: .35, delay: .35 }); else hint.style.opacity = 1;
-        setTimeout(hideHint, 2600);
+        setTimeout(hideHint, 2400);
       }
     }
     function hideHint() { if (!hintOn) return; hintOn = false; last = 0; if (hasGsap) gsap.to(hint, { opacity: 0, duration: .3 }); else hint.style.opacity = 0; }
@@ -216,7 +317,7 @@
         media.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); });
         media.innerHTML = "";
         document.documentElement.classList.remove("st-vlock");
-        lenis?.start(); cardVideos(true);
+        lenis?.start(); show.resume();
         opener?.focus?.({ preventScroll: true });
       };
       if (hasGsap && !reduce) {
@@ -285,6 +386,7 @@
     return { open, close, get index() { return i; } };
   })();
   window.__stories = stories;
+  window.__show = show;
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-stories]");
     if (!b) return;
@@ -333,10 +435,9 @@
   }
 
   // ================================================================
-  // ABERTURA: o nome desenha-se, o contador corre, a cortina dourada passa
+  // ABERTURA: o nome desenha-se, a barra enche, a cortina ciano passa
   // ================================================================
   const loader = $(".loader");
-  const num = $(".lc-num");
   const bar = $(".ld-bar i");
   const heroWords = document.querySelectorAll(".ht-word");
   const heroReveal = document.querySelectorAll(".hero [data-reveal]");
@@ -346,9 +447,8 @@
   gsap.set(heroWords, { yPercent: 110 });
   gsap.set(heroReveal, { y: 24, opacity: 0 });
   gsap.set(photo, { clipPath: "inset(100% 0% 0% 0%)", scale: 1.08, transformOrigin: "50% 100%" });
-  gsap.set([".hero-meta", ".bubbles"], { opacity: 0 });
 
-  const paint = (v) => { num.textContent = String(Math.round(v)).padStart(3, "0"); bar.style.transform = `scaleX(${v / 100})`; };
+  const paint = (v) => { bar.style.transform = `scaleX(${v / 100})`; };
   const counter = { v: 0 };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const fontsOk = Promise.race([document.fonts ? Promise.all([document.fonts.load('800 100px "Archivo"'), document.fonts.load('italic 400 100px "Instrument Serif"')]) : Promise.resolve(), wait(700)]);
@@ -364,9 +464,7 @@
     gsap.timeline()
       .to(heroWords, { yPercent: 0, duration: 1.2, stagger: .09, ease: "expo.out" })
       .to(photo, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 1.4, ease: "expo.out" }, "<.05")
-      .to(heroReveal, { y: 0, opacity: 1, duration: .9, stagger: .07, ease: "power3.out" }, "<.2")
-      .to([".hero-meta", ".bubbles"], { opacity: 1, duration: .7 }, "<.2")
-      .from(".bubble", { y: 18, opacity: 0, duration: .6, stagger: .05, ease: "power3.out" }, "<");
+      .to(heroReveal, { y: 0, opacity: 1, duration: .9, stagger: .07, ease: "power3.out" }, "<.2");
   }
   function exit() {
     if (exited) return; exited = true;
@@ -374,7 +472,7 @@
     const tl = gsap.timeline({ onComplete: () => { loader.remove(); sfx("chime"); } });
     if (!quick) tl.to(counter, { v: 100, duration: .2, ease: "none", onUpdate: () => paint(counter.v) });
     tl.to(".ld-gold", { yPercent: 0, duration: quick ? .45 : .5, ease: "power4.in" })
-      .set([".ld-ink", ".ld-top", ".ld-name", ".ld-bottom", ".ld-bar"], { autoAlpha: 0 })
+      .set([".ld-ink", ".ld-name", ".ld-bar"], { autoAlpha: 0 })
       .add(revealHero, "+=.02")
       .to(".ld-gold", { yPercent: -101, duration: .62, ease: "power4.inOut" }, "<");
   }
@@ -384,7 +482,6 @@
     fontsOk.then(fitName);
     loader.addEventListener("pointerdown", exit);
     addEventListener("keydown", function k() { if (!exited) exit(); removeEventListener("keydown", k); });
-    setTimeout(() => loader.classList.add("can-skip"), 600);
     setTimeout(exit, 4000); // nunca prende ninguém
     if (quick) {
       gsap.set([".ld-a", ".ld-b"], { strokeDashoffset: 0, fillOpacity: 1, strokeOpacity: 0 });
@@ -439,21 +536,6 @@
     gsap.to(".hero-copy", { yPercent: -14, opacity: .25, ease: "none", scrollTrigger: { trigger: ".hero-panel", start: "center center", end: "bottom top", scrub: true } });
   }
 
-  // ---------- faixa em movimento ----------
-  const track = $(".mq-track");
-  if (track && !reduce) {
-    const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: "none", repeat: -1 });
-    new IntersectionObserver(([e]) => (e.isIntersecting ? loop.play() : loop.pause())).observe(track);
-    let dir = 1;
-    if (!lite) {
-      ScrollTrigger.create({ onUpdate: (self) => {
-        const v = self.getVelocity(); if (v) dir = v > 0 ? 1 : -1;
-        gsap.to(loop, { timeScale: dir * (1 + Math.min(Math.abs(v) / 600, 5)), duration: .3, overwrite: true });
-      } });
-      ScrollTrigger.addEventListener("scrollEnd", () => gsap.to(loop, { timeScale: dir, duration: 1 }));
-    }
-  }
-
   // ---------- títulos palavra a palavra ----------
   document.querySelectorAll("[data-split]").forEach((el) => {
     const words = splitWords(el);
@@ -474,25 +556,21 @@
   gsap.utils.toArray("[data-reveal]").filter((el) => !el.closest(".hero")).forEach((el) => {
     gsap.from(el, { y: 30, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 90%" } });
   });
-  gsap.from(".skills-sub", { y: 24, opacity: 0, duration: .9, ease: "power3.out", scrollTrigger: { trigger: ".skills-sub", start: "top 92%" } });
+  gsap.from(".pg-list li", { y: 18, opacity: 0, duration: .8, stagger: .05, ease: "power3.out", scrollTrigger: { trigger: ".path-grid", start: "top 85%" } });
 
-  // ---------- cartões dos serviços: entram ao aparecer ----------
-  gsap.utils.toArray(".svc").forEach((c) => {
-    gsap.from(c, { y: 60, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: c, start: "top 92%" } });
-    gsap.from(c.querySelector(".svc-media"), { scale: .94, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: c, start: "top 92%" } });
-  });
-
-  // ---------- colunas inclinadas do percurso ----------
-  [[".tc-a", -22], [".tc-b", 10], [".tc-c", -34]].forEach(([sel, end], i) => {
-    gsap.fromTo(sel, { yPercent: i === 1 ? -16 : 4 }, { yPercent: end, ease: "none", scrollTrigger: { trigger: ".tilt-cols", start: "top bottom", end: "bottom top", scrub: lite ? true : .6 } });
-  });
+  // ---------- montra: entra ao aparecer ----------
+  gsap.from(".sk-play", { y: 20, opacity: 0, duration: .8, ease: "power3.out", scrollTrigger: { trigger: ".sk-head", start: "top 88%" } });
+  gsap.from(".sh-tabs", { y: 24, autoAlpha: 0, duration: .8, ease: "power3.out", clearProps: "all", scrollTrigger: { trigger: ".show", start: "top 85%" } });
+  gsap.from(".sh-stage", { y: 50, scale: .96, opacity: 0, duration: 1.2, ease: "expo.out", clearProps: "transform,opacity", scrollTrigger: { trigger: ".show", start: "top 85%" } });
 
   // ---------- contacto ----------
   gsap.from(".ct-line > span", { yPercent: 110, duration: 1.2, stagger: .1, ease: "expo.out", scrollTrigger: { trigger: ".contact-title", start: "top 85%" } });
 
-  // ---------- navegação: some ao descer, volta ao subir ----------
+  // ---------- navegação: some ao descer, volta ao subir; no telemóvel sai de cena na montra (a barra de pílulas fica no topo) ----------
   const nav = $(".nav");
-  ScrollTrigger.create({ start: 80, end: "max", onUpdate: (self) => { nav.classList.toggle("scrolled", self.scroll() > 80); nav.classList.toggle("hide", self.direction === 1 && self.scroll() > 600); } });
+  let inShow = false;
+  if (lite) ScrollTrigger.create({ trigger: ".show", start: "top 70px", end: "bottom 120px", onToggle: (self) => { inShow = self.isActive; nav.classList.toggle("hide", inShow || nav.classList.contains("hide")); } });
+  ScrollTrigger.create({ start: 80, end: "max", onUpdate: (self) => { nav.classList.toggle("scrolled", self.scroll() > 80); nav.classList.toggle("hide", inShow || (self.direction === 1 && self.scroll() > 600)); } });
 
   // ---------- cursor e botões magnéticos (só computador) ----------
   if (fine && !reduce) {
@@ -505,7 +583,7 @@
     addEventListener("pointermove", (e) => { if (!shown) { shown = true; gsap.set(cur, { x: e.clientX, y: e.clientY }); gsap.to(cur, { opacity: 1, duration: .3 }); } xTo(e.clientX); yTo(e.clientY); });
     document.addEventListener("pointerleave", () => { shown = false; gsap.to(cur, { opacity: 0, duration: .2 }); });
     document.addEventListener("pointerover", (e) => {
-      const card = e.target.closest("a.svc");
+      const card = e.target.closest(".sh-stage.is-link");
       cur.classList.toggle("on-card", !!card);
       lbl.textContent = card ? "Abrir" : "";
       cur.classList.toggle("on-link", !card && !!e.target.closest("a, button"));

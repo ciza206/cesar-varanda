@@ -5,7 +5,7 @@
   const canvas = document.querySelector(".hero-gl");
   if (!canvas) return;
   const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power", preserveDrawingBuffer: false });
-  if (!gl) { canvas.style.background = "radial-gradient(80% 70% at 30% 30%, #ff6a3d55, transparent 60%), #120a06"; return; }
+  if (!gl) { canvas.style.background = "radial-gradient(80% 70% at 30% 30%, rgba(var(--ember-rgb),.35), transparent 60%), var(--gl-deep, #f4fbfd)"; return; }
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = matchMedia("(max-width: 760px)").matches;
@@ -14,7 +14,7 @@
   const frag = `
 precision mediump float;
 uniform vec2 uRes; uniform float uTime; uniform vec2 uMouse; uniform float uHover;
-uniform vec3 cDeep; uniform vec3 cBurnt; uniform vec3 cMain; uniform vec3 cHi; uniform vec3 cAcc1; uniform vec3 cAcc2;
+uniform float uLight; uniform vec3 cDeep; uniform vec3 cBurnt; uniform vec3 cMain; uniform vec3 cHi; uniform vec3 cAcc1; uniform vec3 cAcc2;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
@@ -42,9 +42,11 @@ void main(){
   col = mix(col, pink, smoothstep(0.55, 0.85, q.x * 1.25 - r.y * 0.35) * 0.42);   // veios rosa-choque
   col = mix(col, violet, smoothstep(0.62, 0.95, r.y * 1.2 - f * 0.3) * 0.32);     // e um toque violeta
   col += ember * 0.18 * uHover * exp(-d * 3.5);            // brilho onde o cursor está
-  col *= 0.55 + 0.65 * smoothstep(1.25, 0.1, length((uv - vec2(0.42, 0.5)) * vec2(1.2, 1.0)));
+  float vg = smoothstep(1.25, 0.1, length((uv - vec2(0.42, 0.5)) * vec2(1.2, 1.0)));
+  // paleta escura: as bordas escurecem; paleta clara (ciano): as bordas clareiam para o branco, sem cinzento
+  col = mix(col * (0.55 + 0.65 * vg), mix(col, cHi, (1.0 - vg) * 0.55), uLight);
   float g = hash(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5;  // grão
-  col += g * 0.06;
+  col += g * mix(0.06, 0.018, uLight);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -53,7 +55,7 @@ void main(){
   gl.attachShader(prog, shader(gl.VERTEX_SHADER, vert));
   gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, frag));
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.style.background = "#120a06"; return; }
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.style.background = "var(--gl-deep, #f4fbfd)"; return; }
   gl.useProgram(prog);
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -68,6 +70,7 @@ void main(){
       const hex = cs.getPropertyValue("--gl-" + k.toLowerCase()).trim() || "#000000";
       const n = parseInt(hex.slice(1), 16);
       gl.uniform3f(gl.getUniformLocation(prog, "c" + k), (n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255);
+      if (k === "Deep") gl.uniform1f(gl.getUniformLocation(prog, "uLight"), ((n >> 16 & 255) + (n >> 8 & 255) + (n & 255)) / 765 > 0.5 ? 1 : 0); // fundo claro?
     });
   }
   setColors();

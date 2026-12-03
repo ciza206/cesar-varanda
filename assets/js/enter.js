@@ -1,7 +1,9 @@
 /* Transição de entrada/saída das demonstrações (igual à abertura do portfólio):
-   chegar → o painel escuro com o nome do projeto e a barra cheia sobe, seguido por uma cortina dourada, e revela a página;
-   voltar (links com data-back) → a cortina dourada e o painel descem, a barra enche e só então troca de página.
-   Sem bibliotecas (Web Animations API), para servir em qualquer página de demonstração. */
+   chegar → o painel claro com o nome do projeto e a barra cheia sobe, seguido por uma cortina ciano, e revela a página;
+   voltar (links com data-back) → a cortina ciano e o painel descem, a barra enche e só então troca de página.
+   Sem bibliotecas (Web Animations API), para servir em qualquer página de demonstração.
+   Cores: variáveis --cv-veil-* (opcionais, em qualquer página); sem elas usa o ciano do portfólio.
+   Não depende de --ember, para ficar igual em todas as páginas (cada demo tem a sua paleta). */
 (function () {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let data = null;
@@ -16,20 +18,20 @@
     Object.assign(root.style, { position: "fixed", inset: "0", zIndex: "9999", pointerEvents: "none" });
     const gold = document.createElement("div");
     const ink = document.createElement("div");
-    Object.assign(gold.style, { position: "absolute", inset: "0", background: "linear-gradient(180deg, var(--ember-2, #f0d6ad), var(--ember, #e3c08d) 55%, var(--ember-deep, #9c7444))" });
+    Object.assign(gold.style, { position: "absolute", inset: "0", background: "linear-gradient(180deg, var(--cv-veil-a2, #67e8f9), var(--cv-veil-a, #22d3ee) 55%, var(--cv-veil-a3, #0891b2))" });
     Object.assign(ink.style, { position: "absolute", inset: "0", display: "grid", placeContent: "center", justifyItems: "center", gap: "16px", padding: "24px", textAlign: "center",
-      background: "radial-gradient(80% 60% at 50% 45%, #17120c, #0a0a0b 70%)", color: "#f4ecd8", fontFamily: "Archivo, 'Helvetica Neue', Arial, sans-serif" });
+      background: "radial-gradient(80% 60% at 50% 45%, var(--cv-veil-bg2, #ffffff), var(--cv-veil-bg, #eaf7fb) 70%)", color: "var(--cv-veil-fg, #0b1b2b)", fontFamily: "Archivo, 'Helvetica Neue', Arial, sans-serif" });
     ink.innerHTML = `<div class="cvv-c" style="display:grid;justify-items:center;gap:16px">
-      <div style="font:12px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ember,#e3c08d)">${esc(k)}</div>
-      <div style="font-size:clamp(42px,8vw,120px);font-weight:800;font-stretch:114%;letter-spacing:-.05em;line-height:.9">${esc(t)}<span style="display:block;font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:100%;letter-spacing:-.02em;color:var(--ember,#e3c08d)">${esc(p)}</span></div>
-      <div style="position:relative;width:min(280px,60vw);height:2px;margin-top:14px;background:rgba(255,255,255,.1);overflow:hidden;border-radius:2px"><i class="cvv-bar" style="position:absolute;inset:0;background:var(--ember,#e3c08d);transform-origin:0 50%;transform:scaleX(${pct})"></i></div>
-      <div class="cvv-n" style="font:12px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:rgba(244,236,216,.5)">${pct ? "100%" : "000%"}</div></div>`;
+      <div style="font:12px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--cv-veil-at,#0e7490)">${esc(k)}</div>
+      <div style="font-size:clamp(42px,8vw,120px);font-weight:800;font-stretch:114%;letter-spacing:-.05em;line-height:.9">${esc(t)}<span style="display:block;font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:100%;letter-spacing:-.02em;color:var(--cv-veil-at,#0e7490)">${esc(p)}</span></div>
+      <div style="position:relative;width:min(280px,60vw);height:2px;margin-top:14px;background:rgba(11,27,43,.1);overflow:hidden;border-radius:2px"><i class="cvv-bar" style="position:absolute;inset:0;background:var(--cv-veil-a,#22d3ee);transform-origin:0 50%;transform:scaleX(${pct})"></i></div>
+      <div class="cvv-n" style="font:12px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--cv-veil-mut,rgba(11,27,43,.5))">${pct ? "100%" : "000%"}</div></div>`;
     root.append(gold, ink);
     document.body.appendChild(root);
     return { root, gold, ink, c: ink.firstElementChild };
   }
 
-  // chegada: o painel sobe e a cortina dourada passa
+  // chegada: o painel sobe e a cortina ciano passa
   if (data && !reduce) {
     const n = data.n ? `A entrar · ${pad(data.n)} / ${pad(data.of || 6)}` : "A entrar";
     const v = build(n, data.t || "", data.p || data.t2 || "", 1);
