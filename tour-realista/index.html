@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tour realista · César Varanda</title>
+  <meta name="description" content="Demonstração de visita em vídeo a um apartamento: cada divisão em vídeo e passagens de câmara entre elas. Imagens e vídeos gerados com IA (Google Flow).">
+  <meta name="theme-color" content="#08080a">
+  <meta property="og:title" content="Tour realista em vídeo · César Varanda">
+  <meta property="og:image" content="../assets/og.jpg">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="tour.css">
+</head>
+<body>
+  <div class="boot" role="status" aria-live="polite">
+    <div class="boot-in">
+      <span class="mono boot-k">Tour realista</span>
+      <b class="boot-t">A preparar a <span class="serif">visita</span></b>
+      <div class="boot-bar" aria-hidden="true"><i></i></div>
+      <span class="mono boot-pc">0%</span>
+    </div>
+  </div>
+
+  <header class="tbar">
+    <a class="back" data-back href="../#habilidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Portfólio</span></a>
+    <div class="tbar-r" data-sound-host></div>
+  </header>
+
+  <main class="stage" aria-label="Visita em vídeo ao apartamento. Use as setas ou deslize para mudar de divisão.">
+    <div class="frame">
+      <img class="still" alt="" decoding="async">
+      <video class="v" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
+      <video class="v" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
+      <div class="hs"></div>
+    </div>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="dip" aria-hidden="true"></div>
+
+    <div class="card" aria-live="polite"><h1 class="card-t"></h1><span class="mono card-m"></span></div>
+    <span class="badge mono" hidden><i></i>Pré-visualização · aguarda vídeos reais</span>
+
+    <nav class="dock" aria-label="Divisões"></nav>
+    <p class="foot"><span class="f-a">Demonstração · </span>imagens e vídeos gerados com IA (Google Flow) · <a href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20o%20tour%20realista%20do%20seu%20portf%C3%B3lio." target="_blank" rel="noopener">Quero um tour assim →</a></p>
+  </main>
+
+  <script src="../assets/js/sfx.js"></script>
+  <script src="../assets/js/enter.js"></script>
+  <script src="tour.js"></script>
+</body>
+</html>
