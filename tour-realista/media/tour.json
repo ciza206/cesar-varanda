@@ -1,0 +1,60 @@
+{
+  "placeholder": true,
+  "titulo": "Apartamento T1 · Lisboa",
+  "start": "entrada",
+  "reversoAuto": true,
+  "sd": true,
+  "rooms": [
+    {
+      "id": "entrada", "nome": "Entrada", "curto": "Entrada", "icone": "entrada",
+      "m2": 6, "linha": "Hall com roupeiro",
+      "still": "stills/entrada.webp", "idle": "idle/entrada.mp4",
+      "hotspots": [ { "to": "sala", "x": 50, "y": 55 } ]
+    },
+    {
+      "id": "sala", "nome": "Sala de estar", "curto": "Sala", "icone": "sala",
+      "m2": 32, "linha": "Vista para o rio",
+      "still": "stills/sala.webp", "idle": "idle/sala.mp4",
+      "hotspots": [
+        { "to": "varanda", "x": 9, "y": 52 },
+        { "to": "cozinha", "x": 68, "y": 43 },
+        { "to": "quarto", "x": 88, "y": 35 },
+        { "to": "entrada", "x": 90, "y": 66 }
+      ]
+    },
+    {
+      "id": "cozinha", "nome": "Cozinha", "curto": "Cozinha", "icone": "cozinha",
+      "m2": 14, "linha": "Ilha em mármore",
+      "still": "stills/cozinha.webp", "idle": "idle/cozinha.mp4",
+      "hotspots": [ { "to": "sala", "x": 90, "y": 62 } ]
+    },
+    {
+      "id": "varanda", "nome": "Varanda", "curto": "Varanda", "icone": "varanda",
+      "m2": 18, "linha": "Pôr do sol sobre a cidade",
+      "still": "stills/varanda.webp", "idle": "idle/varanda.mp4",
+      "hotspots": [ { "to": "sala", "x": 88, "y": 58 } ]
+    },
+    {
+      "id": "quarto", "nome": "Quarto", "curto": "Quarto", "icone": "quarto",
+      "m2": 20, "linha": "Suite com roupeiro",
+      "still": "stills/quarto.webp", "idle": "idle/quarto.mp4",
+      "hotspots": [
+        { "to": "sala", "x": 8, "y": 66 },
+        { "to": "casa-de-banho", "x": 66, "y": 44 }
+      ]
+    },
+    {
+      "id": "casa-de-banho", "nome": "Casa de banho", "curto": "Banho", "icone": "banho",
+      "m2": 7, "linha": "Duche de chão",
+      "still": "stills/casa-de-banho.webp", "idle": "idle/casa-de-banho.mp4",
+      "hotspots": [ { "to": "quarto", "x": 40, "y": 50 } ]
+    }
+  ],
+  "transitions": [
+    { "from": "entrada", "to": "sala", "src": "trans/entrada-sala.mp4" },
+    { "from": "sala", "to": "cozinha", "src": "trans/sala-cozinha.mp4" },
+    { "from": "sala", "to": "varanda", "src": "trans/sala-varanda.mp4" },
+    { "from": "sala", "to": "quarto", "src": "trans/sala-quarto.mp4" },
+    { "from": "quarto", "to": "casa-de-banho", "src": "trans/quarto-casa-de-banho.mp4" }
+  ]
+}
