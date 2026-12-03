@@ -1,0 +1,12 @@
+{
+  "fps": 8,
+  "ext": "webp",
+  "capitulos": {
+    "exterior-sala": { "frames": 30 },
+    "quarto-luzes": { "frames": 20 },
+    "quarto-vista-cima": { "frames": 28 },
+    "sala-luzes": { "frames": 21 },
+    "sala-quarto": { "frames": 28 },
+    "vista-cima-exterior": { "frames": 31 }
+  }
+}

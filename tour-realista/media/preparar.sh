@@ -8,6 +8,9 @@
 #   idle-<id>.mp4                                  clip parado (~8 s)         → idle/<id>.mp4 + idle/<id>-sd.mp4 (em loop sem costura)
 #   <de>-<para>.mp4                                transição de A para B      → trans/<de>-<para>.mp4 + -sd
 #                                                  (o inverso <para>-<de>.mp4 é criado sozinho se não existir nos brutos)
+#   filme/NN-<id>.mp4                              capítulo do filme em scroll → filme/<id>/h/0001.webp … (1280×720)
+#                                                  (NN = ordem, ex.: 01-exterior-sala.mp4)   filme/<id>/v/0001.webp … (recorte 9:16, 720 px de altura)
+#                                                  + filme/filme.json com o n.º de fotogramas de cada capítulo
 #
 # Variáveis opcionais:
 #   CRF=23        qualidade H.264 (menor = melhor e mais pesado)
@@ -15,22 +18,28 @@
 #   LOOP=xfade    xfade (dissolve o fim no início) | pingpong (vai e volta) | none
 #   FADE=1        segundos do dissolve do loop
 #   FORCAR=1      volta a codificar mesmo que o ficheiro web já esteja atualizado
+#   FPS=12        fotogramas por segundo que ficam do filme (o Veo dá 24; 12–15 chega para o scroll)
+#   QUAL=70       qualidade das imagens do filme (0–100)
+#   FORMATO=webp  webp | jpg
+#   LARG=1280     largura das imagens 16:9 (computador)      ALT_V=720   altura do recorte vertical (telemóvel)
 set -euo pipefail
 
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IN="${1:-$AQUI/brutos}"
 CRF="${CRF:-23}"; GOP="${GOP:-12}"; LOOP="${LOOP:-xfade}"; FADE="${FADE:-1}"; FORCAR="${FORCAR:-0}"
+FPS="${FPS:-12}"; QUAL="${QUAL:-70}"; FORMATO="${FORMATO:-webp}"; LARG="${LARG:-1280}"; ALT_V="${ALT_V:-720}"
 MANIFEST="$AQUI/tour.json"
 
 command -v ffmpeg >/dev/null || { echo "Falta o ffmpeg (ex.: sudo apt install ffmpeg / brew install ffmpeg)"; exit 1; }
 [ -d "$IN" ] || { echo "Pasta de brutos não encontrada: $IN"; exit 1; }
-mkdir -p "$AQUI/stills" "$AQUI/idle" "$AQUI/trans"
+mkdir -p "$AQUI/stills" "$AQUI/idle" "$AQUI/trans" "$AQUI/filme"
 shopt -s nullglob nocaseglob
 
-# ids das divisões (lidos do tour.json): servem para separar "quarto-casa-de-banho" em quarto + casa-de-banho
+# ids das divisões (lidos do tour.json, fora da lista "filme"): servem para separar "quarto-casa-de-banho" em quarto + casa-de-banho
+SEM_FILME() { sed -E '/"filme"[[:space:]]*:/,/\]/d' "$MANIFEST"; }
 IDS=()
 if [ -f "$MANIFEST" ]; then
-  while IFS= read -r l; do IDS+=("$l"); done < <(grep -oE '"id"[[:space:]]*:[[:space:]]*"[a-z0-9-]+"' "$MANIFEST" | sed -E 's/.*"([a-z0-9-]+)"$/\1/')
+  while IFS= read -r l; do IDS+=("$l"); done < <(SEM_FILME | grep -oE '"id"[[:space:]]*:[[:space:]]*"[a-z0-9-]+"' | sed -E 's/.*"([a-z0-9-]+)"$/\1/')
 fi
 is_id() { local x; for x in "${IDS[@]}"; do [ "$x" = "$1" ] && return 0; done; return 1; }
 
@@ -109,6 +118,39 @@ for f in "$IN"/*.mp4 "$IN"/*.mov; do
   fi
 done
 
+echo "▸ Filme (capítulos para o scroll)"
+case "$FORMATO" in jpg|jpeg) FORMATO=jpg; ENC=(-pix_fmt yuvj420p -c:v mjpeg -q:v "$(( (100 - QUAL) * 30 / 100 + 2 ))") ;; *) FORMATO=webp; ENC=(-c:v libwebp -quality "$QUAL" -compression_level 6 -preset photo) ;; esac
+for f in "$IN"/filme/*.mp4 "$IN"/filme/*.mov; do
+  b="$(basename "$f")"; s="${b%.*}"; s="${s,,}"
+  id="$(printf '%s' "$s" | sed -E 's/^[0-9]+[-_ ]+//')"
+  [[ "$id" =~ ^[a-z0-9-]+$ ]] || { echo "  · ignorado: $b (use NN-<id>.mp4, ex.: 01-exterior-sala.mp4)"; continue; }
+  d="$AQUI/filme/$id"
+  if ! need "$f" "$d/h/0001.$FORMATO"; then echo "  = filme/$id (já atualizado)"; continue; fi
+  mkdir -p "$d/h" "$d/v"
+  # apaga só os fotogramas antigos deste capítulo (podem sobrar se o clip novo for mais curto)
+  find "$d/h" "$d/v" -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9].*' -delete
+  ffmpeg -hide_banner -loglevel error -y -i "$f" -an -vf "fps=$FPS,scale=$LARG:$(( LARG * 9 / 16 )):$FIT,crop=$LARG:$(( LARG * 9 / 16 )),setsar=1" "${ENC[@]}" -start_number 1 "$d/h/%04d.$FORMATO"
+  ffmpeg -hide_banner -loglevel error -y -i "$f" -an -vf "fps=$FPS,scale=-2:$ALT_V:flags=lanczos,crop=trunc(ih*9/32)*2:ih,setsar=1" "${ENC[@]}" -start_number 1 "$d/v/%04d.$FORMATO"
+  n="$(find "$d/h" -maxdepth 1 -name "*.$FORMATO" | wc -l | tr -d ' ')"
+  printf '  ✓ %-34s %4s fotogramas  %6s KB  (telemóvel %s KB)\n' "filme/$id" "$n" "$(du -sk "$d/h" | cut -f1)" "$(du -sk "$d/v" | cut -f1)"
+done
+# índice: n.º de fotogramas de cada capítulo (a página lê isto; no tour.json pode pôr "frames" à mão)
+idx="$AQUI/filme/filme.json"; first=1
+{
+  printf '{\n  "fps": %s,\n  "ext": "%s",\n  "capitulos": {' "$FPS" "$FORMATO"
+  for d in "$AQUI"/filme/*/; do
+    id="$(basename "$d")"
+    n="$(find "$d/h" -maxdepth 1 -name "[0-9][0-9][0-9][0-9].$FORMATO" 2>/dev/null | wc -l | tr -d ' ')"
+    nv="$(find "$d/v" -maxdepth 1 -name "[0-9][0-9][0-9][0-9].$FORMATO" 2>/dev/null | wc -l | tr -d ' ')"
+    [ "$n" -gt 0 ] || continue
+    [ "$n" = "$nv" ] || echo "  ✗ filme/$id: $n fotogramas em h/ mas $nv em v/ (corra com FORCAR=1)" >&2
+    [ $first = 1 ] || printf ','; first=0
+    printf '\n    "%s": { "frames": %s }' "$id" "$n"
+  done
+  printf '\n  }\n}\n'
+} > "$idx"
+echo "  ✓ filme/filme.json"
+
 # verificação: tudo o que o tour.json pede existe?
 if [ -f "$MANIFEST" ]; then
   echo "▸ Verificação do tour.json"
@@ -124,7 +166,13 @@ if [ -f "$MANIFEST" ]; then
         for q in "trans/$para-$de.mp4" "trans/$para-$de-sd.mp4"; do [ -s "$AQUI/$q" ] || { echo "  ✗ falta: $q"; falta=1; }; done
       fi
     fi
-  done < <(grep -oE '"(still|idle|src)"[[:space:]]*:[[:space:]]*"[^"]+"' "$MANIFEST" | sed -E 's/.*"([^"]+)"$/\1/')
-  [ "$falta" = 0 ] && echo "  ✓ todos os ficheiros do tour.json existem (HD + -sd)"
+  done < <(SEM_FILME | grep -oE '"(still|idle|src)"[[:space:]]*:[[:space:]]*"[^"]+"' | sed -E 's/.*"([^"]+)"$/\1/')
+  # capítulos do filme: cada "src" tem de ter fotogramas nos dois conjuntos
+  while IFS= read -r p; do
+    for q in "${p%/}/h/0001.$FORMATO" "${p%/}/v/0001.$FORMATO"; do
+      [ -s "$AQUI/$q" ] || { echo "  ✗ falta: $q (ponha o clip em brutos/filme/NN-$(basename "$p").mp4)"; falta=1; }
+    done
+  done < <(sed -nE '/"filme"[[:space:]]*:/,/\]/p' "$MANIFEST" | grep -oE '"src"[[:space:]]*:[[:space:]]*"[^"]+"' | sed -E 's/.*"([^"]+)"$/\1/')
+  [ "$falta" = 0 ] && echo "  ✓ todos os ficheiros do tour.json existem (HD + -sd, filme h + v)"
 fi
-echo "▸ Total web: $(du -ch "$AQUI"/stills "$AQUI"/idle "$AQUI"/trans | tail -1 | cut -f1)"
+echo "▸ Total web: $(du -ch "$AQUI"/stills "$AQUI"/idle "$AQUI"/trans "$AQUI"/filme | tail -1 | cut -f1)"

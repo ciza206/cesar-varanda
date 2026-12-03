@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="pt-PT" class="m-filme">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Tour realista · César Varanda</title>
-  <meta name="description" content="Demonstração de visita em vídeo a um apartamento: cada divisão em vídeo e passagens de câmara entre elas. Imagens e vídeos gerados com IA (Google Flow).">
+  <meta name="description" content="Demonstração de site imobiliário em filme: ao descer a página, a câmara entra na torre, acende as luzes e percorre o apartamento. Também se pode explorar divisão a divisão. Imagens e vídeos gerados com IA (Google Flow).">
   <meta name="theme-color" content="#08080a">
   <meta property="og:title" content="Tour realista em vídeo · César Varanda">
   <meta property="og:image" content="../assets/og.jpg">
@@ -24,8 +24,38 @@
 
   <header class="tbar">
     <a class="back" data-back href="../#habilidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Portfólio</span></a>
-    <div class="tbar-r" data-sound-host></div>
+    <div class="tbar-r">
+      <button type="button" class="mode-tg" aria-label="Explorar livremente, divisão a divisão"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-free" d="M12 3.5 4 7.5v9l8 4 8-4v-9zM4 7.5l8 4 8-4M12 11.5v9"/><path class="i-film" d="M4 6.5h16v11H4zM8 6.5v11M16 6.5v11M4 10h4m8 0h4M4 14h4m8 0h4"/></svg><span class="tg-l" aria-hidden="true">Explorar livremente</span><span class="tg-s" aria-hidden="true">Explorar</span></button>
+      <div class="snd" data-sound-host></div>
+    </div>
   </header>
+
+  <!-- modo filme: a página desce e o filme avança fotograma a fotograma -->
+  <section class="filme" aria-label="Filme do apartamento. Desça a página para avançar.">
+    <div class="f-sticky">
+      <canvas class="f-cv" role="img" aria-label="Filme do apartamento"></canvas>
+      <div class="f-shade" aria-hidden="true"></div>
+      <div class="f-veil" aria-hidden="true"></div>
+
+      <div class="f-intro">
+        <span class="mono f-intro-k">Lisboa · 11.º andar</span>
+        <h1 class="f-intro-t">Miradouro <em class="serif">Residences</em></h1>
+        <span class="mono f-hint" aria-hidden="true"><i></i>Deslize para entrar</span>
+      </div>
+
+      <span class="badge f-badge mono" hidden><i></i>Pré-visualização · aguarda vídeos reais</span>
+      <p class="f-tag gone" aria-live="polite"><i aria-hidden="true"></i><span class="mono f-tag-t"></span></p>
+      <div class="f-line" aria-hidden="true"><i></i></div>
+
+      <div class="f-end">
+        <span class="f-end-mark" aria-hidden="true">M</span>
+        <h2 class="f-end-t">Miradouro <em class="serif">Residences</em></h2>
+        <p class="f-end-l">A casa, contada como um filme.</p>
+        <a class="f-end-b" href="https://wa.me/5591988799224?text=Ol%C3%A1%20C%C3%A9sar%2C%20vi%20o%20filme%20do%20tour%20realista%20do%20seu%20portf%C3%B3lio." target="_blank" rel="noopener">Quero um site assim <span aria-hidden="true">→</span></a>
+        <span class="mono f-end-n">Demonstração · marca fictícia · imagens geradas com IA</span>
+      </div>
+    </div>
+  </section>
 
   <main class="stage" aria-label="Visita em vídeo ao apartamento. Use as setas ou deslize para mudar de divisão.">
     <div class="frame">
@@ -47,5 +77,6 @@
   <script src="../assets/js/sfx.js"></script>
   <script src="../assets/js/enter.js"></script>
   <script src="tour.js"></script>
+  <script src="filme.js"></script>
 </body>
 </html>

@@ -2,7 +2,8 @@
    Cada divisão tem um clip "idle" em loop; ir para uma divisão vizinha toca o clip de transição (câmara a andar de A para B)
    e, no fim, troca sem costura para o idle do destino. Dois <video> empilhados: o próximo só aparece quando já tem imagem,
    por isso nunca há ecrã preto. Divisões não vizinhas: encadeia até 2 transições (caminho mais curto, BFS); mais longe,
-   "dip" para branco. Tudo é descrito em media/tour.json (ver media/LEIA-ME.md). */
+   "dip" para branco. Tudo é descrito em media/tour.json (ver media/LEIA-ME.md).
+   É o modo "Explorar livremente": só arranca quando o filme.js o pede (TourLivre.start); antes disso não carrega nada. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,6 +18,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const raf2 = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const active = () => document.documentElement.classList.contains("m-livre");
 
   const stage = $(".stage"), frame = $(".frame"), still = $(".still"), hsLayer = $(".hs"), dipEl = $(".dip");
   const card = $(".card"), dock = $(".dock"), boot = $(".boot");
@@ -280,18 +282,18 @@
   let t0 = null;
   stage.addEventListener("touchstart", (e) => { const t = e.touches[0]; t0 = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, t: performance.now() } : null; }, { passive: true });
   stage.addEventListener("touchend", (e) => {
-    if (!t0 || !cur) return; const t = e.changedTouches[0];
+    if (!t0 || !cur || !active()) return; const t = e.changedTouches[0];
     const dx = t.clientX - t0.x, dy = t.clientY - t0.y, dt = performance.now() - t0.t; t0 = null;
     if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 800) step(dx < 0 ? 1 : -1);
   }, { passive: true });
   addEventListener("keydown", (e) => {
-    if (!cur || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!cur || !active() || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
   });
-  addEventListener("resize", layout);
-  addEventListener("hashchange", () => { const id = location.hash.slice(1); if (rooms[id] && id !== cur) go(id); });
-  document.addEventListener("visibilitychange", () => { const v = V[front]; if (document.hidden) v.pause(); else if (!reduce && v.loop && v.paused) v.play().catch(() => {}); });
+  addEventListener("resize", () => { if (M) layout(); });
+  addEventListener("hashchange", () => { const id = location.hash.slice(1); if (active() && rooms[id] && id !== cur) go(id); });
+  document.addEventListener("visibilitychange", () => { const v = V[front]; if (document.hidden || !active()) v.pause(); else if (!reduce && v.loop && v.paused) v.play().catch(() => {}); });
 
   // modo editar (?editar): clique no vídeo → coordenadas em % para o tour.json
   function setupEdit() {
@@ -313,9 +315,12 @@
   // ---------------------------------------------------------------- arranque
   const bootBar = $(".boot-bar i"), bootPc = $(".boot-pc");
   function bootFail(msg) { boot.classList.add("err"); bootPc.textContent = msg; }
-  async function init() {
-    try { M = await (await fetch(`${BASE}tour.json`, { cache: "no-cache" })).json(); }
-    catch { bootFail("Falta o ficheiro media/tour.json"); return; }
+  async function init(manifest) {
+    M = manifest;
+    if (!M) {
+      try { M = await (await fetch(`${BASE}tour.json`, { cache: "no-cache" })).json(); }
+      catch { bootFail("Falta o ficheiro media/tour.json"); return; }
+    }
     (M.rooms || []).forEach((r) => { rooms[r.id] = r; adj[r.id] = []; });
     order = (M.ordem || M.rooms.map((r) => r.id)).filter((id) => rooms[id]);
     const link = (a, b, s) => { if (!rooms[a] || !rooms[b]) return; trans[`${a}>${b}`] = s; if (!adj[a].includes(b)) adj[a].push(b); };
@@ -343,7 +348,15 @@
     await wait(reduce ? 0 : 250);
     boot.classList.add("done");
     arrive(start);
+    if (!active()) { pause(); try { history.replaceState(null, "", location.pathname + location.search); } catch { /* ok */ } } // voltou ao filme enquanto carregava
   }
-  init();
+  function pause() { V.forEach((v) => v.pause()); }
+  function resume() {
+    layout();
+    const v = V[front]; if (!reduce && v.loop && v.paused && v.classList.contains("on")) v.play().catch(() => {});
+    if (cur) { try { history.replaceState(null, "", `#${cur}`); } catch { /* ok */ } showCard(cur); }
+  }
+  let started = false;
+  window.TourLivre = { start: (m) => { if (started) { resume(); return; } started = true; init(m); }, pause, resume };
   window.__tourReal = { go, get cur() { return cur; }, get busy() { return busy; }, V, rooms, blobs, missing, get front() { return front; }, SD };
 })();

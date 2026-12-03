@@ -4,6 +4,14 @@
   "start": "entrada",
   "reversoAuto": true,
   "sd": true,
+  "filme": [
+    { "id": "exterior-sala", "label": "Miradouro Residences · Lisboa", "src": "filme/exterior-sala" },
+    { "id": "sala-luzes", "label": "Sala de estar · 11.º andar", "src": "filme/sala-luzes" },
+    { "id": "sala-quarto", "label": "Suite master · 11.º andar", "src": "filme/sala-quarto" },
+    { "id": "quarto-luzes", "label": "Suite master · 11.º andar", "src": "filme/quarto-luzes" },
+    { "id": "quarto-vista-cima", "label": "Planta · T2 · 96 m²", "src": "filme/quarto-vista-cima" },
+    { "id": "vista-cima-exterior", "label": "Miradouro Residences · Lisboa", "src": "filme/vista-cima-exterior" }
+  ],
   "rooms": [
     {
       "id": "entrada", "nome": "Entrada", "curto": "Entrada", "icone": "entrada",
